@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paramétrage Dropbox</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5f8;
+    margin: 0;
+    padding: 25px;
+    color: #253247;
+}
+
+main {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+h1 { color: #1267c5; }
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    margin: 7px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 5px;
+    background: #1267c5;
+    color: white;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.secondary { background: #657386; }
+
+.status {
+    padding: 15px;
+    background: #eef3f8;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    margin: 15px 0;
+}
+
+a { color: #1267c5; }
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>Dropbox – Paramétrage</h1>
+
+<p>Gestion de la connexion à ton compte Dropbox.</p>
+
+<label>URL du backend Dropbox (Render)</label>
+<input id="api" placeholder="https://ton-service.onrender.com">
+
+<label>Jeton d'administration</label>
+<input id="token" type="password">
+
+<button onclick="saveConfig()">Enregistrer</button>
+<button class="secondary" onclick="checkStatus()">Vérifier</button>
+
+<div id="status" class="status">
+Service Dropbox non vérifié.
+</div>
+
+<hr>
+
+<h2>Connexion Dropbox</h2>
+
+<button onclick="connectDropbox()">
+Connecter mon compte Dropbox
+</button>
+
+<button class="secondary" onclick="disconnectDropbox()">
+Déconnecter
+</button>
+
+<hr>
+
+<h2>Stockage</h2>
+
+<p><strong>Dossier racine :</strong> /MyData</p>
+
+<p>
+Les applications pourront utiliser les sous-dossiers :
+</p>
+
+<ul>
+<li>/MyData/gpx</li>
+<li>/MyData/voyages</li>
+<li>/MyData/photos</li>
+</ul>
+
+<p>
+<a href="dropbox_test.html">
+Accéder aux tests Dropbox
+</a>
+</p>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$("api").value =
+    sessionStorage.getItem("dropbox_api_url") || "";
+
+$("token").value =
+    sessionStorage.getItem("dropbox_admin_token") || "";
+
+function saveConfig() {
+    const api = $("api").value.trim().replace(/\/+$/, "");
+    const token = $("token").value.trim();
+
+    if (!api || !token) {
+        alert("Renseigner l'URL et le jeton.");
+        return;
+    }
+
+    sessionStorage.setItem("dropbox_api_url", api);
+    sessionStorage.setItem("dropbox_admin_token", token);
+
+    $("status").textContent = "Configuration enregistrée.";
+}
+
+function config() {
+    const api = sessionStorage.getItem("dropbox_api_url");
+    const token = sessionStorage.getItem("dropbox_admin_token");
+
+    if (!api || !token) {
+        throw new Error("Configuration manquante.");
+    }
+
+    return {
+        api,
+        headers: {
+            Authorization: "Bearer " + token
+        }
+    };
+}
+
+async function checkStatus() {
+    try {
+        const c = config();
+
+        const response = await fetch(
+            c.api + "/api/dropbox/status",
+            { headers: c.headers }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Erreur API");
+        }
+
+        if (data.connected) {
+            $("status").textContent =
+                "Dropbox connecté\n" +
+                "Compte : " + data.account.name + "\n" +
+                "Email : " + data.account.email + "\n" +
+                "Dossier : " + data.root;
+        } else {
+            $("status").textContent =
+                "Aucun compte Dropbox connecté.";
+        }
+
+    } catch (e) {
+        $("status").textContent = "Erreur : " + e.message;
+    }
+}
+
+async function connectDropbox() {
+    try {
+        const c = config();
+
+        const response = await fetch(
+            c.api + "/api/dropbox/auth/url",
+            { headers: c.headers }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Erreur API");
+        }
+
+        location.href = data.url;
+
+    } catch (e) {
+        $("status").textContent = "Erreur : " + e.message;
+    }
+}
+
+async function disconnectDropbox() {
+    if (!confirm("Déconnecter Dropbox ?")) return;
+
+    try {
+        const c = config();
+
+        const response = await fetch(
+            c.api + "/api/dropbox/disconnect",
+            {
+                method: "POST",
+                headers: c.headers
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Erreur API");
+        }
+
+        $("status").textContent =
+            "Compte Dropbox déconnecté.";
+
+    } catch (e) {
+        $("status").textContent = "Erreur : " + e.message;
+    }
+}
+
+const params = new URLSearchParams(location.search);
+
+if (params.has("dropbox_connected")) {
+    history.replaceState({}, "", location.pathname);
+    checkStatus();
+}
+
+if (params.has("dropbox_error")) {
+    $("status").textContent =
+        "Erreur OAuth : " + params.get("dropbox_error");
+
+    history.replaceState({}, "", location.pathname);
+}
+</script>
+
+</body>
+</html>

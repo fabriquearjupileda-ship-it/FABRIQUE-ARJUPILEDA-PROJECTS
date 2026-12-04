@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Tests Dropbox</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5f8;
+    padding: 25px;
+}
+
+main {
+    max-width: 900px;
+    margin: auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+}
+
+input {
+    padding: 9px;
+    margin: 6px;
+    max-width: 95%;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    background: #1267c5;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+pre {
+    background: #eef3f8;
+    padding: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>Tests fonctionnels Dropbox</h1>
+
+<p><a href="dropbox_parametrage.html">Retour au paramétrage</a></p>
+
+<hr>
+
+<h2>1. Explorer les dossiers</h2>
+
+<input id="folderPath" value="/MyData">
+
+<button onclick="listFiles()">Lister</button>
+
+<hr>
+
+<h2>2. Créer un dossier</h2>
+
+<input id="newFolder" placeholder="Nom du dossier">
+
+<button onclick="createFolder()">Créer</button>
+
+<hr>
+
+<h2>3. Envoyer un fichier</h2>
+
+<input id="uploadFile" type="file">
+
+<input id="uploadPath" value="/MyData/test.txt">
+
+<button onclick="uploadFile()">Envoyer</button>
+
+<hr>
+
+<h2>4. Télécharger un fichier</h2>
+
+<input id="downloadPath" value="/MyData/test.txt">
+
+<button onclick="downloadFile()">Télécharger</button>
+
+<hr>
+
+<h2>5. Supprimer un fichier</h2>
+
+<input id="deletePath" value="/MyData/test.txt">
+
+<button onclick="deleteFile()">Supprimer</button>
+
+<hr>
+
+<h2>Résultat</h2>
+
+<pre id="result">En attente d'une opération.</pre>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+function getConfig() {
+
+    const api = sessionStorage.getItem("dropbox_api_url");
+    const token = sessionStorage.getItem("dropbox_admin_token");
+
+    if (!api || !token) {
+        throw new Error(
+            "Configurer Dropbox dans la page de paramétrage."
+        );
+    }
+
+    return {
+        api,
+        headers: {
+            Authorization: "Bearer " + token
+        }
+    };
+}
+
+function show(value) {
+    $("result").textContent =
+        typeof value === "string"
+        ? value
+        : JSON.stringify(value, null, 2);
+}
+
+async function apiCall(url, options = {}) {
+
+    const config = getConfig();
+
+    const response = await fetch(
+        config.api + url,
+        {
+            ...options,
+            headers: {
+                ...config.headers,
+                ...options.headers
+            }
+        }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.detail || response.statusText);
+    }
+
+    return data;
+}
+
+async function listFiles() {
+
+    try {
+
+        const data = await apiCall(
+            "/api/dropbox/list?path=" +
+            encodeURIComponent($("folderPath").value)
+        );
+
+        show(data);
+
+    } catch (e) {
+        show("Erreur : " + e.message);
+    }
+}
+
+async function createFolder() {
+
+    try {
+
+        const name = $("newFolder").value.trim();
+
+        if (!name) {
+            throw new Error("Nom de dossier obligatoire.");
+        }
+
+        const path = name.startsWith("/")
+            ? name
+            : $("folderPath").value.replace(/\/$/, "") + "/" + name;
+
+        const data = await apiCall(
+            "/api/dropbox/folder",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ path })
+            }
+        );
+
+        show(data);
+
+    } catch (e) {
+        show("Erreur : " + e.message);
+    }
+}
+
+async function uploadFile() {
+
+    try {
+
+        const file = $("uploadFile").files[0];
+
+        if (!file) {
+            throw new Error("Sélectionner un fichier.");
+        }
+
+        const form = new FormData();
+        form.append("file", file);
+
+        const data = await apiCall(
+            "/api/dropbox/upload?path=" +
+            encodeURIComponent($("uploadPath").value),
+            {
+                method: "POST",
+                body: form
+            }
+        );
+
+        show(data);
+
+    } catch (e) {
+        show("Erreur : " + e.message);
+    }
+}
+
+async function downloadFile() {
+
+    try {
+
+        const config = getConfig();
+
+        const response = await fetch(
+            config.api +
+            "/api/dropbox/download?path=" +
+            encodeURIComponent($("downloadPath").value),
+            { headers: config.headers }
+        );
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.detail || "Téléchargement impossible.");
+        }
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = $("downloadPath").value.split("/").pop();
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        show("Téléchargement terminé.");
+
+    } catch (e) {
+        show("Erreur : " + e.message);
+    }
+}
+
+async function deleteFile() {
+
+    if (!confirm("Confirmer la suppression ?")) return;
+
+    try {
+
+        const data = await apiCall(
+            "/api/dropbox/file?path=" +
+            encodeURIComponent($("deletePath").value),
+            { method: "DELETE" }
+        );
+
+        show(data);
+
+    } catch (e) {
+        show("Erreur : " + e.message);
+    }
+}
+
+</script>
+
+</body>
+</html>
