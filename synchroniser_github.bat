@@ -27,6 +27,12 @@ if errorlevel 1 (
     exit /b 1
 )
 
+
+
+
+git pull
+
+
 echo Etape 1 - Preparation des fichiers...
 git add -A
 if errorlevel 1 goto erreur
