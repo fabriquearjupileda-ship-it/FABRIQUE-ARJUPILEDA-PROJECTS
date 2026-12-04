@@ -1,0 +1,1 @@
+body{background:#fff}.topbar,.toolbar,.tabs,.note,.footer,.section-heading .legend{display:none!important}.tab-panel{display:none!important}#tab-calendar{display:block!important}.calendar-grid{grid-template-columns:repeat(3,1fr);gap:6px}.month{break-inside:avoid;box-shadow:none;padding:6px}.day{padding:3px 0;min-height:19px}main{max-width:none;margin:0;padding:0}

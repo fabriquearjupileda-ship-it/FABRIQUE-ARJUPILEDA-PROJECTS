@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratoire des nombres premiers</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#202938;background:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;padding:24px}.app{max-width:1120px;margin:auto}
+header{margin-bottom:22px}h1{margin:0 0 6px;font-size:clamp(1.7rem,4vw,2.4rem)}.sub{color:#5e6878}
+.panel{background:white;border:1px solid #e0e5ec;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #1b2a3a0a}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:.85rem;color:#596579}
+input{padding:10px 12px;border:1px solid #cbd3df;border-radius:8px;font:inherit;width:150px}
+button{border:0;border-radius:8px;padding:10px 15px;font:600 .95rem system-ui;cursor:pointer;background:#2457a6;color:white}
+button.secondary{background:#e9eef6;color:#26364d}button.danger{background:#a33b42}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px}
+.stat{background:#f6f8fb;border-radius:10px;padding:14px}.stat small{display:block;color:#647084}.stat strong{font-size:1.45rem;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+.progress{height:10px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:14px}.bar{height:100%;width:0;background:#2e8b65;transition:width .15s}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.listbox{min-width:0}.listbox h2{font-size:1.05rem;margin:0 0 10px}.scroll{height:300px;overflow:auto;border:1px solid #e5e9ef;border-radius:9px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid #edf0f4;font-size:.88rem}th{position:sticky;top:0;background:#f7f9fc;color:#536074}td:first-child,th:first-child{text-align:left}
+.prime{color:#18734d;font-weight:700}.composite{color:#7a8492}
+.status{margin-top:10px;color:#586477;font-size:.9rem;min-height:1.4em}.note{font-size:.88rem;color:#687386;line-height:1.5}
+@media(max-width:700px){body{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.scroll{height:240px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Laboratoire des nombres premiers</h1>
+  <div class="sub">Recherche séquentielle, suivi en direct et export des résultats</div>
+</header>
+
+<section class="panel">
+  <div class="controls">
+    <div class="field"><label for="start">Premier nombre à tester</label><input id="start" type="number" min="2" max="9007199254740991" value="2"></div>
+    <div class="field"><label for="batch">Nombres par cycle</label><input id="batch" type="number" min="1" max="100000" value="500"></div>
+    <div class="field"><label for="delay">Pause entre les cycles (ms)</label><input id="delay" type="number" min="0" max="5000" value="50"></div>
+    <button id="startBtn">Démarrer</button>
+    <button id="pauseBtn" class="secondary" disabled>Pause</button>
+    <button id="resetBtn" class="danger">Réinitialiser</button>
+  </div>
+  <div class="status" id="status" role="status">Prêt. La recherche commence à 2 par défaut.</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+
+<section class="panel">
+  <div class="stats">
+    <div class="stat"><small>Dernier nombre testé</small><strong id="last">—</strong></div>
+    <div class="stat"><small>Nombres testés</small><strong id="tested">0</strong></div>
+    <div class="stat"><small>Nombres premiers trouvés</small><strong id="found">0</strong></div>
+    <div class="stat"><small>Dernier nombre premier</small><strong id="lastPrime">—</strong></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="controls">
+    <button id="csvBtn" class="secondary">Exporter tous les tests (CSV)</button>
+    <button id="primeBtn" class="secondary">Exporter les nombres premiers (CSV)</button>
+    <button id="jsonBtn" class="secondary">Exporter la session (JSON)</button>
+  </div>
+  <p class="note">La progression et la liste des nombres premiers sont conservées automatiquement dans ce navigateur. Les exports sont des fichiers téléchargeables. Le CSV complet reconstitue chaque test de la plage parcourue.</p>
+</section>
+
+<section class="columns">
+  <section class="panel listbox">
+    <h2>Derniers nombres testés</h2>
+    <div class="scroll"><table><thead><tr><th>Nombre</th><th>Résultat</th></tr></thead><tbody id="testedRows"></tbody></table></div>
+    <p class="note">Affichage des 300 derniers tests. L'export CSV contient toute la plage.</p>
+  </section>
+  <section class="panel listbox">
+    <h2>Nombres premiers découverts</h2>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Nombre premier</th></tr></thead><tbody id="primeRows"></tbody></table></div>
+    <p class="note">Les plus récents apparaissent en haut. La liste complète est conservée pour l'export.</p>
+  </section>
+</section>
+<p class="note">Limite pratique : cette version teste les entiers successivement avec une méthode exacte par division. Elle convient pour explorer des nombres de taille modérée, mais n'est pas conçue pour battre les records de nombres premiers géants (qui nécessitent des algorithmes spécialisés comme Lucas–Lehmer).</p>
+</div>
+<script>
+(() => {
+  "use strict";
+  const KEY = "primeLabSession_v1";
+  const $ = id => document.getElementById(id);
+  let next = 2, initial = 2, testedCount = 0, primes = [], running = false, paused = false, timer = null;
+  let recent = [];
+  const fmt = n => Number(n).toLocaleString("fr-FR");
+  const safeInt = n => Number.isSafeInteger(n) && n >= 2;
+
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let i = 0; i < primes.length; i++) {
+      const p = primes[i];
+      if (p > Math.sqrt(n)) return true;
+      if (n % p === 0) return n === p;
+    }
+    // Les diviseurs premiers connus couvrent normalement sqrt(n) pour une recherche continue.
+    // Complément défensif si la session a été restaurée ou commencée au-dessus de 2.
+    let d = primes.length ? primes[primes.length - 1] + 2 : 3;
+    if (d % 2 === 0) d++;
+    for (; d <= Math.sqrt(n); d += 2) {
+      if (n % d === 0) return false;
+    }
+    return true;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({initial, next, testedCount, primes}));
+      $("status").textContent = "Progression sauvegardée automatiquement dans ce navigateur.";
+    } catch(e) {
+      $("status").textContent = "Attention : sauvegarde locale impossible (espace de stockage du navigateur insuffisant). Exportez vos résultats.";
+    }
+  }
+  function restore() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!s || !Array.isArray(s.primes) || !Number.isSafeInteger(s.next)) return;
+      initial = s.initial; next = s.next; testedCount = s.testedCount || 0; primes = s.primes;
+      $("start").value = initial;
+      $("status").textContent = "Session précédente restaurée. Vous pouvez reprendre la recherche.";
+    } catch(e) {}
+  }
+  function render() {
+    $("last").textContent = testedCount ? fmt(next - 1) : "—";
+    $("tested").textContent = fmt(testedCount);
+    $("found").textContent = fmt(primes.length);
+    $("lastPrime").textContent = primes.length ? fmt(primes[primes.length - 1]) : "—";
+    const tr = $("testedRows"); tr.innerHTML = "";
+    recent.slice().reverse().forEach(item => {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${fmt(item.n)}</td><td class="${item.prime ? "prime" : "composite"}">${item.prime ? "Premier" : "Non premier"}</td>`;
+      tr.appendChild(row);
+    });
+    const pr = $("primeRows"); pr.innerHTML = "";
+    primes.slice(-300).reverse().forEach((p, idx) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${fmt(primes.length - Math.min(300, primes.length) + (Math.min(300, primes.length)-idx)}</td><td class="prime">${fmt(p)}</td>`;
+      pr.appendChild(row);
+    });
+  }
+  function setRunning(v) {
+    running = v; $("startBtn").disabled = v; $("pauseBtn").disabled = !v;
+    $("pauseBtn").textContent = paused ? "Reprendre" : "Pause";
+  }
+  function cycle() {
+    if (!running || paused) return;
+    const amount = Math.max(1, Math.min(100000, Number($("batch").value) || 500));
+    const limit = Math.min(amount, 100000);
+    for (let i = 0; i < limit; i++) {
+      if (next > Number.MAX_SAFE_INTEGER) {
+        stop("Limite des entiers sûrs JavaScript atteinte. Exportez la session.");
+        return;
+      }
+      const n = next++;
+      let prime;
+      if (n === 2) prime = true;
+      else if (n % 2 === 0) prime = false;
+      else prime = isPrime(n);
+      if (prime) primes.push(n);
+      testedCount++;
+      recent.push({n, prime});
+      if (recent.length > 300) recent.shift();
+    }
+    render();
+    save();
+    $("status").textContent = `Recherche en cours : ${fmt(next - 1)} testé.`;
+    timer = setTimeout(cycle, Math.max(0, Math.min(5000, Number($("delay").value) || 0)));
+  }
+  function stop(message) {
+    running = false; paused = false; clearTimeout(timer); setRunning(false);
+    $("status").textContent = message || "Recherche arrêtée.";
+    save();
+  }
+  $("startBtn").addEventListener("click", () => {
+    if (running) return;
+    if (!testedCount) {
+      const v = Number($("start").value);
+      if (!safeInt(v)) { $("status").textContent = "Saisissez un entier sûr supérieur ou égal à 2."; return; }
+      initial = v; next = v; primes = []; testedCount = 0; recent = [];
+    }
+    paused = false; setRunning(true); $("status").textContent = "Recherche en cours…"; cycle();
+  });
+  $("pauseBtn").addEventListener("click", () => {
+    if (!running) return;
+    if (!paused) { paused = true; clearTimeout(timer); $("status").textContent = "Recherche en pause."; }
+    else { paused = false; $("status").textContent = "Recherche reprise…"; cycle(); }
+    $("pauseBtn").textContent = paused ? "Reprendre" : "Pause";
+  });
+  $("resetBtn").addEventListener("click", () => {
+    if (!confirm("Effacer la session enregistrée et recommencer ?")) return;
+    clearTimeout(timer); running = false; paused = false; setRunning(false);
+    initial = 2; next = 2; testedCount = 0; primes = []; recent = [];
+    localStorage.removeItem(KEY); $("start").value = 2; render();
+    $("status").textContent = "Session réinitialisée.";
+  });
+  function download(name, content, type) {
+    const blob = new Blob([content], {type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $("primeBtn").addEventListener("click", () => {
+    download("nombres_premiers.csv", "rang;nombre_premier\n" + primes.map((p,i)=>`${i+1};${p}`).join("\n"), "text/csv;charset=utf-8");
+  });
+  $("jsonBtn").addEventListener("click", () => {
+    download("session_nombres_premiers.json", JSON.stringify({initial, dernier_nombre_teste:next-1, nombres_testes:testedCount, nombres_premiers:primes}, null, 2), "application/json");
+  });
+  $("csvBtn").addEventListener("click", () => {
+    const set = new Set(primes);
+    const lines = ["nombre;resultat"];
+    for (let n = initial; n < next; n++) lines.push(`${n};${set.has(n) ? "premier" : "non_premier"}`);
+    download("tous_les_tests_nombres_premiers.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  });
+  restore(); render();
+})();
+</script>
+</body>
+</html>

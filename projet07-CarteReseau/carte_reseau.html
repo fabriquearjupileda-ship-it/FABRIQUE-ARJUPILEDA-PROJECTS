@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Carte du réseau ferroviaire</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+html,body{
+    margin:0;
+    height:100%;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+#toolbar{
+    position:absolute;
+    top:10px;
+    left:10px;
+    z-index:1000;
+    background:white;
+    padding:10px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+#toolbar select,
+#toolbar button{
+    margin:4px;
+    padding:5px;
+    min-width:180px;
+}
+
+#map{
+    width:100%;
+    height:100%;
+}
+
+.gare-label{
+    background:transparent;
+    border:none;
+    color:#000;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+
+    text-shadow:
+        -1px -1px 0 white,
+         1px -1px 0 white,
+        -1px  1px 0 white,
+         1px  1px 0 white,
+         0px 0px 4px white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="toolbar">
+
+    <select id="origineFilter">
+        <option value="">Toutes les origines</option>
+    </select>
+
+    <select id="destinationFilter">
+        <option value="">Toutes les destinations</option>
+    </select>
+
+    <select id="typeFilter">
+        <option value="">Tous les réseaux</option>
+    </select>
+
+    <button onclick="resetFilters()">Réinitialiser</button>
+
+</div>
+
+<div id="map"></div>
+
+<script>
+
+const map=L.map('map').setView([46.7,2.4],6);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+}).addTo(map);
+
+const segmentsLayer=L.featureGroup().addTo(map);
+
+const colors=[
+"#e41a1c","#377eb8","#4daf4a","#984ea3","#ff7f00",
+"#ffff33","#a65628","#f781bf","#999999","#00bcd4",
+"#8bc34a","#795548","#ff5722","#3f51b5","#009688"
+];
+
+////////////////////////////////////////////////////////////////////////
+// TON CSV COMPLET ICI
+////////////////////////////////////////////////////////////////////////
+
+const csvData=`origine;destination;type_reseau;Region;Region2;ORI;GPS1;DES;GPS2
+Avignon TGV;Manduel - Redessan;TGV;LGV Sud-Est Raccordement CNM;;AVV;43.921586, 4.786079;ManX;43.826367778754324, 4.478962019029122
+Combs-la-Ville - Quincy;Moisenay PR;TGV;LGV Sud-Est;;CBV;48.667179, 2.547798;0;48.57705593165594, 2.742517135658883
+Combs-la-Ville - Quincy;Valenton PR;TGV;LGV Sud-Est;;CBV;48.667179, 2.547798;valX;48.75882568784972, 2.46811797360348
+Le Creusot - Montceau-les-Mines - Montchanin TGV;M�con Loch� TGV;TGV;LGV Sud-Est;;LCM;46.765343, 4.499513;MLH;46.282884, 4.778876
+M�con Loch� TGV;Montanay PR;TGV;LGV Sud-Est;;MLH;46.282884, 4.778876;0;45.883209989604545, 4.87995389794226
+Moisenay PR;Combs-la-Ville - Quincy;TGV;LGV Sud-Est;;0;48.57705593165594, 2.742517135658883;CBV;48.667179, 2.547798
+Moisenay PR;Pasilly PR;TGV;LGV Sud-Est;;0;48.57705593165594, 2.742517135658883;PR3;47.69093023636452, 4.07421112060547
+Pasilly PR;Le Creusot - Montceau-les-Mines - Montchanin TGV;TGV;LGV Sud-Est;;PR3;47.69093023636452, 4.07421112060547;LCM;46.765343, 4.499513
+Ambares PR;Bordeaux Saint-Jean;TGV;LGV Sud Europe Atlantique;;ambX;44.930826, -0.490042;BXJ;44.825873, -0.556697
+Angoul�me;Libourne;TGV;LGV Sud Europe Atlantique;;ANG;45.653572, 0.164608;LIB;44.915888, -0.236344
+Ch�tellerault;Poitiers;TGV;LGV Sud Europe Atlantique;;CRT;46.818594, 0.549279;PST;46.582275, 0.333241
+Libourne;Ambares PR;TGV;LGV Sud Europe Atlantique;;LIB;44.915888, -0.236344;ambX;44.930826, -0.490042
+Poitiers;Angoul�me;TGV;LGV Sud Europe Atlantique;;PST;46.582275, 0.333241;ANG;45.653572, 0.164608
+Saint-Pierre-des-Corps;Ch�tellerault;TGV;LGV Sud Europe Atlantique;;SPC;47.386099, 0.72355;CRT;46.818594, 0.549279
+Lyon Saint-Exup�ry TGV;Valence TGV Rh�ne-Alpes Sud;TGV;LGV Rh�ne-Alpes;;SXA;45.721109, 5.074969;VAL;44.991545, 4.978703
+Montanay PR;Lyon Saint-Exup�ry TGV;TGV;LGV Rh�ne-Alpes;;0;45.883209989604545, 4.87995389794226;SXA;45.721109, 5.074969
+Belfort - Montb�liard TGV;Luttenbach PKO PR;TGV;LGV Rhin-Rh�ne;;BFB;47.585937, 6.897687;lutX;47.760048252195396, 7.272541238764077
+Besan�on Franche-Comt� TGV;Meroux PR;TGV;LGV Rhin-Rh�ne;;BFC;47.307361058531725, 5.953195095062256;merX;47.59060688729908, 6.915525779361994
+GENLIS;Besan�on Franche-Comt� TGV;TGV;LGV Rhin-Rh�ne;;GLS;47.244579, 5.223406;BFC;47.307361058531725, 5.953195095062256
+Meroux PR;Belfort - Montb�liard TGV;TGV;LGV Rhin-Rh�ne;;merX;47.59060688729908, 6.915525779361994;BFB;47.585937, 6.897687
+Pasilly PR;Genlis;TGV;LGV Rhin-Rh�ne;;PR3;47.69093023636452, 4.07421112060547;GLS;47.244579, 5.223406
+Perpignan;Fronti�re Espagnole PR;TGV;LGV Perpignan-Figueres;;PPN;42.696292, 2.879779;0;42.45496149111743, 2.8615574191015205
+Fretin;Fronti�re Belge PR;TGV;LGV Nord Belgique;;FRI;50.5599254, 3.1495133;0;50.571990543575026, 3.278592503308791
+Calais - Fr�thun;Tunnel sous la manche PR;TGV;LGV Nord;;FHS;50.901221, 1.810891;0;50.9225871064992, 1.7811332920359086
+FRETIN;Lille Europe;TGV;LGV Nord;;FRI;50.5599254, 3.1495133;LEW;50.639224, 3.075796
+Gonesse PR;V�mars PR;TGV;LGV Nord;;gonX;48.99397619421614, 2.4164961355816432;PR4;49.05423899780516, 2.564792633056641
+Haute Picardie TGV;FRETIN;TGV;LGV Nord;;HPI;49.859182, 2.8319;FRI;50.5599254, 3.1495133
+Lille Europe;Calais - Fr�thun;TGV;LGV Nord;;LEW;50.639224, 3.075796;FHS;50.901221, 1.810891
+Paris Gare du Nord;Saint Denis LGV Nord PR;TGV;LGV Nord;;PNO;48.880185, 2.355151;0;48.943523482618914, 2.3440131539332913
+Saint Denis LGV Nord PR;Gonesse PR;TGV;LGV Nord;;0;48.943523482618914, 2.3440131539332913;gonX;48.99397619421614, 2.4164961355816432
+Tunnel sous la manche PR;Tunnel sous la manche PR;TGV;LGV Nord;;0;50.9225871064992, 1.7811332920359086;0;50.9225871064992, 1.7811332920359086
+V�mars PR;A�roport Charles de Gaulle 2 TGV;TGV;LGV Nord;;PR4;49.05423899780516, 2.564792633056641;RYT;49.003652, 2.570892
+V�mars PR;Haute Picardie TGV;TGV;LGV Nord;;PR4;49.05423899780516, 2.564792633056641;HPI;49.859182, 2.8319
+Aix-en-Provence TGV;Marseille PK710 PR;TGV;LGV M�diterran�e;;AXV;43.455237, 5.317534;marX;43.35986762668958, 5.344743505340302
+Avignon TGV;Aix-en-Provence TGV;TGV;LGV M�diterran�e;;AVV;43.921586, 4.786079;AXV;43.455237, 5.317534
+Valence TGV Rh�ne-Alpes Sud;Avignon TGV;TGV;LGV M�diterran�e;;VAL;44.991545, 4.978703;AVV;43.921586, 4.786079
+Baudrecourt PR;VENDENHEIM;TGV;LGV Est;;bauX;48.9589912088526, 6.415324429396708;VHM;48.6659659, 7.7177824
+Bezanne PR;Meuse TGV;TGV;LGV Est;;0;49.20959464072518, 4.007451639764391;TGM;48.978549, 5.270954
+Claye-Souilly PR;Bezanne PR;TGV;LGV Est;;claX;48.949453, 2.711232;0;49.20959464072518, 4.007451639764391
+Lorraine TGV;Baudrecourt PR;TGV;LGV Est;;TGL;48.947773, 6.169838;bauX;48.9589912088526, 6.415324429396708
+Meuse TGV;Lorraine TGV;TGV;LGV Est;;TGM;48.978549, 5.270954;TGL;48.947773, 6.169838
+Paris-Est;Vaires - Torcy;TGV;LGV Est;;PES;48.876742, 2.358424;VAI;48.874953, 2.639986
+Vaires - Torcy;Claye-Souilly PR;TGV;LGV Est;;VAI;48.874953, 2.639986;claX;48.949453, 2.711232
+Vendenheim;Strasbourg;TGV;LGV Est;;VHM;48.6659659, 7.7177824;STG;48.584967, 7.734584
+Conner� PR;Laval;TGV;LGV Bretagne-Pays de la Loire;;conX;48.055871, 0.455471;LAL;48.076206, -0.760907
+Laval;Rennes;TGV;LGV Bretagne-Pays de la Loire;;LAL;48.076206, -0.760907;RES;48.103517, -1.672744
+Conner� PR;Le Mans;TGV;LGV Atlantique;;conX;48.055871, 0.455471;LEN;47.995689, 0.192578
+Courtalain PR;Conner� PR;TGV;LGV Atlantique;;PR1;48.08369844321628, 1.1089324951171877;conX;48.055871, 0.455471
+Courtalain PR;Vend�me - Villiers-sur-Loir TGV;TGV;LGV Atlantique;;PR1;48.08369844321628, 1.1089324951171877;VDT;47.821937, 1.021143
+Massy TGV;Courtalain PR;TGV;LGV Atlantique;;MPW;48.725758, 2.261254;PR1;48.08369844321628, 1.1089324951171877
+Massy TGV;Paris Montparnasse;TGV;LGV Atlantique;;MPW;48.725758, 2.261254;PMP;48.841172, 2.320514
+Massy TGV;Valenton PR;TGV;LGV Atlantique;;MPW;48.725758, 2.261254;valX;48.75882568784972, 2.46811797360348
+Vend�me - Villiers-sur-Loir TGV;Saint-Pierre-des-Corps;TGV;LGV Atlantique;;VDT;47.821937, 1.021143;SPC;47.386099, 0.72355
+A�roport Charles de Gaulle 2 TGV;Mitry - Claye PR;TGV;Interconnexion Est;;RYT;49.003652, 2.570892;0;48.9637422538065, 2.624565918341987
+Claye-Souilly PR;Marne-la-Vall�e Chessy;TGV;Interconnexion Est;;claX;48.949453, 2.711232;MLV;48.869856, 2.78272
+Coubert PR;Moisenay PR;TGV;Interconnexion Est;;0;48.678655018228426, 2.7266311761869106;0;48.57705593165594, 2.742517135658883
+Coubert PR;Valenton PR;TGV;Interconnexion Est;;0;48.678655018228426, 2.7266311761869106;valX;48.75882568784972, 2.46811797360348
+Marne-la-Vall�e Chessy;Coubert PR;TGV;Interconnexion Est;;MLV;48.869856, 2.78272;0;48.678655018228426, 2.7266311761869106
+Mitry - Claye PR;Claye-Souilly PR;TGV;Interconnexion Est;;0;48.9637422538065, 2.624565918341987;claX;48.949453, 2.711232
+Moisenay PR;Pasilly PR;TGV;Interconnexion Est;;0;48.57705593165594, 2.742517135658883;PR3;47.69093023636452, 4.07421112060547
+Paris Gare de Lyon;Valenton PR;TGV;Interconnexion Est;;PLY;48.844888, 2.37352;valX;48.75882568784972, 2.46811797360348
+V�mars PR;A�roport Charles de Gaulle 2 TGV;TGV;Interconnexion Est;;PR4;49.05423899780516, 2.564792633056641;RYT;49.003652, 2.570892
+Manduel - Redessan;Manduel - Redessan;TGV;CNM;;ManX;43.826367778754324, 4.478962019029122;ManX;43.826367778754324, 4.478962019029122
+`;
+
+////////////////////////////////////////////////////////////////////////
+
+function parseCSV(text){
+
+    const lines=text.trim().split("\n");
+    const headers=lines[0].split(";");
+
+    return lines.slice(1).map(line=>{
+
+        const values=line.split(";");
+
+        const obj={};
+
+        headers.forEach((h,i)=>{
+            obj[h]=values[i]||"";
+        });
+
+        return obj;
+    });
+}
+
+function parseCoord(txt){
+
+    const p=txt.split(",");
+
+    if(p.length!==2) return null;
+
+    return [
+        parseFloat(p[0]),
+        parseFloat(p[1])
+    ];
+}
+
+const rows=parseCSV(csvData);
+
+////////////////////////////////////////////////////////////////////////
+// REMPLISSAGE DES FILTRES
+////////////////////////////////////////////////////////////////////////
+
+function fillFilters(){
+
+    const origines=[...new Set(rows.map(r=>r.origine))].sort();
+    const destinations=[...new Set(rows.map(r=>r.destination))].sort();
+    const types=[...new Set(rows.map(r=>r.type_reseau))].sort();
+
+    origines.forEach(v=>{
+        origineFilter.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+
+    destinations.forEach(v=>{
+        destinationFilter.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+
+    types.forEach(v=>{
+        typeFilter.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+}
+
+fillFilters();
+
+////////////////////////////////////////////////////////////////////////
+// AFFICHAGE
+////////////////////////////////////////////////////////////////////////
+
+function drawMap(){
+
+    segmentsLayer.clearLayers();
+
+    const displayedStations=new Set();
+
+    const origineSelected=origineFilter.value;
+    const destinationSelected=destinationFilter.value;
+    const typeSelected=typeFilter.value;
+
+    const filteredRows=rows.filter(r=>
+
+        (!origineSelected || r.origine===origineSelected) &&
+        (!destinationSelected || r.destination===destinationSelected) &&
+        (!typeSelected || r.type_reseau===typeSelected)
+
+    );
+
+    filteredRows.forEach((row,index)=>{
+
+        const p1=parseCoord(row.GPS1);
+        const p2=parseCoord(row.GPS2);
+
+        if(!p1 || !p2) return;
+
+        const color=colors[index % colors.length];
+
+        const line=L.polyline([p1,p2],{
+            color:color,
+            weight:5,
+            opacity:0.85
+        }).addTo(segmentsLayer);
+
+        line.bindPopup(
+            "<b>"+row.origine+" → "+row.destination+"</b><br>"+
+            "<b>Type :</b> "+row.type_reseau+"<br>"+
+            "<b>Région :</b> "+row.Region
+        );
+
+        L.circleMarker(p1,{
+            radius:5,
+            color:color,
+            fillColor:color,
+            fillOpacity:1
+        }).addTo(segmentsLayer);
+
+        L.circleMarker(p2,{
+            radius:5,
+            color:color,
+            fillColor:color,
+            fillOpacity:1
+        }).addTo(segmentsLayer);
+
+        if(!displayedStations.has(row.ORI)){
+            displayedStations.add(row.ORI);
+
+            L.marker(p1,{
+                icon:L.divIcon({
+                    className:"gare-label",
+                    html:row.ORI,
+                    iconSize:[40,20],
+                    iconAnchor:[-8,10]
+                })
+            }).addTo(segmentsLayer);
+        }
+
+        if(!displayedStations.has(row.DES)){
+            displayedStations.add(row.DES);
+
+            L.marker(p2,{
+                icon:L.divIcon({
+                    className:"gare-label",
+                    html:row.DES,
+                    iconSize:[40,20],
+                    iconAnchor:[-8,10]
+                })
+            }).addTo(segmentsLayer);
+        }
+
+    });
+
+    if(filteredRows.length>0){
+        map.fitBounds(
+            segmentsLayer.getBounds(),
+            {padding:[40,40]}
+        );
+    }
+}
+
+////////////////////////////////////////////////////////////////////////
+// EVENEMENTS
+////////////////////////////////////////////////////////////////////////
+
+origineFilter.addEventListener("change",drawMap);
+destinationFilter.addEventListener("change",drawMap);
+typeFilter.addEventListener("change",drawMap);
+
+function resetFilters(){
+
+    origineFilter.value="";
+    destinationFilter.value="";
+    typeFilter.value="";
+
+    drawMap();
+}
+
+drawMap();
+
+</script>
+
+</body>
+</html>

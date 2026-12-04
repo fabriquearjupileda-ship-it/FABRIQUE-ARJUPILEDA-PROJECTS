@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<title>Damien Favoris</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    margin:20px;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+#stats{
+    margin-bottom:15px;
+    font-weight:bold;
+    font-size:15px;
+}
+
+#tagCloud{
+    margin-bottom:15px;
+    line-height:1.8em;
+    max-height:140px;
+    overflow-y:auto;
+    border:1px solid #ddd;
+    border-radius:6px;
+    padding:8px;
+    background:#fafafa;
+}
+
+#toolbar{
+    margin-bottom:20px;
+}
+
+input,select,button{
+    padding:8px;
+    margin-right:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#444;
+    color:white;
+    cursor:pointer;
+    padding:8px;
+}
+
+td{
+    border:1px solid #ddd;
+    padding:8px;
+    vertical-align:top;
+}
+
+tr:nth-child(even){
+    background:#f5f5f5;
+}
+
+.tag{
+    display:inline-block;
+    background:#1976d2;
+    color:white;
+    padding:3px 10px;
+    border-radius:12px;
+    margin:2px;
+    font-size:12px;
+}
+
+#tagCloud .tag{
+    font-size:10px;
+    padding:1px 6px;
+    cursor:pointer;
+}
+
+#tagCloud .tag:hover{
+    transform:scale(1.05);
+}
+
+#tagCloud .selected{
+    background:#d32f2f;
+}
+
+a{
+    text-decoration:none;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+.modeBox{
+    margin-top:10px;
+    margin-bottom:10px;
+}
+
+.modeBox label{
+    margin-right:15px;
+}
+
+</style>
+
+<script src="favoris.js"></script>
+
+</head>
+
+<body>
+
+<h1>Explorateur de Favoris</h1>
+
+<div id="stats"></div>
+
+<div id="tagCloud"></div>
+
+<div class="modeBox">
+
+<label>
+<input type="radio"
+       name="filterMode"
+       value="OR"
+       checked>
+OU (au moins un tag)
+</label>
+
+<label>
+<input type="radio"
+       name="filterMode"
+       value="AND">
+ET (tous les tags)
+</label>
+
+<button id="clearTags">
+Effacer les catégories
+</button>
+
+</div>
+
+<div id="toolbar">
+
+<input
+    type="text"
+    id="search"
+    placeholder="Rechercher un domaine ou un tag..."
+    size="50"
+>
+
+</div>
+
+<table>
+
+<thead>
+<tr>
+    <th id="sortSite">Site ▲</th>
+    <th>Tags</th>
+</tr>
+</thead>
+
+<tbody id="tbody"></tbody>
+
+</table>
+
+<script>
+
+const tbody = document.getElementById("tbody");
+const search = document.getElementById("search");
+const stats = document.getElementById("stats");
+const tagCloud = document.getElementById("tagCloud");
+
+let ascending = true;
+
+const rows = Object.entries(tagMap);
+
+const allTags = new Set();
+const tagCount = {};
+
+let nonClasseCount = 0;
+
+/* ==========================
+   Tags sélectionnés
+   ========================== */
+
+let selectedTags = [];
+
+/* ==========================
+   Analyse des tags
+   ========================== */
+
+rows.forEach(([site,tags])=>{
+
+    if(!Array.isArray(tags)){
+        tags = [];
+    }
+
+    tags = tags
+        .filter(t => t && t.trim() !== "")
+        .map(t => t.trim());
+
+    if(tags.length === 0){
+
+        tags = ["NON_CLASSE"];
+
+        nonClasseCount++;
+    }
+
+    tagMap[site] = tags;
+
+    tags.forEach(tag=>{
+
+        allTags.add(tag);
+
+        tagCount[tag] =
+            (tagCount[tag] || 0) + 1;
+    });
+});
+
+/* ==========================
+   Nuage de tags
+   ========================== */
+
+[...allTags]
+.sort((a,b)=>a.localeCompare(b))
+.forEach(tag=>{
+
+    const span =
+        document.createElement("span");
+
+    span.className = "tag";
+
+    span.dataset.tag = tag;
+
+    span.textContent =
+        `${tag} (${tagCount[tag]})`;
+
+    span.addEventListener("click",(e)=>{
+
+        const ctrl =
+            e.ctrlKey || e.metaKey;
+
+        if(ctrl){
+
+            if(selectedTags.includes(tag)){
+
+                selectedTags =
+                    selectedTags.filter(
+                        t => t !== tag
+                    );
+
+            }else{
+
+                selectedTags.push(tag);
+            }
+
+        }else{
+
+            if(
+                selectedTags.length === 1 &&
+                selectedTags[0] === tag
+            ){
+
+                selectedTags = [];
+
+            }else{
+
+                selectedTags = [tag];
+            }
+        }
+
+        updateTagSelection();
+
+        render();
+    });
+
+    tagCloud.appendChild(span);
+});
+
+/* ==========================
+   Mise en évidence
+   ========================== */
+
+function updateTagSelection(){
+
+    document
+        .querySelectorAll("#tagCloud .tag")
+        .forEach(el=>{
+
+            if(
+                selectedTags.includes(
+                    el.dataset.tag
+                )
+            ){
+
+                el.classList.add("selected");
+
+            }else{
+
+                el.classList.remove("selected");
+            }
+        });
+}
+
+/* ==========================
+   Filtre par tag colonne
+   ========================== */
+
+function filterByTag(tag){
+
+    selectedTags = [tag];
+
+    updateTagSelection();
+
+    render();
+}
+
+/* ==========================
+   Affichage
+   ========================== */
+
+function render(){
+
+    const textFilter =
+        search.value.toLowerCase();
+
+    const mode =
+        document.querySelector(
+            "input[name='filterMode']:checked"
+        ).value;
+
+    let data = rows.filter(([site,tags])=>{
+
+        const matchSite =
+            site.toLowerCase()
+                .includes(textFilter);
+
+        const matchTagsText =
+            tags.join(" ")
+                .toLowerCase()
+                .includes(textFilter);
+
+        const matchText =
+            matchSite || matchTagsText;
+
+        let matchTag = true;
+
+        if(selectedTags.length > 0){
+
+            if(mode === "OR"){
+
+                matchTag =
+                    selectedTags.some(
+                        tag =>
+                            tags.includes(tag)
+                    );
+
+            }else{
+
+                matchTag =
+                    selectedTags.every(
+                        tag =>
+                            tags.includes(tag)
+                    );
+            }
+        }
+
+        return matchText && matchTag;
+    });
+
+    data.sort((a,b)=>{
+
+        return ascending
+            ? a[0].localeCompare(b[0])
+            : b[0].localeCompare(a[0]);
+    });
+
+    tbody.innerHTML = "";
+
+    data.forEach(([site,tags])=>{
+
+        const tr =
+            document.createElement("tr");
+
+        let href;
+
+        if(
+            site.startsWith("http://") ||
+            site.startsWith("https://") ||
+            site.startsWith("file:/") ||
+            /^[A-Z]:/i.test(site)
+        ){
+
+            href = site;
+
+        }else{
+
+            href = "https://" + site;
+        }
+
+        tr.innerHTML = `
+            <td>
+                <a href="${href}"
+                   target="_blank">
+                   ${site}
+                </a>
+            </td>
+
+            <td>
+                ${tags.map(tag=>`
+                    <span
+                        class="tag"
+                        onclick="filterByTag('${tag.replace(/'/g,"\\'")}')"
+                    >
+                        ${tag}
+                    </span>
+                `).join("")}
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    const modeTexte =
+        selectedTags.length > 0
+        ? ` | Filtre : ${mode}`
+        : "";
+
+    stats.innerHTML = `
+        <b>${data.length}</b> favori(s) affiché(s)
+        sur <b>${rows.length}</b>
+
+        &nbsp; | &nbsp;
+
+        <b>${allTags.size}</b> catégorie(s)
+
+        &nbsp; | &nbsp;
+
+        <b>${rows.length - nonClasseCount}</b> classé(s)
+
+        &nbsp; | &nbsp;
+
+        <b>${nonClasseCount}</b> non classé(s)
+
+        &nbsp; | &nbsp;
+
+        <b>${selectedTags.length}</b> catégorie(s) sélectionnée(s)
+
+        ${modeTexte}
+    `;
+}
+
+/* ==========================
+   Evènements
+   ========================== */
+
+search.addEventListener(
+    "input",
+    render
+);
+
+document
+.querySelectorAll(
+    "input[name='filterMode']"
+)
+.forEach(radio=>{
+
+    radio.addEventListener(
+        "change",
+        render
+    );
+});
+
+document
+.getElementById("clearTags")
+.addEventListener(
+    "click",
+    ()=>{
+
+        selectedTags = [];
+
+        updateTagSelection();
+
+        render();
+    }
+);
+
+document
+.getElementById("sortSite")
+.addEventListener(
+    "click",
+    ()=>{
+
+        ascending = !ascending;
+
+        document
+            .getElementById("sortSite")
+            .textContent =
+            ascending
+                ? "Site ▲"
+                : "Site ▼";
+
+        render();
+    }
+);
+
+/* ==========================
+   Initialisation
+   ========================== */
+
+updateTagSelection();
+
+render();
+
+</script>
+
+</body>
+</html>

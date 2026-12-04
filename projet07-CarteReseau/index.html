@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu du projet</title>
+  <style>
+    :root {
+      --bleu-fonce: #174b73;
+      --bleu: #1769aa;
+      --fond: #f3f6fa;
+      --texte: #1f2937;
+      --secondaire: #64748b;
+      --bordure: #dce5ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--texte);
+      background: var(--fond);
+    }
+
+    header {
+      padding: 30px 24px;
+      color: white;
+      background: linear-gradient(120deg, var(--bleu-fonce), var(--bleu));
+    }
+
+    header, main { width: 100%; }
+
+    .conteneur {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 36px);
+    }
+
+    .sous-titre { margin: 0; opacity: .9; }
+
+    main { padding: 28px 0 48px; }
+
+    .retour {
+      display: inline-block;
+      margin-bottom: 24px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      color: var(--bleu);
+      background: #e6f1fa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .retour:hover { background: #d7eafa; }
+
+    .infos {
+      margin-bottom: 26px;
+      padding: 18px 20px;
+      background: white;
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+    }
+
+    .infos p { margin: 7px 0; }
+    .libelle { color: var(--secondaire); font-size: 13px; }
+    .valeur { overflow-wrap: anywhere; font-weight: 600; }
+
+    h2 { margin: 0 0 16px; font-size: 21px; }
+
+    .grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .fonction {
+      display: flex;
+      min-height: 90px;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+      background: white;
+      color: var(--bleu);
+      text-align: center;
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 650;
+      box-shadow: 0 3px 12px #16324f0c;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+    }
+
+    .fonction:hover {
+      transform: translateY(-2px);
+      border-color: #8bb9df;
+      box-shadow: 0 8px 20px #16324f16;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: var(--secondaire);
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="conteneur">
+      <!-- Le nom du dossier est renseigné automatiquement -->
+      <h1 id="titre-dossier">Mon projet</h1>
+      <p class="sous-titre">Espace projet — menu des fonctions</p>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <!-- Le lien ../index.html renvoie à l'index situé dans le dossier parent -->
+    <a class="retour" href="../index.html">← Retour à l'accueil des projets</a>
+
+    <section class="infos" aria-label="Informations sur le dossier">
+      <p class="libelle">Nom du dossier</p>
+      <p class="valeur" id="nom-dossier">Détection automatique...</p>
+
+      <p class="libelle">Chemin du dossier</p>
+      <p class="valeur" id="chemin-dossier">Détection automatique...</p>
+    </section>
+
+    <section>
+      <h2>Fonctions disponibles</h2>
+
+      <div class="grille">
+        <!-- Remplace les href par les noms réels de tes pages HTML -->
+        <a class="fonction" href="fonction1.html">Fonction 1</a>
+        <a class="fonction" href="fonction2.html">Fonction 2</a>
+        <a class="fonction" href="fonction3.html">Fonction 3</a>
+        <a class="fonction" href="fonction4.html">Fonction 4</a>
+        <a class="fonction" href="fonction5.html">Fonction 5</a>
+        <a class="fonction" href="fonction6.html">Fonction 6</a>
+      </div>
+    </section>
+
+    <footer>Menu local du projet · ArJuPiLeDa</footer>
+  </main>
+
+  <script>
+    // Récupère le chemin du fichier index.html actuellement ouvert.
+    // Le nom du dossier est le dernier élément avant "index.html".
+    const cheminComplet = decodeURIComponent(window.location.pathname);
+    const elements = cheminComplet.split("/").filter(Boolean);
+    const nomFichier = elements.pop(); // index.html
+    const nomDossier = elements.length
+      ? elements[elements.length - 1]
+      : "Dossier racine";
+
+    // Présentation du chemin complet (adaptée à Windows et aux URL file://).
+    let cheminLisible = cheminComplet;
+    if (/^\/[A-Za-z]:\//.test(cheminLisible)) {
+      cheminLisible = cheminLisible.substring(1).replaceAll("/", "\\");
+    }
+
+    document.getElementById("titre-dossier").textContent = nomDossier;
+    document.getElementById("nom-dossier").textContent = nomDossier;
+    document.getElementById("chemin-dossier").textContent = cheminLisible;
+    document.title = nomDossier + " — Menu du projet";
+  </script>
+</body>
+</html>

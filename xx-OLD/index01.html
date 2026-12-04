@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes projets — Fabrique ArJuPiLeDa</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#1f2937;
+  --muted:#64748b;
+  --blue:#1769aa;
+  --pale:#eef6fc;
+  --line:#dce5ee;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Segoe UI,Arial,sans-serif;
+  color:var(--ink);
+  background:#f3f6fa;
+}
+header {
+  background:linear-gradient(120deg,#123b60,#1769aa);
+  color:white;
+  padding:34px 22px;
+}
+header .inner, main { max-width:1180px; margin:auto; }
+header p { margin:8px 0 0; opacity:.86; }
+main { padding:28px 22px 50px; }
+h1 { margin:0; font-size:clamp(25px,4vw,36px); }
+h2 { margin:0 0 18px; font-size:21px; }
+h3 { margin:0 0 12px; font-size:17px; }
+.section { margin-bottom:30px; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(235px,1fr));
+  gap:16px;
+}
+.card {
+  display:block;
+  min-height:126px;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:white;
+  color:inherit;
+  text-decoration:none;
+  box-shadow:0 3px 12px #16324f0c;
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.card:hover {
+  transform:translateY(-2px);
+  border-color:#8bb9df;
+  box-shadow:0 8px 20px #16324f16;
+}
+.card strong {
+  display:block;
+  color:var(--blue);
+  font-size:17px;
+  line-height:1.35;
+  margin-bottom:9px;
+}
+.card span { display:block; color:var(--muted); font-size:14px; line-height:1.45; }
+.card .number {
+  display:inline-block;
+  color:#64748b;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.06em;
+  margin-bottom:8px;
+}
+.card.utility strong { color:#475569; }
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:22px;
+}
+.note { color:var(--muted); line-height:1.6; margin:14px 0 0; }
+.path {
+  display:inline-block;
+  padding:7px 10px;
+  border-radius:7px;
+  background:#eaf2f9;
+  color:#315d80;
+  font:12px Consolas,monospace;
+  overflow-wrap:anywhere;
+}
+footer { color:var(--muted); font-size:13px; margin-top:28px; }
+@media (max-width:560px) {
+  header { padding:27px 18px; }
+  main { padding:22px 16px 38px; }
+  .card { min-height:110px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>Mes projets</h1>
+    <p>FABRIQUE-ARJUPILEDA-PROJECTS · Espace de travail OneDrive</p>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <h2>Mes espaces de travail</h2>
+    <div class="grid">
+
+      <a class="card" href="projet01%20-%20Code%20pour%20les%20favoris%202/index.html">
+        <span class="number">PROJET 01</span>
+        <strong>Code pour les favoris — version 2</strong>
+        <span>Outils de traitement et d'enrichissement des favoris.</span>
+      </a>
+
+      <a class="card" href="projet02%20-%20gpx/index.html">
+        <span class="number">PROJET 02</span>
+        <strong>GPX</strong>
+        <span>Outils et expérimentations autour des fichiers et parcours GPS.</span>
+      </a>
+
+      <a class="card" href="projet03/index.html">
+        <span class="number">PROJET 03</span>
+        <strong>Projet 03</strong>
+        <span>Espace projet — description à compléter.</span>
+      </a>
+
+      <a class="card" href="projet04/index.html">
+        <span class="number">PROJET 04</span>
+        <strong>Projet 04</strong>
+        <span>Espace projet — description à compléter.</span>
+      </a>
+
+      <a class="card" href="projet05/index.html">
+        <span class="number">PROJET 05</span>
+        <strong>Projet 05</strong>
+        <span>Espace projet — description à compléter.</span>
+      </a>
+
+      <a class="card" href="projet06/index.html">
+        <span class="number">PROJET 06</span>
+        <strong>Projet 06</strong>
+        <span>Espace projet — description à compléter.</span>
+      </a>
+
+      <a class="card" href="projet07%20-%20carte%20reseau/index.html">
+        <span class="number">PROJET 07</span>
+        <strong>Carte réseau</strong>
+        <span>Visualisation et documentation de la carte réseau.</span>
+      </a>
+
+      <a class="card" href="Projet08%20-%20CLOUDHUB-DISQUE-VIRTUEL-PROJECT/index.html">
+        <span class="number">PROJET 08</span>
+        <strong>CloudHub — Disque virtuel</strong>
+        <span>Fédération et visualisation des espaces de stockage cloud.</span>
+      </a>
+
+      <a class="card" href="Projet09%20-%20HUB-GPX-PROJECT/index.html">
+        <span class="number">PROJET 09</span>
+        <strong>HUB GPX</strong>
+        <span>Centralisation, archivage, traitement et synchronisation des traces GPS.</span>
+      </a>
+
+      <a class="card" href="Projet10%20-%20Code%20pour%20les%20favoris%201/index.html">
+        <span class="number">PROJET 10</span>
+        <strong>Code pour les favoris — version 1</strong>
+        <span>Première version des outils de gestion des favoris.</span>
+      </a>
+
+      <a class="card" href="projet11/index.html">
+        <span class="number">PROJET 11</span>
+        <strong>Projet 11</strong>
+        <span>Espace projet — description à compléter.</span>
+      </a>
+
+      <a class="card" href="projet12/index.html">
+        <span class="number">PROJET 12</span>
+        <strong>Projet 12</strong>
+        <span>Espace projet — description à compléter.</span>
+      </a>
+
+    </div>
+    <p class="note">
+      Chaque carte ouvre la page <span class="path">index.html</span> du dossier correspondant.
+      Si un dossier ne possède pas encore de page d'accueil, crée-y un fichier
+      <span class="path">index.html</span> ou modifie le lien de la carte.
+    </p>
+  </section>
+
+  <section class="section panel">
+    <h3>Organisation de la fabrique</h3>
+    <p class="note">
+      Cette page est conçue pour être placée à la racine
+      <strong>FABRIQUE-ARJUPILEDA-PROJECTS</strong>. Les liens sont relatifs :
+      ils restent donc utilisables depuis OneDrive, sans chemin Windows absolu.
+    </p>
+  </section>
+
+  <footer>FABRIQUE-ARJUPILEDA-PROJECTS · Portail de navigation local</footer>
+</main>
+</body>
+</html>

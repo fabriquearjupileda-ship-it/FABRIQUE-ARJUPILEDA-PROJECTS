@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks Manager — Fonction 3</title>
+<style>
+:root{--bg:#f3f5f9;--surface:#fff;--ink:#172033;--muted:#667085;--line:#e1e6ef;--blue:#3157c8;--blue2:#2444a5;--green:#16845b;--red:#b42318;--amber:#a15c08}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#172554;color:#fff;padding:16px max(18px,calc((100% - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:23px;margin:0 0 3px}.brand p{margin:0;color:#dbe5ff;font-size:13px}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,.back-link{border:0;border-radius:7px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue2)}
+.success{background:var(--green);color:#fff}.danger{background:var(--red);color:#fff}
+.secondary,.back-link{background:#e9edf7;color:#23345d}.secondary:hover,.back-link:hover{background:#dce4f4}
+.white{background:#fff;color:#172554;border:1px solid #cbd5e1}
+.counter{font-size:12px;background:#344477;padding:8px 10px;border-radius:6px;white-space:nowrap}
+main{max-width:1500px;margin:20px auto;padding:0 18px 50px}
+.toolbar,.summary{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:14px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar input[type=search]{flex:1;min-width:230px}
+input,textarea,select{font:inherit;border:1px solid #cbd2df;border-radius:6px;padding:9px;background:#fff;color:var(--ink);width:100%}
+input[type=file]{display:none}
+.file-label{background:#e9edf7;color:#23345d;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}
+.summary{display:flex;gap:22px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+.summary strong{color:var(--ink);font-size:19px}
+#status{margin-left:auto;font-size:12px}
+#status.good{color:var(--green)}#status.warn{color:var(--amber)}#status.error{color:var(--red)}
+
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:0 2px 8px #18264a08}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1050px;font-size:13px}
+thead th{position:sticky;top:0;background:#eaf0fb;color:#26375f;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:11px 9px;border-bottom:1px solid #cbd5e1;white-space:nowrap;z-index:1}
+tbody td{padding:9px;border-bottom:1px solid #edf0f5;vertical-align:top;max-width:260px;overflow-wrap:anywhere;white-space:pre-wrap}
+tbody tr.data-row:hover{background:#f8faff}
+tbody tr.data-row:nth-child(even){background:#fbfcfe}
+td.actions-cell{min-width:300px;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:nowrap}
+.actions button{font-size:11px;padding:7px 9px;white-space:nowrap}
+.cell-title{font-weight:750;min-width:180px}
+.cell-url{min-width:210px;color:#3157c8}
+.cell-wide{min-width:190px}
+.edit-row td{background:#f5f8ff;padding:14px;border-bottom:2px solid #cbd5e1}
+.edit-panel{display:none}
+.edit-panel.open{display:block}
+.edit-panel h3{margin:0 0 12px;font-size:16px}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:11px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.wide{grid-column:span 2}.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:750;color:#475467}
+.field textarea{min-height:64px;resize:vertical}
+.edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.empty{background:#fff;border:1px dashed #cbd2df;border-radius:11px;padding:45px 20px;text-align:center;color:var(--muted)}
+@media(max-width:950px){.form-grid{grid-template-columns:repeat(2,minmax(180px,1fr))}}
+@media(max-width:650px){header{padding:14px}.head-actions{width:100%}.head-actions>*{flex:1}main{padding:0 10px 30px}.toolbar>*{width:100%}#status{margin-left:0}.form-grid{grid-template-columns:1fr}.field.wide,.field.full{grid-column:auto}}
+
+.keyword-manager{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px;margin-bottom:14px;box-shadow:0 2px 8px #18264a08}
+.keyword-heading h2{font-size:17px;margin:0 0 3px}.keyword-heading p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.keyword-grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:10px}
+.keyword-manager .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.keyword-manager .field label{font-size:11px;font-weight:750;color:#344054}
+.keyword-actions{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.keyword-actions button{flex:1}
+.keyword-cloud{border:1px solid #d8dee8;border-radius:7px;max-height:230px;overflow:auto}
+.keyword-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:0;border-bottom:1px solid #edf0f5;background:#fff;padding:7px 10px;text-align:left;font-size:12px;font-weight:500;color:var(--ink)}
+.keyword-row:last-child{border-bottom:0}.keyword-row:hover{background:#f5f7fc}
+.keyword-row.active{background:#e8efff;color:#2444a5;font-weight:750}
+.keyword-count{color:#667085;white-space:nowrap;font-variant-numeric:tabular-nums}
+.keyword-empty{padding:12px;color:var(--muted);font-size:12px}
+.bulk-tools{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+.selected-keyword{font-size:12px;background:#f2f4f7;border-radius:6px;padding:9px;color:#475467;margin-bottom:10px}
+.bulk-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(260px,1.4fr) minmax(190px,.8fr);gap:10px;align-items:end}
+.bulk-grid small{font-size:10px;color:var(--muted)}
+.bulk-submit{min-height:40px}
+@media(max-width:850px){.keyword-grid{grid-template-columns:1fr 1fr}.bulk-grid{grid-template-columns:1fr 1fr}.bulk-submit{grid-column:1/-1}}
+@media(max-width:600px){.keyword-grid,.bulk-grid{grid-template-columns:1fr}.bulk-submit{grid-column:auto}.keyword-actions button{width:100%}}
+
+
+/* Disposition principale : favoris à gauche, gestion des mots-clés à droite */
+.content-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.records-column{min-width:0}
+.keyword-sidebar{position:sticky;top:14px;min-width:0;margin:0}
+.keyword-sidebar .keyword-grid{grid-template-columns:1fr;gap:9px}
+.keyword-sidebar .keyword-actions{display:flex;flex-direction:column}
+.keyword-sidebar .keyword-actions button{width:100%;flex:auto}
+.keyword-sidebar .keyword-cloud{max-height:32vh;overflow:auto}
+.keyword-sidebar .bulk-grid{grid-template-columns:1fr;gap:9px}
+.keyword-sidebar .bulk-submit{width:100%}
+@media(max-width:1050px){
+  .content-layout{grid-template-columns:minmax(0,1fr)}
+  .keyword-sidebar{position:static;order:-1}
+  .keyword-sidebar .keyword-grid{grid-template-columns:1fr 1fr}
+  .keyword-sidebar .bulk-grid{grid-template-columns:1fr 1fr}
+  .keyword-sidebar .bulk-submit{grid-column:1/-1}
+}
+@media(max-width:650px){
+  .keyword-sidebar .keyword-grid,.keyword-sidebar .bulk-grid{grid-template-columns:1fr}
+  .keyword-sidebar .bulk-submit{grid-column:auto}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Bookmarks Manager</h1><p>Fonction 3 — Consultation directe et gestion des favoris</p></div>
+  <div class="head-actions">
+    <a class="back-link" href="./index.html">← Retour à l’index</a>
+    <label class="file-label" for="jsonFile">OUVRIR JSON</label>
+    <input id="jsonFile" type="file" accept=".json,application/json">
+    <span class="counter" id="changeCounter">Modifications : 0</span>
+    <button class="success" id="addBtn">＋ AJOUTER</button>
+    <button class="primary" id="saveBtn">↓ SAUVEGARDER JSON</button>
+  </div>
+</header>
+<main>
+  <div class="content-layout">
+    <div class="records-column">
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="Rechercher dans les titres, URL, dossiers, tags, catégories…">
+    <select id="sort" style="max-width:220px">
+      <option value="title">Titre A → Z</option><option value="url">URL A → Z</option>
+      <option value="category">Catégorie A → Z</option><option value="type">Type A → Z</option>
+    </select>
+    <select id="filter" style="max-width:220px">
+      <option value="all">Tous les favoris</option><option value="qualified">Avec mots-clés</option>
+      <option value="unqualified">Sans mots-clés</option><option value="duplicate">Doublons</option>
+    </select>
+  </section>
+  <section class="summary">
+    <div><strong id="total">0</strong><br><span>Favoris en mémoire</span></div>
+    <div><strong id="shown">0</strong><br><span>Favoris affichés</span></div>
+    <div id="fileLabel">Aucun fichier chargé</div>
+    <div id="status" role="status">En attente d’un fichier JSON.</div>
+  </section>
+  <section id="bookmarkList" class="table-wrap">
+    <div class="empty">Ouvre un fichier JSON pour afficher les favoris, ou clique sur « AJOUTER » pour créer une première ligne.</div>
+  </section>
+    </div>
+    <aside class="keyword-manager keyword-sidebar">
+<div class="keyword-heading">
+      <div>
+        <h2>Mots-clés</h2>
+        <p>Recherche, sélectionne et filtre les favoris par mots-clés. Le nombre indique le nombre de sites concernés.</p>
+      </div>
+    </div>
+    <div class="keyword-grid">
+      <div class="field">
+        <label for="keywordSearch">Rechercher dans la liste</label>
+        <input id="keywordSearch" type="search" placeholder="Ex. blog, voyage, API…">
+      </div>
+      <div class="field">
+        <label for="keywordFilterInput">Filtrer par un ou plusieurs mots-clés</label>
+        <input id="keywordFilterInput" type="text" placeholder="Ex. blog, voyage, API">
+      </div>
+      <div class="field">
+        <label for="keywordMatchMode">Mode de recherche</label>
+        <select id="keywordMatchMode">
+          <option value="or">OU — au moins un mot-clé</option>
+          <option value="and">ET — tous les mots-clés</option>
+        </select>
+      </div>
+    </div>
+    <div class="keyword-actions">
+      <button class="primary" id="applyKeywordFilterBtn" type="button">APPLIQUER LE FILTRE</button>
+      <button class="secondary" id="clearKeywordFilterBtn" type="button">EFFACER LE FILTRE</button>
+    </div>
+    <div id="keywordCloud" class="keyword-cloud">
+      <div class="keyword-empty">Charge un fichier JSON pour afficher les mots-clés.</div>
+    </div>
+    <div class="bulk-tools">
+      <div id="selectedKeywordLabel" class="selected-keyword">Aucun mot-clé ciblé pour l’action en masse</div>
+      <div class="bulk-grid">
+        <div class="field">
+          <label for="keywordBulkMode">Action en masse</label>
+          <select id="keywordBulkMode">
+            <option value="replace">Remplacer le mot-clé sélectionné</option>
+            <option value="add">Ajouter un ou plusieurs mots-clés</option>
+            <option value="remove">Supprimer le mot-clé sélectionné</option>
+          </select>
+        </div>
+        <div class="field" id="bulkValueField">
+          <label for="keywordBulkValue">Mot(s)-clé(s) à appliquer</label>
+          <input id="keywordBulkValue" type="text" placeholder="Ex. Vélo ou Voyage, Italie">
+          <small>Sépare plusieurs mots-clés par une virgule. En remplacement, le mot-clé sélectionné est retiré et remplacé par ceux saisis.</small>
+        </div>
+        <button class="primary bulk-submit" id="applyKeywordBulkBtn" type="button" disabled>APPLIQUER L’ACTION EN MASSE</button>
+      </div>
+    </div>
+    </aside>
+  </div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let bookmarks=[];
+let sourceFileName="";
+let changes=0;
+let selectedKeyword="";
+let selectedFilterKeywords=[];
+let keywordFilterActive=false;
+const knownFields=[
+  ["title","Titre","input"],["url","URL","input"],["normalized_url","URL normalisée","input"],
+  ["folder","Dossier","input"],["folder_path","Chemin du dossier","textarea"],["folder_paths","Autres chemins de dossiers","textarea"],
+  ["tags","Tags","textarea"],["mots_cles","Mots-clés","textarea"],
+  ["nom_site","Nom du site","input"],["titre_page","Titre de la page","input"],["domaine","Domaine","input"],
+  ["type","Type","input"],["categorie","Catégorie","input"],["description","Description","textarea"],
+  ["pays","Pays","input"],["region","Région","input"],["ville","Ville","input"],["fournisseur","Fournisseur","input"],
+  ["type_itineraire","Type d’itinéraire","input"],["doublon","Doublon (true/false)","input"],
+  ["source_qualification","Source de qualification","input"],["date_qualification","Date de qualification","input"],
+  ["date_added","Date d’ajout","input"],["date_modified","Date de modification","input"],["status","Statut","input"],
+  ["imported_at","Date d’importation","input"],["is_active","Actif (true/false)","input"],
+  ["source","Source (objet JSON)","textarea"],["sources","Sources (tableau JSON)","textarea"],["extra_fields","Champs supplémentaires (JSON)","textarea"]
+];
+function setStatus(message,kind=""){const el=$("status");el.textContent=message;el.className=kind;}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function display(v){
+  if(v===null||v===undefined||v==="")return "";
+  if(Array.isArray(v))return v.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(", ");
+  if(typeof v==="object")return JSON.stringify(v,null,2);
+  return String(v);
+}
+function parseMaybeJson(value,fallback){
+  const s=String(value??"").trim();if(!s)return fallback;
+  try{return JSON.parse(s);}catch(e){throw new Error("JSON invalide dans un champ structuré : "+e.message);}
+}
+function normalizeRecord(record){
+  const o=record&&typeof record==="object"&&!Array.isArray(record)?{...record}:{};
+  if(!o.url)o.url=o.URL||"";
+  if(!o.title)o.title=o.titre_page||o.nom_site||o.url||"";
+  if(!o.normalized_url&&o.url){
+    try{let u=String(o.url).trim();if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u="https://"+u;o.normalized_url=new URL(u).href;}catch{o.normalized_url=String(o.url);}
+  }
+  if(!Array.isArray(o.tags))o.tags=Array.isArray(o.mots_cles)?[...o.mots_cles]:[];
+  if(!Array.isArray(o.mots_cles))o.mots_cles=[...o.tags];
+  if(!Array.isArray(o.folder_path))o.folder_path=String(o.folder||"").split(/\s*\/\s*/).filter(Boolean);
+  if(!Array.isArray(o.folder_paths))o.folder_paths=o.folder_path.length?[o.folder_path]:[];
+  if(!o.folder)o.folder=o.folder_path.join(" / ");
+  if(!o.source||typeof o.source!=="object"||Array.isArray(o.source))o.source={};
+  if(!o.extra_fields||typeof o.extra_fields!=="object"||Array.isArray(o.extra_fields))o.extra_fields={};
+  return o;
+}
+function parsePayload(parsed){
+  if(Array.isArray(parsed))return parsed;
+  if(parsed&&Array.isArray(parsed.bookmarks))return parsed.bookmarks;
+  if(parsed&&Array.isArray(parsed.favoris))return parsed.favoris;
+  if(parsed&&parsed.url)return [parsed];
+  throw new Error("Format JSON non reconnu : tableau de favoris ou objet contenant « bookmarks » attendu.");
+}
+$("jsonFile").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+    bookmarks=parsePayload(parsed).map(normalizeRecord);
+    sourceFileName=file.name;changes=0;updateCounter();$("fileLabel").textContent="Fichier chargé : "+sourceFileName;
+    render();renderKeywordCloud();setStatus(bookmarks.length+" favori(s) chargé(s).","good");
+  }catch(err){setStatus("Erreur de chargement : "+err.message,"error");}
+  e.target.value="";
+});
+function updateCounter(){$("changeCounter").textContent="Modifications : "+changes;}
+function markChanged(n=1){changes+=n;updateCounter();}
+function tagsOf(o){return [...new Set([...(Array.isArray(o.tags)?o.tags:[]),...(Array.isArray(o.mots_cles)?o.mots_cles:[])].map(String).filter(Boolean))];}
+function searchable(o){return Object.entries(o).map(([k,v])=>k+" "+display(v)).join(" ").toLocaleLowerCase("fr");}
+function render(){
+  const term=$("search").value.trim().toLocaleLowerCase("fr"),filter=$("filter").value,sort=$("sort").value;
+  let rows=bookmarks.map((o,i)=>({o,i})).filter(({o})=>{
+    const searchText=[o.title,o.url,o.folder,...tagsOf(o)].map(v=>display(v)).join(" ").toLocaleLowerCase("fr");
+    if(term&&!searchText.includes(term))return false;
+    if(keywordFilterActive&&selectedFilterKeywords.length){
+      const objectKeywords=tagsOf(o).map(k=>String(k).trim().toLocaleLowerCase("fr"));
+      const matches=selectedFilterKeywords.map(k=>objectKeywords.includes(k.toLocaleLowerCase("fr")));
+      if($("keywordMatchMode").value==="and"?!matches.every(Boolean):!matches.some(Boolean))return false;
+    }
+    const qualified=tagsOf(o).length>0;
+    if(filter==="qualified"&&!qualified)return false;
+    if(filter==="unqualified"&&qualified)return false;
+    if(filter==="duplicate"&&!o.doublon)return false;
+    return true;
+  });
+  const sortKey=sort==="category"?"categorie":sort;
+  rows.sort((a,b)=>String((a.o[sortKey]??a.o.title??a.o.url)||"").localeCompare(String((b.o[sortKey]??b.o.title??b.o.url)||""),"fr",{sensitivity:"base"}));
+  $("total").textContent=bookmarks.length;$("shown").textContent=rows.length;
+  const list=$("bookmarkList");list.innerHTML="";
+  if(!rows.length){list.innerHTML='<div class="empty">Aucun favori ne correspond à la recherche.</div>';return;}
+  const fields=[
+    ["title","Titre"],["url","URL"],["folder","Dossier"],["mots_cles","Mots clés"]
+  ];
+  const table=document.createElement("table");
+  const thead=document.createElement("thead");
+  thead.innerHTML="<tr>"+fields.map(([,label])=>`<th>${escapeHtml(label)}</th>`).join("")+"<th>Actions</th></tr>";
+  table.appendChild(thead);
+  const tbody=document.createElement("tbody");
+  rows.forEach(({o,i})=>{
+    const tr=document.createElement("tr");tr.className="data-row";
+    tr.innerHTML=fields.map(([key])=>{
+      let value=key==="mots_cles"?display(Array.isArray(o.mots_cles)&&o.mots_cles.length?o.mots_cles:(o.tags||[])):display(o[key]);
+      const cls=["title","url","folder","mots_cles"].includes(key)?"cell-wide":"";
+      return `<td class="${cls}">${value?escapeHtml(value):'<span style="color:#a0a8b5">—</span>'}</td>`;
+    }).join("");
+    const actionTd=document.createElement("td");actionTd.className="actions-cell";
+    const actions=document.createElement("div");actions.className="actions";
+    const url=String(o.url||"");const href=/^https?:\/\//i.test(url)?url:(url?"https://"+url:"");
+    const open=document.createElement("button");open.className="success";open.textContent="OUVRIR LE SITE";open.disabled=!href;
+    open.addEventListener("click",()=>window.open(href,"_blank","noopener"));
+    const edit=document.createElement("button");edit.className="primary";edit.textContent="MODIFIER";
+    const del=document.createElement("button");del.className="danger";del.textContent="SUPPRIMER";
+    actions.append(open,edit,del);actionTd.appendChild(actions);tr.appendChild(actionTd);tbody.appendChild(tr);
+
+    const editTr=document.createElement("tr");editTr.className="edit-row";editTr.style.display="none";
+    const editTd=document.createElement("td");editTd.colSpan=fields.length+1;
+    const panel=document.createElement("div");panel.className="edit-panel";panel.innerHTML=buildEditor(o,i);
+    editTd.appendChild(panel);editTr.appendChild(editTd);tbody.appendChild(editTr);
+    edit.addEventListener("click",()=>{
+      const opening=editTr.style.display==="none";
+      document.querySelectorAll(".edit-row").forEach(row=>row.style.display="none");
+      document.querySelectorAll(".actions button:nth-child(2)").forEach(btn=>btn.textContent="MODIFIER");
+      editTr.style.display=opening?"table-row":"none";
+      panel.classList.toggle("open",opening);edit.textContent=opening?"FERMER":"MODIFIER";
+      if(opening)editTr.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+    del.addEventListener("click",()=>{
+      if(!confirm("Supprimer définitivement cette ligne ?\n\n"+(o.title||o.url)))return;
+      bookmarks.splice(i,1);markChanged();render();renderKeywordCloud();setStatus("Ligne supprimée. Pense à sauvegarder le JSON.","warn");
+    });
+    panel.querySelector(".cancel-edit").addEventListener("click",()=>{editTr.style.display="none";edit.textContent="MODIFIER";});
+    panel.querySelector(".save-edit").addEventListener("click",()=>{
+      try{
+        const updated={...o};
+        panel.querySelectorAll("[data-field]").forEach(el=>{
+          const key=el.dataset.field,val=el.value;
+          if(key==="mots_cles"){
+            const words=val.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+            updated.mots_cles=words;
+            updated.tags=[...words];
+          }else updated[key]=val;
+        });
+        if(!updated.title)updated.title=updated.nom_site||updated.titre_page||updated.url||"";
+        updated.folder_path=String(updated.folder||"").split(/\s*\/\s*/).filter(Boolean);
+        updated.folder_paths=updated.folder_path.length?[updated.folder_path]:[];
+        if(!updated.normalized_url&&updated.url){try{let u=updated.url;if(!/^https?:\/\//i.test(u))u="https://"+u;updated.normalized_url=new URL(u).href;}catch{}}
+        bookmarks[i]=updated;markChanged();render();renderKeywordCloud();setStatus("Ligne modifiée. Pense à sauvegarder le JSON.","good");
+      }catch(err){alert(err.message);}
+    });
+  });
+  table.appendChild(tbody);list.appendChild(table);
+}
+function buildEditor(o,index){
+  const keywords=Array.isArray(o.mots_cles)&&o.mots_cles.length?o.mots_cles:(Array.isArray(o.tags)?o.tags:[]);
+  let out=`<h3>Modifier la ligne ${index+1}</h3><div class="form-grid">`;
+  const fields=[
+    ["title","Titre",o.title||"","input"],
+    ["url","URL",o.url||"","input"],
+    ["folder","Dossier",o.folder||"","input"],
+    ["mots_cles","Mots clés",keywords.join(", "),"textarea"]
+  ];
+  fields.forEach(([key,label,value,type])=>{
+    const wide=(key==="url"||key==="mots_cles");
+    out+=`<div class="field ${wide?"wide":""}"><label>${escapeHtml(label)}</label>`;
+    if(type==="textarea")out+=`<textarea data-field="${key}">${escapeHtml(value)}</textarea>`;
+    else out+=`<input data-field="${key}" value="${escapeHtml(value)}">`;
+    out+="</div>";
+  });
+  out+=`</div><div class="edit-actions"><button class="secondary cancel-edit" type="button">ANNULER</button><button class="primary save-edit" type="button">ENREGISTRER LES MODIFICATIONS</button></div>`;
+  return out;
+}
+
+function keywordCounts(){
+  const counts=new Map();
+  bookmarks.forEach(o=>{
+    const seen=new Set();
+    tagsOf(o).forEach(raw=>{
+      const label=String(raw??"").trim();if(!label)return;
+      const key=label.toLocaleLowerCase("fr");if(seen.has(key))return;seen.add(key);
+      if(!counts.has(key))counts.set(key,{label,count:0});
+      counts.get(key).count++;
+    });
+  });
+  return [...counts.values()].sort((a,b)=>a.label.localeCompare(b.label,"fr",{sensitivity:"base"}));
+}
+function renderKeywordCloud(){
+  const cloud=$("keywordCloud");if(!cloud)return;
+  const term=$("keywordSearch").value.trim().toLocaleLowerCase("fr");
+  const items=keywordCounts().filter(x=>!term||x.label.toLocaleLowerCase("fr").includes(term));
+  cloud.innerHTML="";
+  if(!items.length){cloud.innerHTML='<div class="keyword-empty">Aucun mot-clé trouvé.</div>';}
+  items.forEach(item=>{
+    const btn=document.createElement("button");btn.type="button";
+    const active=selectedFilterKeywords.some(k=>k.toLocaleLowerCase("fr")===item.label.toLocaleLowerCase("fr"));
+    btn.className="keyword-row"+(active?" active":"");
+    const name=document.createElement("span");name.textContent=item.label;
+    const count=document.createElement("span");count.className="keyword-count";count.textContent="("+item.count+")";
+    btn.append(name,count);
+    btn.addEventListener("click",()=>{
+      const key=item.label.toLocaleLowerCase("fr");
+      const at=selectedFilterKeywords.findIndex(k=>k.toLocaleLowerCase("fr")===key);
+      if(at>=0)selectedFilterKeywords.splice(at,1);else selectedFilterKeywords.push(item.label);
+      selectedKeyword=item.label;
+      $("keywordFilterInput").value=selectedFilterKeywords.join(", ");
+      keywordFilterActive=selectedFilterKeywords.length>0;
+      render();renderKeywordCloud();updateBulkControls();
+    });
+    cloud.appendChild(btn);
+  });
+  $("selectedKeywordLabel").textContent=selectedKeyword
+    ?"Mot-clé ciblé pour l’action en masse : "+selectedKeyword
+    :"Aucun mot-clé ciblé pour l’action en masse";
+  updateBulkControls();
+}
+function parseKeywordInput(value){
+  const values=String(value||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+  return [...new Map(values.map(x=>[x.toLocaleLowerCase("fr"),x])).values()];
+}
+function applyKeywordFilter(){
+  selectedFilterKeywords=parseKeywordInput($("keywordFilterInput").value);
+  keywordFilterActive=selectedFilterKeywords.length>0;
+  render();renderKeywordCloud();
+  setStatus(keywordFilterActive?"Filtre mots-clés appliqué.":"Filtre mots-clés effacé.","good");
+}
+function updateBulkControls(){
+  const mode=$("keywordBulkMode").value;
+  $("bulkValueField").style.display=mode==="remove"?"none":"flex";
+  $("applyKeywordBulkBtn").disabled=!selectedKeyword||(mode!=="remove"&&!$("keywordBulkValue").value.trim())||!bookmarks.length;
+  $("applyKeywordBulkBtn").textContent=mode==="replace"?"REMPLACER CE MOT-CLÉ EN MASSE":mode==="add"?"AJOUTER AUX SITES CONCERNÉS":"SUPPRIMER CE MOT-CLÉ EN MASSE";
+}
+function applyKeywordBulk(){
+  if(!selectedKeyword){alert("Clique d’abord sur un mot-clé dans la liste.");return;}
+  const mode=$("keywordBulkMode").value;
+  const replacements=parseKeywordInput($("keywordBulkValue").value);
+  if(mode!=="remove"&&!replacements.length){alert("Saisis au moins un mot-clé à appliquer.");return;}
+  const key=selectedKeyword.toLocaleLowerCase("fr");
+  const targets=bookmarks.filter(o=>tagsOf(o).some(k=>String(k).trim().toLocaleLowerCase("fr")===key));
+  if(!targets.length){alert("Aucun favori ne contient ce mot-clé.");return;}
+  const action=mode==="replace"?"remplacer « "+selectedKeyword+" » par « "+replacements.join(", ")+" »":mode==="add"?"ajouter « "+replacements.join(", ")+" »":"supprimer « "+selectedKeyword+" »";
+  if(!confirm("Confirmer : "+action+" pour "+targets.length+" site(s) ?"))return;
+  targets.forEach(o=>{
+    const old=tagsOf(o);
+    let next;
+    if(mode==="replace")next=old.filter(k=>String(k).trim().toLocaleLowerCase("fr")!==key).concat(replacements);
+    else if(mode==="add")next=old.concat(replacements);
+    else next=old.filter(k=>String(k).trim().toLocaleLowerCase("fr")!==key);
+    next=[...new Map(next.map(k=>[String(k).trim().toLocaleLowerCase("fr"),String(k).trim()])).values()];
+    o.mots_cles=[...next];o.tags=[...next];
+  });
+  markChanged(targets.length);
+  $("keywordBulkValue").value="";
+  if(mode==="remove"||mode==="replace"){selectedKeyword="";selectedFilterKeywords=selectedFilterKeywords.filter(k=>k.toLocaleLowerCase("fr")!==key);$("keywordFilterInput").value=selectedFilterKeywords.join(", ");keywordFilterActive=selectedFilterKeywords.length>0;}
+  render();renderKeywordCloud();
+  setStatus("Action appliquée à "+targets.length+" favori(s). Pense à sauvegarder le JSON.","good");
+}
+
+$("addBtn").addEventListener("click",()=>{
+  const fresh=normalizeRecord({title:"Nouveau favori",url:"",folder:"",tags:[],mots_cles:[],status:"Actif",is_active:true,source:{},extra_fields:{}});
+  bookmarks.unshift(fresh);markChanged();render();renderKeywordCloud();
+  const first=$("bookmarkList").querySelector("tbody tr.data-row");
+  const editRow=first?.nextElementSibling;
+  const panel=editRow?.querySelector(".edit-panel"),edit=first?.querySelector(".actions button:nth-child(2)");
+  if(panel&&editRow){editRow.style.display="table-row";panel.classList.add("open");if(edit)edit.textContent="FERMER";editRow.scrollIntoView({behavior:"smooth",block:"nearest"});}
+  setStatus("Nouvelle ligne ajoutée : complète les informations puis enregistre-la.","good");
+});
+function exportPayload(){
+  return {format:"Bookmarks Manager JSON",version:2,exported_at:new Date().toISOString(),count:bookmarks.length,bookmarks};
+}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+$("saveBtn").addEventListener("click",()=>{
+  try{
+    const output=JSON.stringify(exportPayload(),null,2);JSON.parse(output);
+    const blob=new Blob([output],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="Bookmarks_Save_"+stamp()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    changes=0;updateCounter();setStatus(bookmarks.length+" favori(s) sauvegardé(s) au format JSON.","good");
+  }catch(err){setStatus("Erreur de sauvegarde : "+err.message,"error");}
+});
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("filter").addEventListener("change",render);
+
+$("keywordSearch").addEventListener("input",renderKeywordCloud);
+$("keywordFilterInput").addEventListener("keydown",e=>{if(e.key==="Enter")applyKeywordFilter();});
+$("applyKeywordFilterBtn").addEventListener("click",applyKeywordFilter);
+$("clearKeywordFilterBtn").addEventListener("click",()=>{
+  selectedFilterKeywords=[];selectedKeyword="";keywordFilterActive=false;
+  $("keywordFilterInput").value="";$("keywordBulkValue").value="";
+  render();renderKeywordCloud();setStatus("Filtre et sélection de mot-clé effacés.","good");
+});
+$("keywordBulkMode").addEventListener("change",updateBulkControls);
+$("keywordBulkValue").addEventListener("input",updateBulkControls);
+$("applyKeywordBulkBtn").addEventListener("click",applyKeywordBulk);
+
+// Chargement manuel du JSON via le bouton OUVRIR JSON.
+</script>
+</body>
+</html>

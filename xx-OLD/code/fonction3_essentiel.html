@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks Manager — Fonction 3</title>
+<style>
+:root{--bg:#f3f5f9;--surface:#fff;--ink:#172033;--muted:#667085;--line:#e1e6ef;--blue:#3157c8;--blue2:#2444a5;--green:#16845b;--red:#b42318;--amber:#a15c08}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#172554;color:#fff;padding:16px max(18px,calc((100% - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:23px;margin:0 0 3px}.brand p{margin:0;color:#dbe5ff;font-size:13px}
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,.back-link{border:0;border-radius:7px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue2)}
+.success{background:var(--green);color:#fff}.danger{background:var(--red);color:#fff}
+.secondary,.back-link{background:#e9edf7;color:#23345d}.secondary:hover,.back-link:hover{background:#dce4f4}
+.white{background:#fff;color:#172554;border:1px solid #cbd5e1}
+.counter{font-size:12px;background:#344477;padding:8px 10px;border-radius:6px;white-space:nowrap}
+main{max-width:1500px;margin:20px auto;padding:0 18px 50px}
+.toolbar,.summary{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:14px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar input[type=search]{flex:1;min-width:230px}
+input,textarea,select{font:inherit;border:1px solid #cbd2df;border-radius:6px;padding:9px;background:#fff;color:var(--ink);width:100%}
+input[type=file]{display:none}
+.file-label{background:#e9edf7;color:#23345d;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}
+.summary{display:flex;gap:22px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+.summary strong{color:var(--ink);font-size:19px}
+#status{margin-left:auto;font-size:12px}
+#status.good{color:var(--green)}#status.warn{color:var(--amber)}#status.error{color:var(--red)}
+
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:0 2px 8px #18264a08}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1050px;font-size:13px}
+thead th{position:sticky;top:0;background:#eaf0fb;color:#26375f;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:11px 9px;border-bottom:1px solid #cbd5e1;white-space:nowrap;z-index:1}
+tbody td{padding:9px;border-bottom:1px solid #edf0f5;vertical-align:top;max-width:260px;overflow-wrap:anywhere;white-space:pre-wrap}
+tbody tr.data-row:hover{background:#f8faff}
+tbody tr.data-row:nth-child(even){background:#fbfcfe}
+td.actions-cell{min-width:300px;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:nowrap}
+.actions button{font-size:11px;padding:7px 9px;white-space:nowrap}
+.cell-title{font-weight:750;min-width:180px}
+.cell-url{min-width:210px;color:#3157c8}
+.cell-wide{min-width:190px}
+.edit-row td{background:#f5f8ff;padding:14px;border-bottom:2px solid #cbd5e1}
+.edit-panel{display:none}
+.edit-panel.open{display:block}
+.edit-panel h3{margin:0 0 12px;font-size:16px}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:11px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.wide{grid-column:span 2}.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:750;color:#475467}
+.field textarea{min-height:64px;resize:vertical}
+.edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.empty{background:#fff;border:1px dashed #cbd2df;border-radius:11px;padding:45px 20px;text-align:center;color:var(--muted)}
+@media(max-width:950px){.form-grid{grid-template-columns:repeat(2,minmax(180px,1fr))}}
+@media(max-width:650px){header{padding:14px}.head-actions{width:100%}.head-actions>*{flex:1}main{padding:0 10px 30px}.toolbar>*{width:100%}#status{margin-left:0}.form-grid{grid-template-columns:1fr}.field.wide,.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Bookmarks Manager</h1><p>Fonction 3 — Consultation directe et gestion des favoris</p></div>
+  <div class="head-actions">
+    <a class="back-link" href="./index.html">← Retour à l’index</a>
+    <label class="file-label" for="jsonFile">OUVRIR JSON</label>
+    <input id="jsonFile" type="file" accept=".json,application/json">
+    <span class="counter" id="changeCounter">Modifications : 0</span>
+    <button class="success" id="addBtn">＋ AJOUTER</button>
+    <button class="primary" id="saveBtn">↓ SAUVEGARDER JSON</button>
+  </div>
+</header>
+<main>
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="Rechercher dans les titres, URL, dossiers, tags, catégories…">
+    <select id="sort" style="max-width:220px">
+      <option value="title">Titre A → Z</option><option value="url">URL A → Z</option>
+      <option value="category">Catégorie A → Z</option><option value="type">Type A → Z</option>
+    </select>
+    <select id="filter" style="max-width:220px">
+      <option value="all">Tous les favoris</option><option value="qualified">Avec mots-clés</option>
+      <option value="unqualified">Sans mots-clés</option><option value="duplicate">Doublons</option>
+    </select>
+  </section>
+  <section class="summary">
+    <div><strong id="total">0</strong><br><span>Favoris en mémoire</span></div>
+    <div><strong id="shown">0</strong><br><span>Favoris affichés</span></div>
+    <div id="fileLabel">Aucun fichier chargé</div>
+    <div id="status" role="status">En attente d’un fichier JSON.</div>
+  </section>
+  <section id="bookmarkList" class="table-wrap">
+    <div class="empty">Ouvre un fichier JSON pour afficher les favoris, ou clique sur « AJOUTER » pour créer une première ligne.</div>
+  </section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let bookmarks=[];
+let sourceFileName="";
+let changes=0;
+const knownFields=[
+  ["title","Titre","input"],["url","URL","input"],["normalized_url","URL normalisée","input"],
+  ["folder","Dossier","input"],["folder_path","Chemin du dossier","textarea"],["folder_paths","Autres chemins de dossiers","textarea"],
+  ["tags","Tags","textarea"],["mots_cles","Mots-clés","textarea"],
+  ["nom_site","Nom du site","input"],["titre_page","Titre de la page","input"],["domaine","Domaine","input"],
+  ["type","Type","input"],["categorie","Catégorie","input"],["description","Description","textarea"],
+  ["pays","Pays","input"],["region","Région","input"],["ville","Ville","input"],["fournisseur","Fournisseur","input"],
+  ["type_itineraire","Type d’itinéraire","input"],["doublon","Doublon (true/false)","input"],
+  ["source_qualification","Source de qualification","input"],["date_qualification","Date de qualification","input"],
+  ["date_added","Date d’ajout","input"],["date_modified","Date de modification","input"],["status","Statut","input"],
+  ["imported_at","Date d’importation","input"],["is_active","Actif (true/false)","input"],
+  ["source","Source (objet JSON)","textarea"],["sources","Sources (tableau JSON)","textarea"],["extra_fields","Champs supplémentaires (JSON)","textarea"]
+];
+function setStatus(message,kind=""){const el=$("status");el.textContent=message;el.className=kind;}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function display(v){
+  if(v===null||v===undefined||v==="")return "";
+  if(Array.isArray(v))return v.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(", ");
+  if(typeof v==="object")return JSON.stringify(v,null,2);
+  return String(v);
+}
+function parseMaybeJson(value,fallback){
+  const s=String(value??"").trim();if(!s)return fallback;
+  try{return JSON.parse(s);}catch(e){throw new Error("JSON invalide dans un champ structuré : "+e.message);}
+}
+function normalizeRecord(record){
+  const o=record&&typeof record==="object"&&!Array.isArray(record)?{...record}:{};
+  if(!o.url)o.url=o.URL||"";
+  if(!o.title)o.title=o.titre_page||o.nom_site||o.url||"";
+  if(!o.normalized_url&&o.url){
+    try{let u=String(o.url).trim();if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u="https://"+u;o.normalized_url=new URL(u).href;}catch{o.normalized_url=String(o.url);}
+  }
+  if(!Array.isArray(o.tags))o.tags=Array.isArray(o.mots_cles)?[...o.mots_cles]:[];
+  if(!Array.isArray(o.mots_cles))o.mots_cles=[...o.tags];
+  if(!Array.isArray(o.folder_path))o.folder_path=String(o.folder||"").split(/\s*\/\s*/).filter(Boolean);
+  if(!Array.isArray(o.folder_paths))o.folder_paths=o.folder_path.length?[o.folder_path]:[];
+  if(!o.folder)o.folder=o.folder_path.join(" / ");
+  if(!o.source||typeof o.source!=="object"||Array.isArray(o.source))o.source={};
+  if(!o.extra_fields||typeof o.extra_fields!=="object"||Array.isArray(o.extra_fields))o.extra_fields={};
+  return o;
+}
+function parsePayload(parsed){
+  if(Array.isArray(parsed))return parsed;
+  if(parsed&&Array.isArray(parsed.bookmarks))return parsed.bookmarks;
+  if(parsed&&Array.isArray(parsed.favoris))return parsed.favoris;
+  if(parsed&&parsed.url)return [parsed];
+  throw new Error("Format JSON non reconnu : tableau de favoris ou objet contenant « bookmarks » attendu.");
+}
+$("jsonFile").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+    bookmarks=parsePayload(parsed).map(normalizeRecord);
+    sourceFileName=file.name;changes=0;updateCounter();$("fileLabel").textContent="Fichier chargé : "+sourceFileName;
+    render();setStatus(bookmarks.length+" favori(s) chargé(s).","good");
+  }catch(err){setStatus("Erreur de chargement : "+err.message,"error");}
+  e.target.value="";
+});
+function updateCounter(){$("changeCounter").textContent="Modifications : "+changes;}
+function markChanged(n=1){changes+=n;updateCounter();}
+function tagsOf(o){return [...new Set([...(Array.isArray(o.tags)?o.tags:[]),...(Array.isArray(o.mots_cles)?o.mots_cles:[])].map(String).filter(Boolean))];}
+function searchable(o){return Object.entries(o).map(([k,v])=>k+" "+display(v)).join(" ").toLocaleLowerCase("fr");}
+function render(){
+  const term=$("search").value.trim().toLocaleLowerCase("fr"),filter=$("filter").value,sort=$("sort").value;
+  let rows=bookmarks.map((o,i)=>({o,i})).filter(({o})=>{
+    if(term&&!searchable(o).includes(term))return false;
+    const qualified=tagsOf(o).length>0;
+    if(filter==="qualified"&&!qualified)return false;
+    if(filter==="unqualified"&&qualified)return false;
+    if(filter==="duplicate"&&!o.doublon)return false;
+    return true;
+  });
+  const sortKey=sort==="category"?"categorie":sort;
+  rows.sort((a,b)=>String((a.o[sortKey]??a.o.title??a.o.url)||"").localeCompare(String((b.o[sortKey]??b.o.title??b.o.url)||""),"fr",{sensitivity:"base"}));
+  $("total").textContent=bookmarks.length;$("shown").textContent=rows.length;
+  const list=$("bookmarkList");list.innerHTML="";
+  if(!rows.length){list.innerHTML='<div class="empty">Aucun favori ne correspond à la recherche.</div>';return;}
+  const fields=[
+    ["title","Titre"],["url","URL"],["folder","Dossier"],["mots_cles","Mots clés"]
+  ];
+  const table=document.createElement("table");
+  const thead=document.createElement("thead");
+  thead.innerHTML="<tr>"+fields.map(([,label])=>`<th>${escapeHtml(label)}</th>`).join("")+"<th>Actions</th></tr>";
+  table.appendChild(thead);
+  const tbody=document.createElement("tbody");
+  rows.forEach(({o,i})=>{
+    const tr=document.createElement("tr");tr.className="data-row";
+    tr.innerHTML=fields.map(([key])=>{
+      let value=key==="mots_cles"?display(Array.isArray(o.mots_cles)&&o.mots_cles.length?o.mots_cles:(o.tags||[])):display(o[key]);
+      const cls=["title","url","folder","mots_cles"].includes(key)?"cell-wide":"";
+      return `<td class="${cls}">${value?escapeHtml(value):'<span style="color:#a0a8b5">—</span>'}</td>`;
+    }).join("");
+    const actionTd=document.createElement("td");actionTd.className="actions-cell";
+    const actions=document.createElement("div");actions.className="actions";
+    const url=String(o.url||"");const href=/^https?:\/\//i.test(url)?url:(url?"https://"+url:"");
+    const open=document.createElement("button");open.className="success";open.textContent="OUVRIR LE SITE";open.disabled=!href;
+    open.addEventListener("click",()=>window.open(href,"_blank","noopener"));
+    const edit=document.createElement("button");edit.className="primary";edit.textContent="MODIFIER";
+    const del=document.createElement("button");del.className="danger";del.textContent="SUPPRIMER";
+    actions.append(open,edit,del);actionTd.appendChild(actions);tr.appendChild(actionTd);tbody.appendChild(tr);
+
+    const editTr=document.createElement("tr");editTr.className="edit-row";editTr.style.display="none";
+    const editTd=document.createElement("td");editTd.colSpan=fields.length+1;
+    const panel=document.createElement("div");panel.className="edit-panel";panel.innerHTML=buildEditor(o,i);
+    editTd.appendChild(panel);editTr.appendChild(editTd);tbody.appendChild(editTr);
+    edit.addEventListener("click",()=>{
+      const opening=editTr.style.display==="none";
+      document.querySelectorAll(".edit-row").forEach(row=>row.style.display="none");
+      document.querySelectorAll(".actions button:nth-child(2)").forEach(btn=>btn.textContent="MODIFIER");
+      editTr.style.display=opening?"table-row":"none";
+      panel.classList.toggle("open",opening);edit.textContent=opening?"FERMER":"MODIFIER";
+      if(opening)editTr.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+    del.addEventListener("click",()=>{
+      if(!confirm("Supprimer définitivement cette ligne ?\n\n"+(o.title||o.url)))return;
+      bookmarks.splice(i,1);markChanged();render();setStatus("Ligne supprimée. Pense à sauvegarder le JSON.","warn");
+    });
+    panel.querySelector(".cancel-edit").addEventListener("click",()=>{editTr.style.display="none";edit.textContent="MODIFIER";});
+    panel.querySelector(".save-edit").addEventListener("click",()=>{
+      try{
+        const updated={...o};
+        panel.querySelectorAll("[data-field]").forEach(el=>{
+          const key=el.dataset.field,val=el.value;
+          if(key==="mots_cles"){
+            const words=val.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+            updated.mots_cles=words;
+            updated.tags=[...words];
+          }else updated[key]=val;
+        });
+        if(!updated.title)updated.title=updated.nom_site||updated.titre_page||updated.url||"";
+        updated.folder_path=String(updated.folder||"").split(/\s*\/\s*/).filter(Boolean);
+        updated.folder_paths=updated.folder_path.length?[updated.folder_path]:[];
+        if(!updated.normalized_url&&updated.url){try{let u=updated.url;if(!/^https?:\/\//i.test(u))u="https://"+u;updated.normalized_url=new URL(u).href;}catch{}}
+        bookmarks[i]=updated;markChanged();render();setStatus("Ligne modifiée. Pense à sauvegarder le JSON.","good");
+      }catch(err){alert(err.message);}
+    });
+  });
+  table.appendChild(tbody);list.appendChild(table);
+}
+function buildEditor(o,index){
+  const keywords=Array.isArray(o.mots_cles)&&o.mots_cles.length?o.mots_cles:(Array.isArray(o.tags)?o.tags:[]);
+  let out=`<h3>Modifier la ligne ${index+1}</h3><div class="form-grid">`;
+  const fields=[
+    ["title","Titre",o.title||"","input"],
+    ["url","URL",o.url||"","input"],
+    ["folder","Dossier",o.folder||"","input"],
+    ["mots_cles","Mots clés",keywords.join(", "),"textarea"]
+  ];
+  fields.forEach(([key,label,value,type])=>{
+    const wide=(key==="url"||key==="mots_cles");
+    out+=`<div class="field ${wide?"wide":""}"><label>${escapeHtml(label)}</label>`;
+    if(type==="textarea")out+=`<textarea data-field="${key}">${escapeHtml(value)}</textarea>`;
+    else out+=`<input data-field="${key}" value="${escapeHtml(value)}">`;
+    out+="</div>";
+  });
+  out+=`</div><div class="edit-actions"><button class="secondary cancel-edit" type="button">ANNULER</button><button class="primary save-edit" type="button">ENREGISTRER LES MODIFICATIONS</button></div>`;
+  return out;
+}
+$("addBtn").addEventListener("click",()=>{
+  const fresh=normalizeRecord({title:"Nouveau favori",url:"",folder:"",tags:[],mots_cles:[],status:"Actif",is_active:true,source:{},extra_fields:{}});
+  bookmarks.unshift(fresh);markChanged();render();
+  const first=$("bookmarkList").querySelector("tbody tr.data-row");
+  const editRow=first?.nextElementSibling;
+  const panel=editRow?.querySelector(".edit-panel"),edit=first?.querySelector(".actions button:nth-child(2)");
+  if(panel&&editRow){editRow.style.display="table-row";panel.classList.add("open");if(edit)edit.textContent="FERMER";editRow.scrollIntoView({behavior:"smooth",block:"nearest"});}
+  setStatus("Nouvelle ligne ajoutée : complète les informations puis enregistre-la.","good");
+});
+function exportPayload(){
+  return {format:"Bookmarks Manager JSON",version:2,exported_at:new Date().toISOString(),count:bookmarks.length,bookmarks};
+}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+$("saveBtn").addEventListener("click",()=>{
+  try{
+    const output=JSON.stringify(exportPayload(),null,2);JSON.parse(output);
+    const blob=new Blob([output],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="Bookmarks_Save_"+stamp()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    changes=0;updateCounter();setStatus(bookmarks.length+" favori(s) sauvegardé(s) au format JSON.","good");
+  }catch(err){setStatus("Erreur de sauvegarde : "+err.message,"error");}
+});
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("filter").addEventListener("change",render);
+// Chargement manuel du JSON via le bouton OUVRIR JSON.
+</script>
+</body>
+</html>

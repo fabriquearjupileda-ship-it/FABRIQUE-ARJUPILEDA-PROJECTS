@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>CSV → JSON Favoris</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    margin:20px;
+}
+
+h1{
+    color:#333;
+}
+
+#dropZone{
+    border:2px dashed #999;
+    padding:30px;
+    text-align:center;
+    margin-bottom:20px;
+    cursor:pointer;
+}
+
+#dropZone.dragover{
+    background:#eef;
+}
+
+textarea{
+    width:100%;
+    height:500px;
+    font-family:Consolas, monospace;
+}
+
+button{
+    padding:10px 20px;
+    margin-top:10px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Conversion CSV → JSON</h1>
+
+<div id="dropZone">
+    Déposez votre fichier favoris.csv ici<br>
+    ou cliquez pour le sélectionner
+</div>
+
+<input type="file" id="fileInput" accept=".csv" style="display:none;">
+
+<h3>Résultat</h3>
+
+<textarea id="output"></textarea>
+
+<br>
+
+<button id="downloadBtn" disabled>
+Télécharger tagMap.js
+</button>
+
+<script>
+
+let generatedContent = "";
+
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const output = document.getElementById("output");
+const downloadBtn = document.getElementById("downloadBtn");
+
+dropZone.addEventListener("click", () => {
+    fileInput.click();
+});
+
+fileInput.addEventListener("change", e => {
+    if(e.target.files.length){
+        traiterFichier(e.target.files[0]);
+    }
+});
+
+dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+
+    if(e.dataTransfer.files.length){
+        traiterFichier(e.dataTransfer.files[0]);
+    }
+});
+
+function traiterFichier(file){
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+
+        const csv = event.target.result;
+
+        const lignes = csv
+            .split(/\r?\n/)
+            .filter(l => l.trim() !== "");
+
+        if(lignes.length < 2){
+            alert("CSV vide ou invalide");
+            return;
+        }
+
+        const tagMap = {};
+
+        for(let i=1;i<lignes.length;i++){
+
+            const cols = lignes[i].split(";");
+
+            const site = cols[0]
+                .trim()
+                .toLowerCase();
+
+            if(!site) continue;
+
+            const tags = cols
+                .slice(1)
+                .map(t => t.trim())
+                .filter(t => t !== "")
+                .map(t => t.toUpperCase());
+
+            tagMap[site] = tags;
+        }
+
+        generatedContent =
+            "const tagMap = " +
+            JSON.stringify(tagMap, null, 2) +
+            ";";
+
+        output.value = generatedContent;
+
+        downloadBtn.disabled = false;
+    };
+
+    reader.readAsText(file, "UTF-8");
+}
+
+downloadBtn.addEventListener("click", () => {
+
+    const blob = new Blob(
+        [generatedContent],
+        {type:"application/javascript"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tagMap.js";
+
+    document.body.appendChild(a);
+    a.click();
+
+    document.body.removeChild(a);
+
+    URL.revokeObjectURL(url);
+});
+
+</script>
+
+</body>
+</html>

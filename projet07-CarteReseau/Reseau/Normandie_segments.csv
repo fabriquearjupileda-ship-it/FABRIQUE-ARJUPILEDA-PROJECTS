@@ -1,0 +1,28 @@
+﻿origine;destination;type
+Paris-Saint-Lazare;Mantes-la-Jolie;TER
+Mantes-la-Jolie;Vernon-Giverny;TER
+Vernon-Giverny;Rouen-Rive-Droite;TER
+Rouen-Rive-Droite;Yvetot;TER
+Yvetot;Bréauté-Beuzeville;TER
+Bréauté-Beuzeville;Le Havre;TER
+Bréauté-Beuzeville;Fécamp;TER
+Rouen-Rive-Droite;Dieppe;TER
+Rouen-Rive-Droite;Elbeuf;TER
+Elbeuf;Serquigny;TER
+Serquigny;Lisieux;TER
+Lisieux;Caen;TER
+Caen;Bayeux;TER
+Bayeux;Lison;TER
+Lison;Carentan;TER
+Carentan;Valognes;TER
+Valognes;Cherbourg;TER
+Lison;Saint-Lô;TER
+Saint-Lô;Coutances;TER
+Coutances;Granville;TER
+Caen;Mézidon;TER
+Mézidon;Argentan;TER
+Argentan;Surdon;TER
+Surdon;Granville;TER
+Serquigny;Évreux;TER
+Évreux;Paris-Saint-Lazare;TER
+Caen;Le Mans;TER

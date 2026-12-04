@@ -1,0 +1,1783 @@
+<!-- ============================================================
+     GPX TOOLS — VERSION BLOGGER
+     À coller dans Blogger > Article > Affichage HTML
+     ============================================================ -->
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+/* ================================================================
+   GPX TOOLS — CSS ISOLÉ
+   Toutes les règles commencent par #gpx-tools afin de ne pas
+   perturber le thème Blogger.
+   ================================================================ */
+
+#gpx-tools {
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    line-height: 1.45;
+}
+
+#gpx-tools *,
+#gpx-tools *::before,
+#gpx-tools *::after {
+    box-sizing: border-box;
+}
+
+#gpx-tools .gpx-header {
+    background: #263238;
+    color: white;
+    padding: 18px 24px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+#gpx-tools .gpx-header h2 {
+    margin: 0 0 5px 0;
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+#gpx-tools .gpx-header p {
+    margin: 0;
+    opacity: 0.85;
+}
+
+#gpx-tools .panel {
+    background: white;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+#gpx-tools .panel h3 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+#gpx-tools .panel h4 {
+    font-size: 17px;
+    margin-top: 20px;
+}
+
+#gpx-tools .file-zone {
+    border: 2px dashed #90a4ae;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    background: #fafafa;
+}
+
+#gpx-tools input[type="file"] {
+    margin-top: 12px;
+    max-width: 100%;
+}
+
+#gpx-tools .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+#gpx-tools .info {
+    background: #f5f7f8;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+#gpx-tools .info strong {
+    display: block;
+    font-size: 13px;
+    color: #607d8b;
+    margin-bottom: 5px;
+}
+
+#gpx-tools .info span {
+    font-size: 16px;
+    word-break: break-word;
+}
+
+#gpx-tools .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#gpx-tools button {
+    border: none;
+    border-radius: 6px;
+    padding: 11px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #455a64;
+    color: white;
+    line-height: 1.3;
+}
+
+#gpx-tools button:hover {
+    opacity: 0.9;
+}
+
+#gpx-tools button.primary {
+    background: #1976d2;
+}
+
+#gpx-tools button.success {
+    background: #388e3c;
+}
+
+#gpx-tools button.warning {
+    background: #f57c00;
+}
+
+#gpx-tools button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#gpx-tools .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+#gpx-tools label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+#gpx-tools input[type="date"],
+#gpx-tools input[type="time"],
+#gpx-tools input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #b0bec5;
+    border-radius: 5px;
+    font-size: 15px;
+    background: white;
+    color: #222;
+}
+
+#gpx-tools .checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+#gpx-tools .checkbox input {
+    margin-top: 4px;
+}
+
+#gpx-tools .checkbox label {
+    margin: 0;
+    font-weight: normal;
+}
+
+#gpx-tools #gpx-map {
+    width: 100%;
+    height: 550px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#gpx-tools .status {
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 15px;
+    background: #eceff1;
+}
+
+#gpx-tools .status.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+#gpx-tools .status.error {
+    background: #ffebee;
+    color: #c62828;
+}
+
+#gpx-tools .hidden {
+    display: none !important;
+}
+
+#gpx-tools .gpx-footer {
+    text-align: center;
+    padding: 10px 0 25px;
+    color: #607d8b;
+    font-size: 13px;
+}
+
+#gpx-tools .separator {
+    margin: 25px 0;
+    border: none;
+    border-top: 1px solid #ddd;
+}
+
+@media (max-width: 600px) {
+
+    #gpx-tools {
+        padding: 0 5px;
+    }
+
+    #gpx-tools .gpx-header {
+        padding: 15px;
+    }
+
+    #gpx-tools .gpx-header h2 {
+        font-size: 22px;
+    }
+
+    #gpx-tools .panel {
+        padding: 14px;
+    }
+
+    #gpx-tools #gpx-map {
+        height: 400px;
+    }
+
+    #gpx-tools .actions button {
+        width: 100%;
+    }
+
+}
+</style>
+
+
+<div id="gpx-tools">
+
+    <!-- ========================================================= -->
+    <!-- EN-TÊTE -->
+    <!-- ========================================================= -->
+
+    <div class="gpx-header">
+        <h2>GPX Tools</h2>
+        <p>Lecture, modification et inversion de traces GPX</p>
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- FICHIER -->
+    <!-- ========================================================= -->
+
+    <section class="panel">
+
+        <h3>1. Ouvrir un fichier GPX</h3>
+
+        <div class="file-zone">
+
+            <div>
+                Sélectionnez un fichier <strong>.gpx</strong>
+            </div>
+
+            <input
+                type="file"
+                id="gpxFile"
+                accept=".gpx,application/gpx+xml,application/xml,text/xml">
+
+        </div>
+
+        <div id="gpxStatus" class="status hidden"></div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- INFORMATIONS -->
+    <!-- ========================================================= -->
+
+    <section id="gpxInfoPanel" class="panel hidden">
+
+        <h3>2. Informations sur la trace</h3>
+
+        <div class="grid">
+
+            <div class="info">
+                <strong>Nom</strong>
+                <span id="gpxInfoName">-</span>
+            </div>
+
+            <div class="info">
+                <strong>Nombre de points</strong>
+                <span id="gpxInfoPoints">-</span>
+            </div>
+
+            <div class="info">
+                <strong>Distance</strong>
+                <span id="gpxInfoDistance">-</span>
+            </div>
+
+            <div class="info">
+                <strong>Durée</strong>
+                <span id="gpxInfoDuration">-</span>
+            </div>
+
+            <div class="info">
+                <strong>Départ</strong>
+                <span id="gpxInfoStart">-</span>
+            </div>
+
+            <div class="info">
+                <strong>Arrivée</strong>
+                <span id="gpxInfoEnd">-</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- MODIFICATION -->
+    <!-- ========================================================= -->
+
+    <section id="gpxEditPanel" class="panel hidden">
+
+        <h3>3. Modifier la trace</h3>
+
+        <div class="actions">
+
+            <button id="gpxReverseButton" class="warning">
+                ↔ Inverser la trace
+            </button>
+
+            <button id="gpxResetButton">
+                ↩ Réinitialiser
+            </button>
+
+        </div>
+
+        <hr class="separator">
+
+        <h4>Nouvelle date et heure de départ</h4>
+
+        <div class="form-row">
+
+            <div>
+                <label for="gpxNewDate">
+                    Date de départ
+                </label>
+
+                <input
+                    type="date"
+                    id="gpxNewDate">
+            </div>
+
+            <div>
+                <label for="gpxNewTime">
+                    Heure de départ
+                </label>
+
+                <input
+                    type="time"
+                    id="gpxNewTime"
+                    step="1">
+            </div>
+
+        </div>
+
+        <div class="checkbox">
+
+            <input
+                type="checkbox"
+                id="gpxRecalculateTime"
+                checked>
+
+            <label for="gpxRecalculateTime">
+                Recalculer les horaires de tous les points en conservant
+                les intervalles entre les points
+            </label>
+
+        </div>
+
+        <div class="actions">
+
+            <button
+                id="gpxApplyDateButton"
+                class="primary">
+                📅 Appliquer la nouvelle date / heure
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- CARTE -->
+    <!-- ========================================================= -->
+
+    <section id="gpxMapPanel" class="panel hidden">
+
+        <h3>4. Carte</h3>
+
+        <div id="gpx-map"></div>
+
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- EXPORT -->
+    <!-- ========================================================= -->
+
+    <section id="gpxExportPanel" class="panel hidden">
+
+        <h3>5. Exporter</h3>
+
+        <p>
+            Le fichier modifié est généré directement dans votre navigateur.
+            Aucun fichier GPX n'est envoyé à un serveur.
+        </p>
+
+        <div class="form-row">
+
+            <div>
+                <label for="gpxOutputName">
+                    Nom du fichier
+                </label>
+
+                <input
+                    type="text"
+                    id="gpxOutputName"
+                    value="trace-modifiee.gpx">
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button
+                id="gpxDownloadButton"
+                class="success">
+                💾 Télécharger le GPX
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <div class="gpx-footer">
+        GPX Tools — traitement local du fichier GPX
+    </div>
+
+</div>
+
+
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<script>
+(function () {
+
+    "use strict";
+
+
+    /* ============================================================
+       VARIABLES
+       ============================================================ */
+
+    let originalXml = null;
+    let currentXml = null;
+
+    let originalPoints = [];
+    let currentPoints = [];
+
+    let map = null;
+    let trackLayer = null;
+
+    let startMarker = null;
+    let endMarker = null;
+
+
+    /* ============================================================
+       ELEMENTS HTML
+       ============================================================ */
+
+    const fileInput =
+        document.getElementById("gpxFile");
+
+    const statusBox =
+        document.getElementById("gpxStatus");
+
+    const infoPanel =
+        document.getElementById("gpxInfoPanel");
+
+    const editPanel =
+        document.getElementById("gpxEditPanel");
+
+    const mapPanel =
+        document.getElementById("gpxMapPanel");
+
+    const exportPanel =
+        document.getElementById("gpxExportPanel");
+
+    const infoName =
+        document.getElementById("gpxInfoName");
+
+    const infoPoints =
+        document.getElementById("gpxInfoPoints");
+
+    const infoDistance =
+        document.getElementById("gpxInfoDistance");
+
+    const infoDuration =
+        document.getElementById("gpxInfoDuration");
+
+    const infoStart =
+        document.getElementById("gpxInfoStart");
+
+    const infoEnd =
+        document.getElementById("gpxInfoEnd");
+
+    const reverseButton =
+        document.getElementById("gpxReverseButton");
+
+    const resetButton =
+        document.getElementById("gpxResetButton");
+
+    const newDate =
+        document.getElementById("gpxNewDate");
+
+    const newTime =
+        document.getElementById("gpxNewTime");
+
+    const recalculateTime =
+        document.getElementById("gpxRecalculateTime");
+
+    const applyDateButton =
+        document.getElementById("gpxApplyDateButton");
+
+    const downloadButton =
+        document.getElementById("gpxDownloadButton");
+
+    const outputName =
+        document.getElementById("gpxOutputName");
+
+
+    /* ============================================================
+       CHARGEMENT DU GPX
+       ============================================================ */
+
+    fileInput.addEventListener(
+        "change",
+        function (event) {
+
+            const file =
+                event.target.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            const reader =
+                new FileReader();
+
+            reader.onload =
+                function (e) {
+
+                    try {
+
+                        const parser =
+                            new DOMParser();
+
+                        const xml =
+                            parser.parseFromString(
+                                e.target.result,
+                                "application/xml"
+                            );
+
+                        const parserError =
+                            xml.querySelector("parsererror");
+
+                        if (parserError) {
+
+                            throw new Error(
+                                "Le fichier XML/GPX n'est pas valide."
+                            );
+
+                        }
+
+                        originalXml = xml;
+
+                        currentXml =
+                            xml.cloneNode(true);
+
+                        originalPoints =
+                            extractPoints(originalXml);
+
+                        currentPoints =
+                            extractPoints(currentXml);
+
+                        if (currentPoints.length < 2) {
+
+                            throw new Error(
+                                "La trace contient moins de deux points."
+                            );
+
+                        }
+
+                        const fileName =
+                            file.name.replace(
+                                /\.gpx$/i,
+                                ""
+                            );
+
+                        outputName.value =
+                            fileName + "-modifie.gpx";
+
+                        initialiseDateTime();
+
+                        updateInterface();
+
+                        showStatus(
+                            "Fichier GPX chargé avec succès.",
+                            "success"
+                        );
+
+                    }
+                    catch (error) {
+
+                        console.error(error);
+
+                        showStatus(
+                            "Erreur : " + error.message,
+                            "error"
+                        );
+
+                    }
+
+                };
+
+            reader.readAsText(file);
+
+        }
+    );
+
+
+    /* ============================================================
+       EXTRACTION DES POINTS
+       ============================================================ */
+
+    function extractPoints(xml) {
+
+        const points = [];
+
+        const trkpts =
+            xml.querySelectorAll("trkpt");
+
+        trkpts.forEach(
+            function (point) {
+
+                const lat =
+                    parseFloat(
+                        point.getAttribute("lat")
+                    );
+
+                const lon =
+                    parseFloat(
+                        point.getAttribute("lon")
+                    );
+
+                const eleNode =
+                    point.querySelector("ele");
+
+                const timeNode =
+                    point.querySelector("time");
+
+                const ele =
+                    eleNode
+                        ? parseFloat(eleNode.textContent)
+                        : null;
+
+                const time =
+                    timeNode
+                        ? new Date(timeNode.textContent)
+                        : null;
+
+                points.push({
+                    element: point,
+                    lat: lat,
+                    lon: lon,
+                    ele: ele,
+                    time: time
+                });
+
+            }
+        );
+
+        return points;
+    }
+
+
+    /* ============================================================
+       INITIALISATION DATE / HEURE
+       ============================================================ */
+
+    function initialiseDateTime() {
+
+        const first =
+            currentPoints[0];
+
+        if (
+            !first ||
+            !first.time ||
+            isNaN(first.time.getTime())
+        ) {
+
+            newDate.value = "";
+            newTime.value = "";
+
+            return;
+        }
+
+        newDate.value =
+            formatDateForInput(first.time);
+
+        newTime.value =
+            formatTimeForInput(first.time);
+
+    }
+
+
+    /* ============================================================
+       INTERFACE
+       ============================================================ */
+
+    function updateInterface() {
+
+        infoPanel.classList.remove("hidden");
+        editPanel.classList.remove("hidden");
+        mapPanel.classList.remove("hidden");
+        exportPanel.classList.remove("hidden");
+
+        updateInformation();
+        updateMap();
+
+    }
+
+
+    /* ============================================================
+       INFORMATIONS
+       ============================================================ */
+
+    function updateInformation() {
+
+        const points =
+            currentPoints;
+
+        infoPoints.textContent =
+            points.length.toLocaleString("fr-FR");
+
+        const distance =
+            calculateDistance(points);
+
+        infoDistance.textContent =
+            formatDistance(distance);
+
+        const duration =
+            calculateDuration(points);
+
+        infoDuration.textContent =
+            formatDuration(duration);
+
+        const start =
+            points[0];
+
+        const end =
+            points[points.length - 1];
+
+        infoStart.textContent =
+            formatPoint(start);
+
+        infoEnd.textContent =
+            formatPoint(end);
+
+        const nameNode =
+            currentXml.querySelector("trk > name");
+
+        infoName.textContent =
+            nameNode
+                ? nameNode.textContent
+                : "Trace GPX";
+
+    }
+
+
+    /* ============================================================
+       DISTANCE
+       ============================================================ */
+
+    function calculateDistance(points) {
+
+        let total = 0;
+
+        for (
+            let i = 1;
+            i < points.length;
+            i++
+        ) {
+
+            total += haversine(
+                points[i - 1].lat,
+                points[i - 1].lon,
+                points[i].lat,
+                points[i].lon
+            );
+
+        }
+
+        return total;
+    }
+
+
+    function haversine(
+        lat1,
+        lon1,
+        lat2,
+        lon2
+    ) {
+
+        const R = 6371000;
+
+        const toRad =
+            Math.PI / 180;
+
+        const dLat =
+            (lat2 - lat1) * toRad;
+
+        const dLon =
+            (lon2 - lon1) * toRad;
+
+        const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * toRad) *
+            Math.cos(lat2 * toRad) *
+            Math.sin(dLon / 2) ** 2;
+
+        const c =
+            2 *
+            Math.atan2(
+                Math.sqrt(a),
+                Math.sqrt(1 - a)
+            );
+
+        return R * c;
+
+    }
+
+
+    function formatDistance(meters) {
+
+        if (meters < 1000) {
+
+            return Math.round(meters) + " m";
+
+        }
+
+        return (
+            meters / 1000
+        ).toFixed(2) + " km";
+
+    }
+
+
+    /* ============================================================
+       DUREE
+       ============================================================ */
+
+    function calculateDuration(points) {
+
+        if (
+            !points.length ||
+            !points[0].time ||
+            !points[points.length - 1].time
+        ) {
+
+            return null;
+
+        }
+
+        const start =
+            points[0].time;
+
+        const end =
+            points[points.length - 1].time;
+
+        if (
+            isNaN(start.getTime()) ||
+            isNaN(end.getTime())
+        ) {
+
+            return null;
+
+        }
+
+        return end - start;
+
+    }
+
+
+    function formatDuration(milliseconds) {
+
+        if (milliseconds === null) {
+
+            return "Non disponible";
+
+        }
+
+        const totalSeconds =
+            Math.round(
+                milliseconds / 1000
+            );
+
+        if (totalSeconds < 0) {
+
+            return "Durée invalide";
+
+        }
+
+        const hours =
+            Math.floor(
+                totalSeconds / 3600
+            );
+
+        const minutes =
+            Math.floor(
+                (totalSeconds % 3600) / 60
+            );
+
+        const seconds =
+            totalSeconds % 60;
+
+        return (
+            String(hours).padStart(2, "0") +
+            ":" +
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(seconds).padStart(2, "0")
+        );
+
+    }
+
+
+    /* ============================================================
+       FORMAT POINT
+       ============================================================ */
+
+    function formatPoint(point) {
+
+        if (!point) {
+
+            return "-";
+
+        }
+
+        let text =
+            point.lat.toFixed(6) +
+            ", " +
+            point.lon.toFixed(6);
+
+        if (
+            point.time &&
+            !isNaN(point.time.getTime())
+        ) {
+
+            text +=
+                " — " +
+                formatDateTime(point.time);
+
+        }
+
+        return text;
+
+    }
+
+
+    /* ============================================================
+       INVERSER LA TRACE
+       ============================================================ */
+
+    reverseButton.addEventListener(
+        "click",
+        function () {
+
+            if (!currentXml) {
+                return;
+            }
+
+            const trk =
+                currentXml.querySelector("trk");
+
+            if (!trk) {
+                return;
+            }
+
+            const trkseg =
+                trk.querySelector("trkseg");
+
+            if (!trkseg) {
+                return;
+            }
+
+            const points =
+                Array.from(
+                    trkseg.querySelectorAll("trkpt")
+                );
+
+            if (points.length < 2) {
+                return;
+            }
+
+            /*
+             * On récupère les horaires AVANT
+             * de modifier l'ordre des points.
+             */
+
+            reverseTimes(points);
+
+            /*
+             * Inversion géographique.
+             */
+
+            points.reverse();
+
+            /*
+             * Suppression des anciens points.
+             */
+
+            while (trkseg.firstChild) {
+
+                trkseg.removeChild(
+                    trkseg.firstChild
+                );
+
+            }
+
+            /*
+             * Réinsertion dans l'ordre inverse.
+             */
+
+            points.forEach(
+                function (point) {
+
+                    trkseg.appendChild(point);
+
+                }
+            );
+
+            currentPoints =
+                extractPoints(currentXml);
+
+            updateInformation();
+            updateMap();
+
+            initialiseDateTime();
+
+            showStatus(
+                "Trace inversée.",
+                "success"
+            );
+
+        }
+    );
+
+
+    /* ============================================================
+       INVERSION DES HORAIRES
+       ============================================================ */
+
+    function reverseTimes(points) {
+
+        const times =
+            points.map(
+                function (point) {
+
+                    const node =
+                        point.querySelector("time");
+
+                    if (!node) {
+
+                        return null;
+
+                    }
+
+                    const date =
+                        new Date(
+                            node.textContent
+                        );
+
+                    if (
+                        isNaN(date.getTime())
+                    ) {
+
+                        return null;
+
+                    }
+
+                    return date;
+
+                }
+            );
+
+        /*
+         * S'il n'y a pas d'horodatage exploitable,
+         * on ne touche pas aux horaires.
+         */
+
+        if (
+            times.length < 2 ||
+            !times[0] ||
+            !times[times.length - 1]
+        ) {
+
+            return;
+
+        }
+
+        const firstTime =
+            times[0];
+
+        const lastTime =
+            times[times.length - 1];
+
+        const duration =
+            lastTime.getTime() -
+            firstTime.getTime();
+
+        if (duration < 0) {
+
+            return;
+
+        }
+
+        /*
+         * Exemple :
+         *
+         * A = 08:00
+         * B = 08:10
+         * C = 08:25
+         * D = 08:40
+         *
+         * Après inversion :
+         *
+         * D = 08:00
+         * C = 08:15
+         * B = 08:30
+         * A = 08:40
+         *
+         * Les intervalles sont donc conservés
+         * dans le sens inverse.
+         */
+
+        for (
+            let i = 0;
+            i < points.length;
+            i++
+        ) {
+
+            const sourceIndex =
+                points.length - 1 - i;
+
+            const sourceTime =
+                times[sourceIndex];
+
+            if (!sourceTime) {
+                continue;
+            }
+
+            const relative =
+                sourceTime.getTime() -
+                firstTime.getTime();
+
+            const newRelative =
+                duration - relative;
+
+            const newTime =
+                new Date(
+                    firstTime.getTime() +
+                    newRelative
+                );
+
+            const timeNode =
+                points[i].querySelector("time");
+
+            if (timeNode) {
+
+                timeNode.textContent =
+                    newTime.toISOString();
+
+            }
+
+        }
+
+    }
+
+
+    /* ============================================================
+       MODIFIER DATE / HEURE DE DEPART
+       ============================================================ */
+
+    applyDateButton.addEventListener(
+        "click",
+        function () {
+
+            if (!currentXml) {
+                return;
+            }
+
+            if (
+                !newDate.value ||
+                !newTime.value
+            ) {
+
+                showStatus(
+                    "Veuillez indiquer une date et une heure.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            const first =
+                currentPoints[0];
+
+            if (
+                !first ||
+                !first.time ||
+                isNaN(first.time.getTime())
+            ) {
+
+                showStatus(
+                    "La trace ne contient pas d'horodatage.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            const oldStart =
+                first.time;
+
+            /*
+             * Date/heure saisie par l'utilisateur.
+             *
+             * Le navigateur interprète cette valeur
+             * dans le fuseau horaire local.
+             */
+
+            const localDateTime =
+                newDate.value +
+                "T" +
+                newTime.value;
+
+            const newStart =
+                new Date(localDateTime);
+
+            if (
+                isNaN(newStart.getTime())
+            ) {
+
+                showStatus(
+                    "Date ou heure invalide.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            const trkpts =
+                Array.from(
+                    currentXml.querySelectorAll("trkpt")
+                );
+
+            /*
+             * Le mode "recalculer" conserve les écarts
+             * entre les points.
+             *
+             * Le mode sans recalcul applique simplement
+             * le même décalage à tous les horaires.
+             *
+             * Les deux modes produisent donc ici le même
+             * déplacement temporel ; le premier est explicite
+             * sur la conservation des intervalles.
+             */
+
+            const globalOffset =
+                newStart.getTime() -
+                oldStart.getTime();
+
+            trkpts.forEach(
+                function (point) {
+
+                    const timeNode =
+                        point.querySelector("time");
+
+                    if (!timeNode) {
+                        return;
+                    }
+
+                    const oldTime =
+                        new Date(
+                            timeNode.textContent
+                        );
+
+                    if (
+                        isNaN(oldTime.getTime())
+                    ) {
+
+                        return;
+
+                    }
+
+                    let finalTime;
+
+                    if (
+                        recalculateTime.checked
+                    ) {
+
+                        const offset =
+                            oldTime.getTime() -
+                            oldStart.getTime();
+
+                        finalTime =
+                            new Date(
+                                newStart.getTime() +
+                                offset
+                            );
+
+                    }
+                    else {
+
+                        finalTime =
+                            new Date(
+                                oldTime.getTime() +
+                                globalOffset
+                            );
+
+                    }
+
+                    timeNode.textContent =
+                        finalTime.toISOString();
+
+                }
+            );
+
+            currentPoints =
+                extractPoints(currentXml);
+
+            updateInformation();
+            updateMap();
+
+            showStatus(
+                "Nouvelle date / heure de départ appliquée.",
+                "success"
+            );
+
+        }
+    );
+
+
+    /* ============================================================
+       REINITIALISATION
+       ============================================================ */
+
+    resetButton.addEventListener(
+        "click",
+        function () {
+
+            if (!originalXml) {
+                return;
+            }
+
+            currentXml =
+                originalXml.cloneNode(true);
+
+            currentPoints =
+                extractPoints(currentXml);
+
+            initialiseDateTime();
+
+            updateInformation();
+            updateMap();
+
+            showStatus(
+                "Trace réinitialisée.",
+                "success"
+            );
+
+        }
+    );
+
+
+    /* ============================================================
+       CARTE
+       ============================================================ */
+
+    function initialiseMap() {
+
+        if (map) {
+            return;
+        }
+
+        map =
+            L.map("gpx-map");
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+    }
+
+
+    function updateMap() {
+
+        initialiseMap();
+
+        if (trackLayer) {
+
+            map.removeLayer(
+                trackLayer
+            );
+
+        }
+
+        if (startMarker) {
+
+            map.removeLayer(
+                startMarker
+            );
+
+        }
+
+        if (endMarker) {
+
+            map.removeLayer(
+                endMarker
+            );
+
+        }
+
+        if (!currentPoints.length) {
+            return;
+        }
+
+        const coordinates =
+            currentPoints.map(
+                function (point) {
+
+                    return [
+                        point.lat,
+                        point.lon
+                    ];
+
+                }
+            );
+
+        trackLayer =
+            L.polyline(
+                coordinates,
+                {
+                    weight: 4
+                }
+            ).addTo(map);
+
+        const start =
+            currentPoints[0];
+
+        const end =
+            currentPoints[
+                currentPoints.length - 1
+            ];
+
+        startMarker =
+            L.marker(
+                [
+                    start.lat,
+                    start.lon
+                ]
+            )
+            .addTo(map)
+            .bindPopup(
+                "<strong>Départ</strong><br>" +
+                escapeHtml(
+                    formatPoint(start)
+                )
+            );
+
+        endMarker =
+            L.marker(
+                [
+                    end.lat,
+                    end.lon
+                ]
+            )
+            .addTo(map)
+            .bindPopup(
+                "<strong>Arrivée</strong><br>" +
+                escapeHtml(
+                    formatPoint(end)
+                )
+            );
+
+        map.fitBounds(
+            trackLayer.getBounds(),
+            {
+                padding: [30, 30]
+            }
+        );
+
+        /*
+         * Lorsque le panneau était caché avant
+         * l'initialisation, Leaflet peut avoir besoin
+         * d'un recalcul de taille.
+         */
+
+        setTimeout(
+            function () {
+
+                map.invalidateSize();
+
+            },
+            100
+        );
+
+    }
+
+
+    /* ============================================================
+       TELECHARGEMENT
+       ============================================================ */
+
+    downloadButton.addEventListener(
+        "click",
+        function () {
+
+            if (!currentXml) {
+                return;
+            }
+
+            const serializer =
+                new XMLSerializer();
+
+            let xmlText =
+                serializer.serializeToString(
+                    currentXml
+                );
+
+            /*
+             * Ajout d'une déclaration XML si nécessaire.
+             */
+
+            if (
+                !xmlText.startsWith(
+                    "<?xml"
+                )
+            ) {
+
+                xmlText =
+                    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+                    xmlText;
+
+            }
+
+            const blob =
+                new Blob(
+                    [xmlText],
+                    {
+                        type:
+                            "application/gpx+xml;charset=utf-8"
+                    }
+                );
+
+            const url =
+                URL.createObjectURL(blob);
+
+            const a =
+                document.createElement("a");
+
+            let filename =
+                outputName.value.trim();
+
+            if (!filename) {
+
+                filename =
+                    "trace-modifiee.gpx";
+
+            }
+
+            if (
+                !filename
+                    .toLowerCase()
+                    .endsWith(".gpx")
+            ) {
+
+                filename += ".gpx";
+
+            }
+
+            a.href = url;
+            a.download = filename;
+
+            document.body.appendChild(a);
+
+            a.click();
+
+            document.body.removeChild(a);
+
+            /*
+             * On attend légèrement avant de libérer
+             * l'URL afin d'éviter des problèmes sur
+             * certains navigateurs.
+             */
+
+            setTimeout(
+                function () {
+
+                    URL.revokeObjectURL(url);
+
+                },
+                1000
+            );
+
+            showStatus(
+                "Fichier GPX généré.",
+                "success"
+            );
+
+        }
+    );
+
+
+    /* ============================================================
+       OUTILS DATE / HEURE
+       ============================================================ */
+
+    function formatDateForInput(date) {
+
+        const year =
+            date.getFullYear();
+
+        const month =
+            String(
+                date.getMonth() + 1
+            ).padStart(2, "0");
+
+        const day =
+            String(
+                date.getDate()
+            ).padStart(2, "0");
+
+        return (
+            year +
+            "-" +
+            month +
+            "-" +
+            day
+        );
+
+    }
+
+
+    function formatTimeForInput(date) {
+
+        const hours =
+            String(
+                date.getHours()
+            ).padStart(2, "0");
+
+        const minutes =
+            String(
+                date.getMinutes()
+            ).padStart(2, "0");
+
+        const seconds =
+            String(
+                date.getSeconds()
+            ).padStart(2, "0");
+
+        return (
+            hours +
+            ":" +
+            minutes +
+            ":" +
+            seconds
+        );
+
+    }
+
+
+    function formatDateTime(date) {
+
+        return (
+            date.toLocaleDateString(
+                "fr-FR"
+            ) +
+            " " +
+            date.toLocaleTimeString(
+                "fr-FR"
+            )
+        );
+
+    }
+
+
+    /* ============================================================
+       PROTECTION DU TEXTE DANS LES POPUPS
+       ============================================================ */
+
+    function escapeHtml(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    /* ============================================================
+       MESSAGE
+       ============================================================ */
+
+    function showStatus(
+        message,
+        type
+    ) {
+
+        statusBox.textContent =
+            message;
+
+        statusBox.className =
+            "status " + type;
+
+        statusBox.classList.remove(
+            "hidden"
+        );
+
+    }
+
+})();
+</script>

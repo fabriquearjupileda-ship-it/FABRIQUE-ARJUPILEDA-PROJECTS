@@ -1,0 +1,32 @@
+﻿Depart,Arrivee,Type
+Poitiers,Châtellerault,TER
+Châtellerault,Angoulême,TER/TGV
+Angoulême,Libourne,TER/TGV
+Libourne,Bordeaux-Saint-Jean,TER/TGV
+Bordeaux-Saint-Jean,Facture-Biganos,TER
+Facture-Biganos,Arcachon,TER
+Facture-Biganos,Ychoux,TER
+Ychoux,Morcenx,TER
+Morcenx,Dax,TER/TGV
+Dax,Bayonne,TER/TGV
+Bayonne,Saint-Jean-de-Luz,TER
+Saint-Jean-de-Luz,Hendaye,TER
+Bordeaux-Saint-Jean,Langon,TER
+Langon,Marmande,TER/TGV
+Marmande,Agen,TER/TGV
+Bordeaux-Saint-Jean,Coutras,TER
+Coutras,Périgueux,TER
+Périgueux,Niversac,TER
+Niversac,Le Buisson,TER
+Le Buisson,Sarlat,TER
+Périgueux,Thiviers,TER
+Thiviers,Limoges-Bénédictins,TER
+Limoges-Bénédictins,Nexon,TER
+Nexon,Saint-Yrieix,TER
+Saint-Yrieix,Objat,TER
+Objat,Brive-la-Gaillarde,TER
+Saintes,Royan,TER
+Saintes,La Rochelle-Ville,TER
+La Rochelle-Ville,Surgères,TER
+Surgères,Niort,TER
+Niort,Poitiers,TER

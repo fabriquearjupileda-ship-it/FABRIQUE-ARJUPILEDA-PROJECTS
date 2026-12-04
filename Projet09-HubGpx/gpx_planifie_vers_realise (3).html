@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPX planifié → réalisé</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;line-height:1.5}
+h1{font-size:1.7rem}.card{border:1px solid #ddd;border-radius:12px;padding:20px;margin:18px 0}
+label{display:block;margin:12px 0 5px;font-weight:600}
+input,button{font:inherit;padding:9px 11px;border:1px solid #bbb;border-radius:8px}
+input{width:100%;box-sizing:border-box}
+button{cursor:pointer;margin-top:18px}
+button:disabled{opacity:.5;cursor:not-allowed}
+#info{white-space:pre-line;background:#f6f6f6;padding:12px;border-radius:8px}
+small{color:#666}
+</style>
+</head>
+<body>
+<h1>GPX planifié → GPX réalisé</h1>
+<p>Charge un GPX planifié, indique le départ et la vitesse moyenne : le fichier généré recevra un horodatage sur chaque balise.</p>
+
+<div class="card">
+  <label for="file">GPX planifié</label>
+  <input id="file" type="file" accept=".gpx,application/gpx+xml,.xml">
+
+  <label for="date">Date de départ</label>
+  <input id="date" type="date">
+
+  <label for="time">Heure de départ</label>
+  <input id="time" type="time" step="1">
+
+  <label for="speed">Vitesse moyenne (km/h)</label>
+  <input id="speed" type="number" min="0.1" step="0.1" value="20">
+
+  <button id="generate" type="button" disabled>Générer le GPX réalisé</button>
+</div>
+
+<div id="info">Choisis un fichier GPX.</div>
+
+<script>
+const fileEl=document.getElementById('file');
+const dateEl=document.getElementById('date');
+const timeEl=document.getElementById('time');
+const speedEl=document.getElementById('speed');
+const btn=document.getElementById('generate');
+const info=document.getElementById('info');
+
+let xmlDoc=null, points=[];
+
+function localOffsetISO(date){
+  const p=n=>String(n).padStart(2,'0');
+  const off=-date.getTimezoneOffset();
+  const sign=off>=0?'+':'-';
+  const a=Math.abs(off);
+  return `${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}.${String(date.getMilliseconds()).padStart(3,'0')}${sign}${p(Math.floor(a/60))}:${p(a%60)}`;
+}
+
+function haversine(a,b){
+  const R=6371000, rad=Math.PI/180;
+  const dLat=(b.lat-a.lat)*rad, dLon=(b.lon-a.lon)*rad;
+  const x=Math.sin(dLat/2)**2+
+    Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+
+function parseGPX(text){
+  const parser=new DOMParser();
+  const doc=parser.parseFromString(text,'application/xml');
+  if(doc.querySelector('parsererror')) throw new Error('GPX/XML invalide.');
+  const els=[...doc.getElementsByTagNameNS('*','trkpt')];
+  if(!els.length) throw new Error('Aucune balise <trkpt> trouvée.');
+  return {doc, points:els.map((e,i)=>({
+    el:e, i,
+    lat:parseFloat(e.getAttribute('lat')),
+    lon:parseFloat(e.getAttribute('lon'))
+  }))};
+}
+
+fileEl.addEventListener('change',()=>{
+  const f=fileEl.files && fileEl.files[0];
+  if(!f){
+    xmlDoc=null; points=[]; btn.disabled=true;
+    info.textContent='Choisis un fichier GPX.';
+    return;
+  }
+
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=parseGPX(reader.result);
+      xmlDoc=parsed.doc;
+      points=parsed.points;
+
+      let dist=0;
+      for(let i=1;i<points.length;i++) dist+=haversine(points[i-1],points[i]);
+
+      // Activation explicite après lecture réussie.
+      btn.disabled=false;
+      info.textContent=
+        `${points.length.toLocaleString('fr-FR')} balises\\n`+
+        `Distance : ${(dist/1000).toFixed(2)} km\\n`+
+        `Prêt à générer.`;
+    }catch(e){
+      xmlDoc=null; points=[]; btn.disabled=true;
+      info.textContent='Erreur : '+e.message;
+    }
+  };
+  reader.onerror=()=>{
+    xmlDoc=null; points=[]; btn.disabled=true;
+    info.textContent='Impossible de lire le fichier GPX.';
+  };
+  reader.readAsText(f);
+});
+
+btn.addEventListener('click',()=>{
+  try{
+    if(!xmlDoc||!points.length) throw new Error('Aucun GPX chargé.');
+    if(!dateEl.value||!timeEl.value) throw new Error('Indique la date et l’heure de départ.');
+    const speed=parseFloat(speedEl.value);
+    if(!(speed>0)) throw new Error('La vitesse doit être supérieure à 0.');
+
+    const start=new Date(`${dateEl.value}T${timeEl.value}`);
+    if(Number.isNaN(start.getTime())) throw new Error('Date/heure invalide.');
+
+    const speedMS=speed/3.6;
+    let elapsed=0, total=0;
+
+    const times=[];
+    times.push(new Date(start.getTime()));
+
+    for(let i=1;i<points.length;i++){
+      const d=haversine(points[i-1],points[i]);
+      total+=d;
+      elapsed+=d/speedMS;
+      times.push(new Date(start.getTime()+elapsed*1000));
+    }
+
+    // Génération du XML en conservant une présentation GPX lisible :
+    // <trkpt ...>
+    //   <ele>...</ele>
+    //   <time>...</time>
+    // </trkpt>
+    //
+    // On part du texte original plutôt que de XMLSerializer(), afin d'éviter
+    // les changements de formatage (préfixes, indentation, ordre des balises...).
+    let out = new XMLSerializer().serializeToString(xmlDoc);
+
+    // XMLSerializer peut introduire des variations mineures ; on reconstruit
+    // ensuite les trkpt à partir des données calculées.
+    const pointTimes = times.map(t => localOffsetISO(t));
+
+    let pointIndex = 0;
+    out = out.replace(
+      /<trkpt\b[^>]*>[\s\S]*?<\/trkpt>/g,
+      (block) => {
+        if (pointIndex >= pointTimes.length) return block;
+
+        const timeText = pointTimes[pointIndex++];
+        const eleMatch = block.match(/<ele>[\s\S]*?<\/ele>/);
+
+        // Coordonnées de la balise d'origine.
+        const head = block.match(/^<trkpt\b[^>]*>/)[0];
+
+        // On conserve l'altitude si elle existe.
+        let inner = '';
+        if (eleMatch) {
+          inner += `        ${eleMatch[0]}\n`;
+        }
+
+        // Toujours placer <time> immédiatement après <ele>.
+        inner += `        <time>${timeText}</time>\n`;
+
+        // Indentation conforme au fichier de référence.
+        return `${head}\n${inner}      </trkpt>`;
+      }
+    );
+
+    // Mise à jour de metadata/time, en conservant le reste du document.
+    out = out.replace(
+      /(<metadata>[\s\S]*?<time>)[\s\S]*?(<\/time>)/,
+      `$1${localOffsetISO(start)}$2`
+    );
+
+    // Si metadata/time n'existait pas, l'ajouter après <metadata>.
+    if (!/<metadata>[\s\S]*?<time>[\s\S]*?<\/time>/.test(out)) {
+      out = out.replace(
+        /(<metadata[^>]*>\s*)/,
+        `$1    <time>${localOffsetISO(start)}</time>\n`
+      );
+    }
+
+    // Normalise la déclaration XML et garantit une fin de ligne propre.
+    out = out.replace(/^<\?xml[^>]*\?>/, '<?xml version="1.0" encoding="UTF-8"?>');
+    out = out.trimEnd() + '\n';
+
+    // Nom de sortie.
+    const base=(fileEl.files[0].name||'parcours').replace(/\.[^.]+$/,'');
+    const filename=base+'_realise.gpx';
+
+    const blob=new Blob([out],{type:'application/gpx+xml;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=filename; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+    const duration=(elapsed/60);
+    const h=Math.floor(duration/60), m=Math.floor(duration%60), s=Math.round((duration%1)*60);
+    const arrival=localOffsetISO(times.at(-1));
+    info.textContent=
+      `${points.length.toLocaleString('fr-FR')} balises\\n`+
+      `Distance : ${(total/1000).toFixed(2)} km\\n`+
+      `Vitesse moyenne : ${speed.toFixed(1)} km/h\\n`+
+      `Durée estimée : ${h} h ${String(m).padStart(2,'0')} min ${String(s).padStart(2,'0')} s\\n`+
+      `Arrivée : ${arrival}`;
+  }catch(e){ alert(e.message); }
+});
+</script>
+</body>
+</html>

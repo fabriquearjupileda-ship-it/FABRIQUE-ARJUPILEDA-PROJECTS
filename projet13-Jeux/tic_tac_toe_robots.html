@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-tac-toe — duel de robots</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#192538;--line:#34445d;--text:#edf3fb;--muted:#a9b7ca;--x:#66b6ff;--o:#ffb86b;--good:#70d6a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#21334d,#101827 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:28px 16px}
+main{max-width:920px;margin:auto}.top{text-align:center;margin-bottom:22px}.top h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:0 0 6px}.top p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(260px,.85fr);gap:18px}.panel{background:rgba(25,37,56,.94);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 45px #0003}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.player{border:1px solid var(--line);border-radius:12px;padding:12px}.player strong{display:block}.symbol{font-size:1.5rem;font-weight:800}.x{color:var(--x)}.o{color:var(--o)}.sub{font-size:.85rem;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:390px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid #40516b;border-radius:13px;background:#111d2d;color:var(--text);font-size:clamp(2.5rem,9vw,4rem);font-weight:800;display:grid;place-items:center}.cell.x{color:var(--x)}.cell.o{color:var(--o)}.cell.win{background:#214637;border-color:var(--good)}
+.status{text-align:center;min-height:52px;padding:14px 4px 2px;font-weight:650}.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:#8cc8ff;color:#102033}.btn.secondary{background:#2a3b53;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px}.stat{background:#111d2d;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}.stat b{display:block;font-size:1.6rem}.stat span{font-size:.78rem;color:var(--muted)}
+.progress{height:9px;background:#101b2a;border-radius:9px;overflow:hidden;margin:8px 0 16px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#66b6ff,#70d6a2);transition:width .2s}
+.log{max-height:280px;overflow:auto;padding:0;margin:0;list-style:none}.log li{padding:8px 2px;border-bottom:1px solid #2b3a50;color:var(--muted);font-size:.9rem}.log li b{color:var(--text)}
+.options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:12px}.options select{background:#111d2d;color:var(--text);border:1px solid var(--line);padding:7px;border-radius:8px}
+.note{font-size:.88rem;color:var(--muted);margin:16px 0 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:.75rem;color:var(--good)}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><h1>❎ Tic-tac-toe : duel de robots</h1><p>Nombre de parties configurable · deux stratégies · un tableau de résultats</p></header>
+  <div class="layout">
+    <section class="panel">
+      <div class="players">
+        <div class="player"><span class="symbol x">X</span> <strong>Robot 1 — Attaquant</strong><div class="sub">Cherche la victoire, sinon le nul</div></div>
+        <div class="player"><span class="symbol o">O</span> <strong>Robot 2 — Infaillible</strong><div class="sub">Priorité absolue : ne jamais perdre</div></div>
+      </div>
+      <div class="board" id="board" aria-label="Grille de jeu"></div>
+      <div class="status" id="status" aria-live="polite">Prêt pour le duel ? Lance les 10 parties.</div>
+      <div class="controls">
+        <button class="btn" id="start">▶ Lancer les 10 parties</button>
+        <button class="btn secondary" id="pause" disabled>Ⅱ Pause</button>
+        <button class="btn secondary" id="reset">↻ Réinitialiser</button>
+      </div>
+      <div class="options"><label for="speed">Vitesse des coups :</label><select id="speed"><option value="900">Lente</option><option value="450" selected>Normale</option><option value="120">Rapide</option><option value="0">Instantanée</option></select></div>
+      <div class="options"><label for="between">Pause entre deux parties :</label><select id="between"><option value="0">Aucune</option><option value="1" selected>1 seconde</option><option value="2">2 secondes</option><option value="3">3 secondes</option><option value="5">5 secondes</option><option value="10">10 secondes</option></select></div>
+      <div class="options"><label for="loopCount">Nombre de parties :</label><input id="loopCount" type="number" min="1" max="500" step="1" value="20" style="width:82px;background:#111d2d;color:var(--text);border:1px solid var(--line);padding:7px;border-radius:8px"><span class="tag" id="round">Partie 0 / 20</span></div>
+      <p class="note">Les robots jouent avec une recherche minimax : ils évaluent les suites possibles. Les choix équivalents varient pour explorer des parties différentes ; une partie déjà jouée est refusée.</p>
+    </section>
+    <aside class="panel">
+      <h2 style="margin:0">Résultats du tournoi</h2>
+      <div class="stats">
+        <div class="stat"><b id="winsX">0</b><span>Victoires X</span></div>
+        <div class="stat"><b id="winsO">0</b><span>Victoires O</span></div>
+        <div class="stat"><b id="draws">0</b><span>Matchs nuls</span></div>
+      </div>
+      <div class="sub"><span id="completed">0</span> partie(s) terminée(s)</div>
+      <div class="progress"><div id="bar"></div></div>
+      <h3 style="margin:0 0 8px">Historique des parties</h3>
+      <ol class="log" id="log"><li>Le tournoi n'a pas encore commencé.</li></ol>
+      <p class="note" id="summary">Le joueur qui commence alterne à chaque partie. Aucune séquence complète de coups ne sera rejouée pendant ce tournoi.</p>
+    </aside>
+  </div>
+</main>
+<script>
+let N=20, board=Array(9).fill(''), current='X', round=0, winsX=0,winsO=0,draws=0;
+let running=false, paused=false, timer=null, moveNo=0, winningLine=[], phase='idle';
+let gameMoves=[], seenGames=new Set(), rngState=1, gameAttempt=0;
+const $=s=>document.querySelector(s);
+function lines(){return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]}
+function outcome(b){for(const line of lines()){const [a,c,d]=line;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return {winner:b[a],line}}return b.every(Boolean)?{winner:'draw',line:[]}:null}
+function scoreTerminal(result,depth,player){if(result.winner==='draw')return 0;return result.winner===player?10-depth:depth-10}
+function minimax(b,toMove,me,depth){
+ const res=outcome(b);if(res)return scoreTerminal(res,depth,me);
+ const maximizing=toMove===me;let best=maximizing?-Infinity:Infinity;
+ for(let i=0;i<9;i++)if(!b[i]){b[i]=toMove;const v=minimax(b,toMove==='X'?'O':'X',me,depth+1);b[i]='';best=maximizing?Math.max(best,v):Math.min(best,v)}
+ return best;
+}
+// Générateur pseudo-aléatoire reproductible, avec une graine différente par partie/essai.
+function random(){rngState=(Math.imul(rngState,1664525)+1013904223)>>>0;return rngState/4294967296}
+function chooseMove(){
+ let best=-Infinity,choices=[];const me=current;
+ for(let i=0;i<9;i++)if(!board[i]){board[i]=me;const v=minimax(board,me==='X'?'O':'X',me,1);board[i]='';if(v>best){best=v;choices=[i]}else if(v===best)choices.push(i)}
+ return choices[Math.floor(random()*choices.length)];
+}
+function makeBoard(){const boardEl=$('#board');boardEl.innerHTML='';for(let i=0;i<9;i++){const b=document.createElement('div');b.className='cell';b.id='c'+i;b.textContent=board[i];boardEl.appendChild(b)}}
+function paint(){for(let i=0;i<9;i++){const el=$('#c'+i);el.textContent=board[i];el.className='cell'+(board[i]?' '+board[i].toLowerCase():'')+(winningLine.includes(i)?' win':'')}}
+function updateStats(){$('#winsX').textContent=winsX;$('#winsO').textContent=winsO;$('#draws').textContent=draws;$('#completed').textContent=round;$('#round').textContent=`Partie ${round} / ${N}`;$('#bar').style.width=(round/N*100)+'%'}
+function beginRound(){
+ board=Array(9).fill('');winningLine=[];moveNo=0;gameMoves=[];current=round%2===0?'X':'O';
+ // Nouvelle graine à chaque tentative, pour explorer d'autres choix optimaux si nécessaire.
+ rngState=(0x9E3779B9 ^ Math.imul(round+1,0x85EBCA6B) ^ Math.imul(++gameAttempt,0xC2B2AE35))>>>0;
+ phase='playing';makeBoard();paint();$('#status').textContent=`Partie ${round+1} : ${current==='X'?'Robot 1 (X)':'Robot 2 (O)'} commence.`;
+}
+function scheduleUniqueGame(){
+ // Une partie terminée est comparée à toutes les séquences déjà jouées.
+ // En cas de doublon, on rejoue le même numéro avec une autre graine, sans compter la partie.
+ const signature=gameMoves.join(',');
+ if(seenGames.has(signature)){
+  $('#status').textContent='Séquence déjà jouée : les robots cherchent une autre partie…';
+  gameAttempt++;
+  board=Array(9).fill('');winningLine=[];moveNo=0;gameMoves=[];current=round%2===0?'X':'O';
+  rngState=(0x9E3779B9 ^ Math.imul(round+1,0x85EBCA6B) ^ Math.imul(gameAttempt,0xC2B2AE35))>>>0;
+  phase='playing';makeBoard();paint();
+  timer=setTimeout(()=>{timer=null;if(running&&!paused)step()},80);
+  return false;
+ }
+ seenGames.add(signature);
+ return true;
+}
+function finish(res){
+ phase='between';winningLine=res.line||[];
+ if(!scheduleUniqueGame())return;
+ if(res.winner==='X')winsX++;else if(res.winner==='O')winsO++;else draws++;
+ paint();round++;updateStats();
+ const label=res.winner==='draw'?'Match nul':`Victoire du robot ${res.winner==='X'?'1 (X)':'2 (O)'}`;
+ const li=document.createElement('li');li.innerHTML=`<b>Partie ${round} :</b> ${label} · ${moveNo} coups`;$('#log').prepend(li);
+ if(round===N){phase='done';running=false;$('#status').textContent=`Tournoi terminé : ${winsX} victoire(s) X, ${winsO} victoire(s) O et ${draws} nul(s).`;$('#summary').textContent=`Bilan sur ${N} parties différentes : aucune séquence complète de coups n'a été répétée. Avec deux stratégies parfaites, le résultat théorique reste le match nul.`;$('#start').disabled=false;$('#pause').disabled=true;$('#pause').textContent='Ⅱ Pause';return}
+ const wait=Number($('#between').value)*1000;
+ $('#status').textContent=`${label}. Prochaine partie dans ${Number($('#between').value)} seconde(s)…`;
+ timer=setTimeout(()=>{timer=null;if(!running||paused)return;beginRound();step()},wait);
+}
+function step(){
+ if(!running||paused||phase!=='playing')return;
+ const idx=chooseMove();if(idx===undefined)return;
+ board[idx]=current;gameMoves.push(current+idx);moveNo++;paint();
+ const res=outcome(board);if(res){finish(res);return}
+ current=current==='X'?'O':'X';$('#status').textContent=`Partie ${round+1} · ${current==='X'?'Robot 1 (X)':'Robot 2 (O)'} réfléchit…`;
+ timer=setTimeout(()=>{timer=null;step()},Number($('#speed').value));
+}
+function start(){
+ if(running)return;
+ if(phase==='done'||round>=N)reset(false);
+ N=Math.max(1,Math.min(500,parseInt($('#loopCount').value,10)||20));$('#loopCount').value=N;
+ seenGames=new Set();gameAttempt=0;
+ running=true;paused=false;$('#start').disabled=true;$('#pause').disabled=false;updateStats();beginRound();step();
+}
+function reset(clearCount=true){
+ clearTimeout(timer);timer=null;running=false;paused=false;phase='idle';round=0;winsX=0;winsO=0;draws=0;board=Array(9).fill('');winningLine=[];gameMoves=[];seenGames=new Set();gameAttempt=0;
+ if(clearCount)N=Math.max(1,Math.min(500,parseInt($('#loopCount').value,10)||20));
+ makeBoard();paint();updateStats();$('#log').innerHTML='<li>Le tournoi n’a pas encore commencé.</li>';$('#status').textContent='Prêt pour le duel ? Lance le tournoi.';$('#summary').textContent='Le joueur qui commence alterne à chaque partie. Aucune séquence complète de coups ne sera rejouée pendant ce tournoi.';$('#start').disabled=false;$('#pause').disabled=true;$('#pause').textContent='Ⅱ Pause';
+}
+function pauseOrResume(){
+ if(!running)return;
+ if(!paused){paused=true;clearTimeout(timer);timer=null;$('#pause').textContent='▶ Reprendre';$('#status').textContent='Simulation en pause.'}
+ else{paused=false;$('#pause').textContent='Ⅱ Pause';if(phase==='between'){timer=setTimeout(()=>{timer=null;if(!running||paused)return;beginRound();step()},Number($('#between').value)*1000)}else step()}
+}
+$('#start').addEventListener('click',start);$('#pause').addEventListener('click',pauseOrResume);$('#reset').addEventListener('click',()=>reset());
+$('#loopCount').addEventListener('change',()=>{if(!running){N=Math.max(1,Math.min(500,parseInt($('#loopCount').value,10)||20));$('#loopCount').value=N;updateStats()}});
+makeBoard();updateStats();
+</script>
+</body></html>

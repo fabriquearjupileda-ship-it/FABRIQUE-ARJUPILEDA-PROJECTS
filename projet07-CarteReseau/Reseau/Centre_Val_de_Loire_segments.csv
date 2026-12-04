@@ -1,0 +1,30 @@
+depart,arrivee,type,region_depart,region_arrivee
+Chartres,Courville-sur-Eure,TER,Centre-Val de Loire,Centre-Val de Loire
+Courville-sur-Eure,La Loupe,TER,Centre-Val de Loire,Centre-Val de Loire
+La Loupe,Nogent-le-Rotrou,TER,Centre-Val de Loire,Centre-Val de Loire
+Nogent-le-Rotrou,Le Mans,TER,Centre-Val de Loire,Pays de la Loire
+Chartres,Voves,TER,Centre-Val de Loire,Centre-Val de Loire
+Voves,Orléans,TER,Centre-Val de Loire,Centre-Val de Loire
+Orléans,Les Aubrais,TER,Centre-Val de Loire,Centre-Val de Loire
+Les Aubrais,Beaugency,TER,Centre-Val de Loire,Centre-Val de Loire
+Beaugency,Blois,TER,Centre-Val de Loire,Centre-Val de Loire
+Blois,Onzain,TER,Centre-Val de Loire,Centre-Val de Loire
+Onzain,Amboise,TER,Centre-Val de Loire,Centre-Val de Loire
+Amboise,Saint-Pierre-des-Corps,TER,Centre-Val de Loire,Centre-Val de Loire
+Saint-Pierre-des-Corps,Tours,TER,Centre-Val de Loire,Centre-Val de Loire
+Tours,Port-de-Piles,TER,Centre-Val de Loire,Nouvelle-Aquitaine
+Port-de-Piles,Châtellerault,TER,Nouvelle-Aquitaine,Nouvelle-Aquitaine
+Tours,Chinon,TER,Centre-Val de Loire,Centre-Val de Loire
+Tours,Loches,TER,Centre-Val de Loire,Centre-Val de Loire
+Vierzon,Gièvres,TER,Centre-Val de Loire,Centre-Val de Loire
+Gièvres,Saint-Aignan-Noyers,TER,Centre-Val de Loire,Centre-Val de Loire
+Saint-Aignan-Noyers,Valençay,TER,Centre-Val de Loire,Centre-Val de Loire
+Vierzon,Les Aubrais,TER,Centre-Val de Loire,Centre-Val de Loire
+Vierzon,Bourges,TER,Centre-Val de Loire,Centre-Val de Loire
+Bourges,Nevers,TER,Centre-Val de Loire,Bourgogne-Franche-Comté
+Vierzon,Salbris,TER,Centre-Val de Loire,Centre-Val de Loire
+Salbris,Lamotte-Beuvron,TER,Centre-Val de Loire,Centre-Val de Loire
+Lamotte-Beuvron,Les Aubrais,TER,Centre-Val de Loire,Centre-Val de Loire
+Tours,Saumur,TER,Centre-Val de Loire,Pays de la Loire
+Tours,Joué-lès-Tours,TER,Centre-Val de Loire,Centre-Val de Loire
+Joué-lès-Tours,Loches,TER,Centre-Val de Loire,Centre-Val de Loire

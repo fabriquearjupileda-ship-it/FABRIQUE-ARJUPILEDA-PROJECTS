@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bookmarks Manager — Fonction 2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f4f7;color:#222;height:100vh;overflow:hidden}
+header{min-height:88px;background:#172554;color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{min-width:230px;flex:0 0 auto}
+header h1{margin:0 0 3px;font-size:23px;line-height:1.2}
+header .subtitle{margin:0;color:#dbe5ff;font-size:13px}
+header .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:1;min-width:300px}
+.file-status{font-size:12px;color:#e0e6ff;max-width:250px;overflow-wrap:anywhere}
+.change-counter{font-size:12px;color:#fff;background:#344477;padding:7px 9px;border-radius:6px;white-space:nowrap}
+.back-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #cbd5e1;border-radius:7px;padding:9px 12px;background:#fff;color:#172554;font-weight:700;white-space:nowrap}
+.back-link:hover{background:#e9edf7}
+@media(max-width:1000px){header{align-items:flex-start}.brand{flex:1 1 100%}.file-status{max-width:100%}.layout{height:auto;min-height:calc(100vh - 88px);grid-template-columns:1fr}.left{height:300px}.right{grid-template-columns:1fr}.keyword-panel{order:-1}}
+
+button{border:0;border-radius:6px;padding:9px 14px;cursor:pointer;font-weight:bold}
+.primary{background:#3157c8;color:#fff}
+.primary:hover{background:#2444a5}
+.success{background:#16845b;color:#fff}
+.secondary{background:#e9edf7;color:#23345d}
+.secondary:hover{background:#dce4f4}
+.danger{background:#b71c1c;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{height:calc(100vh - 88px);display:grid;grid-template-columns:340px minmax(0,1fr)}
+.left{background:#fff;border-right:1px solid #ccd2d7;display:flex;flex-direction:column;min-width:0;min-height:0}
+.left-top{padding:14px;border-bottom:1px solid #ddd}
+.left-top input{width:100%;padding:9px;border:1px solid #bbb;border-radius:5px}
+.count{font-size:13px;color:#666;margin-top:8px}
+.list{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;max-height:100%;-webkit-overflow-scrolling:touch}
+.item{padding:12px 14px;border-bottom:1px solid #eee;cursor:pointer}
+.item:hover{background:#f1f6fa}
+.item.active{background:#e3f2fd;border-left:4px solid #1976d2;padding-left:10px}
+.item .title{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .url{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.item .state{font-size:11px;color:#2e7d32;margin-top:4px}
+.item .origin{display:inline-block;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:4px;margin-top:5px;background:#eceff1;color:#37474f}.item .origin.internal{background:#e8f5e9;color:#1b5e20}.item .origin.external{background:#e3f2fd;color:#0d47a1}
+.right{overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.editor{width:100%;max-width:none;margin:0;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.keyword-panel{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);min-width:0}
+.keyword-panel h2{font-size:18px;margin-bottom:8px}
+.keyword-help{font-size:12px;color:#666;line-height:1.4;margin:0 0 12px}
+.keyword-search-tools{margin:0 0 10px}.keyword-search-tools input,.keyword-search-tools select{width:100%;padding:9px;border:1px solid #bbb;border-radius:5px;font-family:inherit;margin-bottom:7px}.keyword-search-tools button{width:100%;margin-bottom:7px}
+.keyword-cloud{max-height:32vh;overflow:auto;border:1px solid #e0e0e0;border-radius:6px;margin-bottom:14px}
+.keyword-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;border-radius:0;border-bottom:1px solid #eee;padding:8px 9px;font-weight:normal}
+.keyword-row:hover{background:#f1f6fa}.keyword-row.active{background:#e3f2fd;color:#0d47a1;font-weight:bold}
+.keyword-name{overflow-wrap:anywhere}.keyword-count{flex:none;color:#555;font-size:12px}
+.bulk-tools{border-top:1px solid #ddd;padding-top:12px}.bulk-tools label{display:block;font-size:12px;font-weight:bold;margin:9px 0 5px}.bulk-tools input,.bulk-tools select{width:100%;padding:9px;border:1px solid #bbb;border-radius:5px;font-family:inherit}
+.bulk-tools button{width:100%;margin-top:10px}.selected-keyword{font-size:13px;background:#f3f6f8;border-radius:5px;padding:8px;overflow-wrap:anywhere}
+.empty{text-align:center;color:#777;padding:80px 20px}
+h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column}
+.field.full{grid-column:1/-1}
+.field label{font-weight:bold;font-size:13px;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:9px;border:1px solid #bbb;border-radius:5px;font-family:inherit}
+.field textarea{min-height:90px;resize:vertical}
+.keywords{min-height:100px}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.checkbox-row input{width:auto}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:22px;border-top:1px solid #ddd;padding-top:18px}
+.status{font-size:13px;color:#555}
+@media(max-width:850px){
+  body{overflow:auto}.layout{height:auto;grid-template-columns:1fr}.left{height:300px}.right{padding:15px;grid-template-columns:1fr}.keyword-panel{order:-1}.keyword-cloud{max-height:260px}.form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Bookmarks Manager</h1>
+    <p class="subtitle">Fonction 2 — Qualification, enrichissement et gestion des favoris</p>
+  </div>
+  <div class="actions">
+    <a class="back-link" href="./index.html" title="Revenir à la page d'accueil du projet">← Retour à l’index</a>
+    <span class="file-status" id="currentFileLabel">Fichier actuel : aucun fichier chargé</span>
+    <label>
+      <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+      <button class="primary" onclick="document.getElementById('jsonFile').click()">OUVRIR JSON</button>
+    </label>
+    <span class="change-counter" id="changeCounter" aria-live="polite">Modifications : 0</span>
+    <button class="primary" id="newUrlBtn" disabled>NOUVELLE URL</button>
+    <button class="success" id="exportBtn" disabled>CRÉER UNE SAUVEGARDE JSON</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="left">
+    <div class="left-top">
+      <input id="search" type="search" placeholder="Rechercher un site ou une URL...">
+      <select id="filter" style="width:100%;margin-top:8px;padding:9px;border:1px solid #bbb;border-radius:5px">
+        <option value="all">Tous les sites</option>
+        <option value="qualified">Déjà qualifiés</option>
+        <option value="unqualified">Non qualifiés</option>
+        <option value="keywords">Avec mots-clés</option>
+        <option value="no_keywords">Sans mots-clés</option>
+        <option value="duplicate">Doublons</option>
+        <option value="no_duplicate">Non doublons</option>
+        <option value="category">Catégorie renseignée</option>
+        <option value="type">Type renseigné</option>
+      </select>
+      <select id="sort" style="width:100%;margin-top:8px;padding:9px;border:1px solid #bbb;border-radius:5px">
+        <option value="url-asc">URL A → Z</option>
+        <option value="url-desc">URL Z → A</option>
+        <option value="name-asc">Nom A → Z</option>
+        <option value="name-desc">Nom Z → A</option>
+        <option value="category-asc">Catégorie A → Z</option>
+        <option value="type-asc">Type A → Z</option>
+        <option value="qualified-first">Qualifiés en premier</option>
+        <option value="unqualified-first">Non qualifiés en premier</option>
+      </select>
+      <div class="count" id="count">Aucun fichier chargé.</div>
+      <button id="bulkKeywordBtn" class="secondary" style="width:100%;margin-top:10px;display:none">AJOUTER LE MOT RECHERCHÉ AUX MOTS-CLÉS</button>
+    </div>
+    <div class="list" id="siteList"></div>
+  </aside>
+
+  <main class="right">
+    <div class="editor" id="editor">
+      <div class="empty">
+        <h2>Aucun site sélectionné</h2>
+        <p>Les favoris intégrés ou le fichier favoris.json sont chargés au démarrage. Tu peux aussi ouvrir un JSON Function 01 ou un ancien JSON.</p>
+      </div>
+    </div>
+    <aside class="keyword-panel">
+      <h2>Mots-clés</h2>
+      <p class="keyword-help">Recherche un mot-clé dans la liste ou saisis plusieurs mots-clés pour filtrer les favoris. Le nombre indique le nombre de sites concernés.</p>
+      <div class="keyword-search-tools">
+        <label for="keywordSearch" style="display:block;font-size:12px;font-weight:bold;margin:5px 0">Rechercher dans la liste</label>
+        <input id="keywordSearch" type="search" placeholder="Ex. blog, voyage, API…">
+        <label for="keywordFilterInput" style="display:block;font-size:12px;font-weight:bold;margin:5px 0">Filtrer par un ou plusieurs mots-clés</label>
+        <input id="keywordFilterInput" type="text" placeholder="Ex. blog, voyage, API">
+        <select id="keywordMatchMode" aria-label="Mode de correspondance des mots-clés">
+          <option value="or">OU — au moins un mot-clé</option>
+          <option value="and">ET — tous les mots-clés</option>
+        </select>
+        <button id="applyKeywordFilterBtn" class="primary" type="button">APPLIQUER LE FILTRE</button>
+        <button id="clearKeywordFilterBtn" class="secondary" type="button" style="display:none">EFFACER LE FILTRE MOT-CLÉ</button>
+      </div>
+      <div id="keywordCloud" class="keyword-cloud"><div style="padding:10px;color:#777;font-size:13px">Les mots-clés apparaîtront ici.</div></div>
+      <div class="bulk-tools">
+        <div class="selected-keyword" id="selectedKeywordLabel">Aucun mot-clé sélectionné</div>
+        <label for="keywordBulkMode">Action en masse</label>
+        <select id="keywordBulkMode">
+          <option value="replace">Remplacer le mot-clé sélectionné</option>
+          <option value="add">Ajouter des mots-clés aux sites concernés</option>
+        </select>
+        <label for="keywordBulkValue">Mot(s)-clé(s) à appliquer</label>
+        <input id="keywordBulkValue" type="text" placeholder="Ex. Vélo ou Voyage, Italie">
+        <p class="keyword-help">Sépare plusieurs mots-clés par une virgule. En mode remplacement, le mot-clé sélectionné est retiré et remplacé par ceux saisis.</p>
+        <button id="applyKeywordBulkBtn" class="primary" disabled>APPLIQUER À TOUS LES SITES</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+// Favoris intégrés au HTML : coller ici le tableau JSON des favoris internes.
+// Le fichier favoris.json externe reste chargeable en complément via OUVRIR JSON.
+const INTERNAL_FAVORITES = [
+  {
+    "url": "DAMIEN_blogapps.fr/apiblogger/index.html",
+    "nom_site": "",
+    "titre_page": "",
+    "domaine": "",
+    "type": "",
+    "categorie": "",
+    "description": "",
+    "pays": "",
+    "region": "",
+    "ville": "",
+    "mots_cles": [
+      "blog",
+      "blogger"
+    ],
+    "fournisseur": "",
+    "type_itineraire": "",
+    "doublon": false,
+    "source_qualification": "MANUEL",
+    "date_qualification": "2026-10-16"
+  },
+  {
+    "url": "DAMIEN_https://confluence.apps.eul.sncf.fr/pages/viewpage.action?pageId=1488162118\u0026spaceKey=NET\u0026title=Cartographie%2Bdes%2BFlux",
+    "nom_site": "Carto Applicative ORION NET",
+    "titre_page": "Carto Applicative ORION NET",
+    "domaine": "",
+    "type": "",
+    "categorie": "",
+    "description": "",
+    "pays": "",
+    "region": "",
+    "ville": "",
+    "mots_cles": [
+      "SNCF",
+      "PRO",
+      "CARTO",
+      "ORION",
+      "NET"
+    ],
+    "fournisseur": "",
+    "type_itineraire": "",
+    "doublon": false,
+    "source_qualification": "MANUEL",
+    "date_qualification": "2026-10-28"
+  }
+];
+
+let internalData = INTERNAL_FAVORITES.map(obj => normalizeObject({...obj, origine:"Interne"}));
+let externalData = [];
+let data = [...internalData];
+let currentIndex = -1;
+let sourceFileName = "";
+let changeCount = 0;
+let editorHasPendingChanges = false;
+let sourceFieldTouched = false;
+let dateFieldTouched = false;
+let saveFileHandle = null;
+let visibleIndexes = [];
+let selectedKeyword = "";
+let selectedFilterKeywords = [];
+let keywordFilterActive = false;
+
+const jsonFile = document.getElementById("jsonFile");
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
+const sort = document.getElementById("sort");
+const siteList = document.getElementById("siteList");
+const count = document.getElementById("count");
+const editor = document.getElementById("editor");
+const exportBtn = document.getElementById("exportBtn");
+const currentFileLabel = document.getElementById("currentFileLabel");
+const changeCounter = document.getElementById("changeCounter");
+const newUrlBtn = document.getElementById("newUrlBtn");
+const bulkKeywordBtn = document.getElementById("bulkKeywordBtn");
+const keywordCloud = document.getElementById("keywordCloud");
+const keywordSearch = document.getElementById("keywordSearch");
+const keywordFilterInput = document.getElementById("keywordFilterInput");
+const keywordMatchMode = document.getElementById("keywordMatchMode");
+const applyKeywordFilterBtn = document.getElementById("applyKeywordFilterBtn");
+const selectedKeywordLabel = document.getElementById("selectedKeywordLabel");
+const keywordBulkMode = document.getElementById("keywordBulkMode");
+const keywordBulkValue = document.getElementById("keywordBulkValue");
+const applyKeywordBulkBtn = document.getElementById("applyKeywordBulkBtn");
+const clearKeywordFilterBtn = document.getElementById("clearKeywordFilterBtn");
+
+const fields = [
+  ["url","URL","input","full"],
+  ["nom_site","Nom du site","input",""],
+  ["titre_page","Titre de la page","input",""],
+  ["domaine","Domaine","input",""],
+  ["type","Type","input",""],
+  ["categorie","Catégorie","input",""],
+  ["description","Description","textarea","full"],
+  ["pays","Pays","input",""],
+  ["region","Région","input",""],
+  ["ville","Ville","input",""],
+  ["mots_cles","Mots-clés","textarea","full"],
+  ["fournisseur","Fournisseur","input",""],
+  ["type_itineraire","Type d'itinéraire","input",""],
+  ["source_qualification","Source de modification","input",""],
+  ["date_qualification","Date de modification","input",""]
+];
+
+jsonFile.addEventListener("change", function(){
+  const file = this.files && this.files[0];
+  if(!file) return;
+  sourceFileName = file.name;
+  saveFileHandle = null;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      loadParsedJson(JSON.parse(e.target.result), file.name);
+    }catch(err){
+      alert("Erreur lors de la lecture du JSON :\n" + err.message);
+    }
+  };
+  reader.onerror = function(){ alert("Impossible de lire ce fichier JSON."); };
+  reader.readAsText(file,"UTF-8");
+  // Permet de sélectionner à nouveau le même fichier ultérieurement.
+  this.value = "";
+});
+
+function rebuildCombinedData(){
+  data = [...internalData, ...externalData];
+  currentIndex = -1;
+  renderList();
+  renderKeywordCloud();
+  exportBtn.disabled = data.length === 0;
+  newUrlBtn.disabled = false;
+  const externalLabel = externalData.length ? externalData.length + " favori(s) externe(s) chargé(s)" : "aucun fichier externe chargé";
+  count.textContent = data.length + " favori(s) au total — " + internalData.length + " interne(s), " + externalData.length + " externe(s)";
+  showEmpty(data.length ? "Favoris chargés" : "Aucun favori", data.length + " favori(s) disponible(s) : " + internalData.length + " interne(s) et " + externalData.length + " externe(s). " + externalLabel + ". Sélectionne un favori dans la colonne de gauche.");
+}
+
+function loadParsedJson(parsed, fileName){
+  // Accepte le format Function 01 (objet contenant bookmarks) et l'ancien format
+  // Function 02 (tableau simple). Les deux sont convertis en fiches éditables.
+  let records;
+  if(Array.isArray(parsed)){
+    records = parsed;
+  }else if(parsed && typeof parsed === "object" && Array.isArray(parsed.bookmarks)){
+    records = parsed.bookmarks;
+  }else{
+    throw new Error("Format JSON non reconnu : un tableau ou un objet contenant un tableau « bookmarks » est attendu.");
+  }
+  // Les exports historiques pouvaient contenir les favoris internes et externes ensemble.
+  const containsInternalOrigin = records.some(obj => String(obj?.origine ?? obj?.extra_fields?.origine ?? "").toLocaleLowerCase("fr") === "interne");
+  if(containsInternalOrigin){
+    internalData = records
+      .filter(obj => String(obj?.origine ?? obj?.extra_fields?.origine ?? "").toLocaleLowerCase("fr") === "interne")
+      .map(obj => normalizeObject({...obj, origine:"Interne"}));
+  }
+  externalData = records
+    .filter(obj => !containsInternalOrigin || String(obj?.origine ?? obj?.extra_fields?.origine ?? "").toLocaleLowerCase("fr") !== "interne")
+    .map(obj => normalizeObject({...obj, origine:"Externe"}));
+  sourceFileName = fileName || "favoris.json";
+  saveFileHandle = null;
+  selectedKeyword = "";
+  selectedFilterKeywords = [];
+  keywordFilterActive = false;
+  keywordFilterInput.value = "";
+  keywordSearch.value = "";
+  resetChangeCount();
+  currentFileLabel.textContent = "Fichier externe : " + sourceFileName;
+  rebuildCombinedData();
+}
+
+async function loadDefaultJson(){
+  currentFileLabel.textContent = "Favoris internes chargés — recherche de favoris.json…";
+  // Les favoris internes sont disponibles immédiatement, même si aucun fichier externe n'est présent.
+  rebuildCombinedData();
+  try{
+    const response = await fetch("./favoris.json", {cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP " + response.status);
+    const parsed = await response.json();
+    loadParsedJson(parsed, "favoris.json");
+    currentFileLabel.textContent = "Favoris internes + fichier externe : favoris.json";
+  }catch(err){
+    currentFileLabel.textContent = "Favoris internes : " + internalData.length + " — aucun fichier externe chargé";
+    // Ne pas effacer les favoris internes si le navigateur bloque fetch() sur file://.
+    rebuildCombinedData();
+  }
+}
+
+function updateChangeCounter(){
+  changeCounter.textContent = "Modifications : " + changeCount;
+  changeCounter.title = "Nombre d'opérations de modification depuis le dernier chargement ou la dernière sauvegarde.";
+}
+
+function markChanged(amount = 1){
+  const increment = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 1;
+  if(increment === 0) return;
+  changeCount += increment;
+  updateChangeCounter();
+}
+
+function resetChangeCount(){
+  changeCount = 0;
+  updateChangeCounter();
+}
+
+function normalizeObject(obj){
+  // On conserve d'abord tous les champs d'origine : les métadonnées Function 01
+  // (id, dossiers, sources, dates, etc.) ne doivent pas disparaître dans l'éditeur.
+  const original = (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+  const extra = original.extra_fields && typeof original.extra_fields === "object" ? original.extra_fields : {};
+  const legacyKeywords = Array.isArray(original.mots_cles) ? original.mots_cles : [];
+  const tags = Array.isArray(original.tags) ? original.tags : [];
+  const mergedKeywords = [...legacyKeywords, ...tags].filter((value, index, arr) =>
+    String(value ?? "").trim() && arr.findIndex(v => String(v ?? "").trim().toLocaleLowerCase("fr") === String(value ?? "").trim().toLocaleLowerCase("fr")) === index
+  );
+  return {
+    ...original,
+    ...extra,
+    url: original.url ?? "",
+    nom_site: original.nom_site ?? original.title ?? "",
+    titre_page: original.titre_page ?? original.title ?? "",
+    domaine: original.domaine ?? "",
+    type: original.type ?? "",
+    categorie: original.categorie ?? "",
+    description: original.description ?? "",
+    pays: original.pays ?? "",
+    region: original.region ?? "",
+    ville: original.ville ?? "",
+    mots_cles: mergedKeywords,
+    fournisseur: original.fournisseur ?? "",
+    type_itineraire: original.type_itineraire ?? "",
+    doublon: Boolean(original.doublon),
+    source_qualification: String(original.source_qualification ?? "").trim() || "MANUEL",
+    date_qualification: String(original.date_qualification ?? "").trim() || todayISO(),
+    origine: String(original.origine ?? extra.origine ?? "Interne").trim() || "Interne"
+  };
+}
+
+function displayName(obj){
+  return obj.nom_site || obj.titre_page || obj.url || "(sans nom)";
+}
+
+function hasKeywords(obj){
+  // Une URL est qualifiée uniquement si elle possède au moins un mot-clé non vide.
+  return Array.isArray(obj.mots_cles) && obj.mots_cles.some(k => String(k ?? "").trim() !== "");
+}
+
+function isQualified(obj){
+  return hasKeywords(obj);
+}
+
+function renderList(){
+  const term = search.value.toLowerCase().trim();
+  const filterValue = filter.value;
+  const sortValue = sort.value;
+
+  const filtered = data.map((obj,index)=>({obj,index})).filter(({obj})=>{
+    const keywordText = Array.isArray(obj.mots_cles) ? obj.mots_cles.join(" ") : "";
+    const text = (displayName(obj)+" "+obj.url+" "+obj.categorie+" "+obj.type+" "+keywordText).toLowerCase();
+    if(term && !text.includes(term)) return false;
+    if(keywordFilterActive && selectedFilterKeywords.length){
+      const objectKeywords = (Array.isArray(obj.mots_cles) ? obj.mots_cles : []).map(k => String(k ?? "").trim().toLocaleLowerCase("fr"));
+      const matches = selectedFilterKeywords.map(k => objectKeywords.includes(k.toLocaleLowerCase("fr")));
+      if(keywordMatchMode.value === "and" ? !matches.every(Boolean) : !matches.some(Boolean)) return false;
+    }
+
+    const qualified = isQualified(obj);
+    const keywordsPresent = hasKeywords(obj);
+
+    if(filterValue === "qualified" && !qualified) return false;
+    if(filterValue === "unqualified" && qualified) return false;
+    if(filterValue === "keywords" && !keywordsPresent) return false;
+    if(filterValue === "no_keywords" && keywordsPresent) return false;
+    if(filterValue === "duplicate" && !obj.doublon) return false;
+    if(filterValue === "no_duplicate" && obj.doublon) return false;
+    if(filterValue === "category" && !obj.categorie) return false;
+    if(filterValue === "type" && !obj.type) return false;
+    return true;
+  });
+
+  const cmp=(a,b,fn,dir=1)=>fn(a.obj).localeCompare(fn(b.obj),"fr",{sensitivity:"base"})*dir;
+  if(sortValue==="url-asc") filtered.sort((a,b)=>cmp(a,b,o=>o.url,1));
+  if(sortValue==="url-desc") filtered.sort((a,b)=>cmp(a,b,o=>o.url,-1));
+  if(sortValue==="name-asc") filtered.sort((a,b)=>cmp(a,b,displayName,1));
+  if(sortValue==="name-desc") filtered.sort((a,b)=>cmp(a,b,displayName,-1));
+  if(sortValue==="category-asc") filtered.sort((a,b)=>cmp(a,b,o=>o.categorie||"",1));
+  if(sortValue==="type-asc") filtered.sort((a,b)=>cmp(a,b,o=>o.type||"",1));
+  if(sortValue==="qualified-first") filtered.sort((a,b)=>Number(isQualified(b.obj))-Number(isQualified(a.obj)));
+  if(sortValue==="unqualified-first") filtered.sort((a,b)=>Number(isQualified(a.obj))-Number(isQualified(b.obj)));
+
+  visibleIndexes = filtered.map(({index}) => index);
+  siteList.innerHTML="";
+
+  if(term && filtered.length > 0 && data.length > 0){
+    bulkKeywordBtn.style.display = "block";
+    bulkKeywordBtn.textContent = 'AJOUTER « ' + search.value.trim() + ' » AUX MOTS-CLÉS (' + filtered.length + ')';
+  }else{
+    bulkKeywordBtn.style.display = "none";
+  }
+
+  filtered.forEach(({obj,index})=>{
+    const div=document.createElement("div");
+    div.className="item"+(index===currentIndex?" active":"");
+    const title=document.createElement("div");
+    title.className="title";
+    title.textContent=displayName(obj);
+    const url=document.createElement("div");
+    url.className="url";
+    url.textContent=obj.url;
+    div.appendChild(title);
+    div.appendChild(url);
+    const origin=document.createElement("span");
+    origin.className="origin "+(obj.origine === "Interne" ? "internal" : "external");
+    origin.textContent=obj.origine || "Externe";
+    div.appendChild(origin);
+    const state=document.createElement("div");
+    state.className="state";
+    if(isQualified(obj)){
+      const keywords = obj.mots_cles.map(k => String(k ?? "").trim()).filter(Boolean);
+      state.textContent="● qualifié : " + keywords.slice(0,4).join(", ") + (keywords.length > 4 ? ", ..." : "");
+    }else{
+      state.textContent="● non qualifié";
+    }
+    div.appendChild(state);
+    if(obj.doublon){
+      const state=document.createElement("div");
+      state.className="state";
+      state.style.color="#b71c1c";
+      state.textContent="● doublon";
+      div.appendChild(state);
+    }
+    div.addEventListener("click",()=>selectSite(index));
+    siteList.appendChild(div);
+  });
+  count.textContent=data.length+" favori(s) — "+filtered.length+" affiché(s) ("+internalData.length+" interne(s), "+externalData.length+" externe(s))"+(keywordFilterActive && selectedFilterKeywords.length ? " — mots-clés : "+selectedFilterKeywords.join(", ") : "");
+  renderKeywordCloud();
+}
+
+search.addEventListener("input", renderList);
+filter.addEventListener("change", renderList);
+keywordSearch.addEventListener("input", renderKeywordCloud);
+keywordFilterInput.addEventListener("keydown", event => { if(event.key === "Enter") applyKeywordFilter(); });
+applyKeywordFilterBtn.addEventListener("click", applyKeywordFilter);
+sort.addEventListener("change", renderList);
+bulkKeywordBtn.addEventListener("click", addSearchKeywordToVisibleSites);
+newUrlBtn.addEventListener("click", createNewUrl);
+applyKeywordBulkBtn.addEventListener("click", applyKeywordBulk);
+clearKeywordFilterBtn.addEventListener("click", () => {
+  selectedKeyword = "";
+  selectedFilterKeywords = [];
+  keywordFilterActive = false;
+  keywordFilterInput.value = "";
+  renderList();
+  renderKeywordCloud();
+});
+keywordBulkValue.addEventListener("input", updateBulkButtonState);
+
+function createNewUrl(){
+  const newObj = normalizeObject({
+    url: "",
+    nom_site: "",
+    titre_page: "",
+    domaine: "",
+    type: "",
+    categorie: "",
+    description: "",
+    pays: "",
+    region: "",
+    ville: "",
+    mots_cles: [],
+    fournisseur: "",
+    type_itineraire: "",
+    doublon: false,
+    source_qualification: "MANUEL",
+    date_qualification: todayISO(),
+    origine: "Interne"
+  });
+
+  newObj.origine = "Interne";
+  internalData.push(newObj);
+  data = [...internalData, ...externalData];
+  markChanged();
+  currentIndex = data.length - 1;
+  exportBtn.disabled = false;
+  newUrlBtn.disabled = false;
+  renderList();
+  renderEditor();
+
+  const urlField = document.getElementById("field_url");
+  if(urlField){
+    urlField.focus();
+  }
+}
+
+function addSearchKeywordToVisibleSites(){
+  saveCurrent();
+
+  const keyword = search.value.trim();
+  if(!keyword){
+    alert("Saisis d'abord un mot ou une expression dans le champ Rechercher.");
+    return;
+  }
+
+  if(!visibleIndexes.length){
+    alert("Aucun site ne correspond à la recherche.");
+    return;
+  }
+
+  const message = 'Ajouter le mot-clé « ' + keyword + ' » aux ' + visibleIndexes.length + ' site(s) actuellement affiché(s) ?\n\n' +
+    'Le mot-clé sera ajouté à la suite des mots-clés existants.\n' +
+    'Il ne sera pas ajouté s’il existe déjà (sans tenir compte des majuscules/minuscules).';
+
+  if(!confirm(message)) return;
+
+  let added = 0;
+  let alreadyPresent = 0;
+
+  visibleIndexes.forEach(index => {
+    const obj = data[index];
+    if(!obj) return;
+
+    if(!Array.isArray(obj.mots_cles)) obj.mots_cles = [];
+
+    const exists = obj.mots_cles.some(k => String(k).trim().toLowerCase() === keyword.toLowerCase());
+    if(exists){
+      alreadyPresent++;
+    }else{
+      obj.mots_cles.push(keyword);
+      added++;
+    }
+  });
+
+  // Le compteur suit le nombre de lignes ciblées indiqué sur le bouton (y).
+  if(visibleIndexes.length > 0) markChanged(visibleIndexes.length);
+  renderList();
+  if(currentIndex >= 0) renderEditor();
+
+  alert('Mise à jour groupée terminée.\n\n' +
+    'Mot-clé : « ' + keyword + ' »\n' +
+    'Ajouté à : ' + added + ' site(s)\n' +
+    'Déjà présent : ' + alreadyPresent + ' site(s)');
+}
+
+function getKeywordCounts(){
+  const counts = new Map();
+  data.forEach(obj => {
+    const seen = new Set();
+    (Array.isArray(obj.mots_cles) ? obj.mots_cles : []).forEach(raw => {
+      const keyword = String(raw ?? "").trim();
+      if(!keyword) return;
+      const key = keyword.toLocaleLowerCase("fr");
+      if(seen.has(key)) return;
+      seen.add(key);
+      if(!counts.has(key)) counts.set(key, {label: keyword, count: 0});
+      counts.get(key).count++;
+    });
+  });
+  return Array.from(counts.values()).sort((a,b)=>a.label.localeCompare(b.label,"fr",{sensitivity:"base"}));
+}
+
+function renderKeywordCloud(){
+  if(!keywordCloud) return;
+  const term = (keywordSearch?.value || "").trim().toLocaleLowerCase("fr");
+  const keywords = getKeywordCounts().filter(item => !term || item.label.toLocaleLowerCase("fr").includes(term));
+  keywordCloud.innerHTML = "";
+  if(!keywords.length){
+    keywordCloud.innerHTML = '<div style="padding:10px;color:#777;font-size:13px">Aucun mot-clé dans ce fichier.</div>';
+  }else{
+    keywords.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "keyword-row" + (selectedFilterKeywords.some(k => k.toLocaleLowerCase("fr") === item.label.toLocaleLowerCase("fr")) ? " active" : "");
+      const name = document.createElement("span");
+      name.className = "keyword-name";
+      name.textContent = item.label;
+      const amount = document.createElement("span");
+      amount.className = "keyword-count";
+      amount.textContent = "(" + item.count + ")";
+      btn.append(name, amount);
+      btn.addEventListener("click", () => {
+        const key = item.label.toLocaleLowerCase("fr");
+        const existing = selectedFilterKeywords.findIndex(k => k.toLocaleLowerCase("fr") === key);
+        if(existing >= 0) selectedFilterKeywords.splice(existing, 1); else selectedFilterKeywords.push(item.label);
+        selectedKeyword = item.label; // conserve la cible des opérations de remplacement/ajout en masse
+        keywordFilterInput.value = selectedFilterKeywords.join(", ");
+        keywordFilterActive = selectedFilterKeywords.length > 0;
+        renderList();
+        renderKeywordCloud();
+      });
+      keywordCloud.appendChild(btn);
+    });
+  }
+  selectedKeywordLabel.textContent = selectedKeyword ? "Mot-clé ciblé pour l'action en masse : " + selectedKeyword : "Aucun mot-clé ciblé pour l'action en masse";
+  clearKeywordFilterBtn.style.display = (selectedFilterKeywords.length || selectedKeyword) ? "block" : "none";
+  updateBulkButtonState();
+}
+
+function applyKeywordFilter(){
+  selectedFilterKeywords = keywordFilterInput.value.split(/[,;\n]/).map(v => v.trim()).filter(Boolean);
+  // Déduplique sans tenir compte de la casse.
+  selectedFilterKeywords = selectedFilterKeywords.filter((value, index, arr) => arr.findIndex(v => v.toLocaleLowerCase("fr") === value.toLocaleLowerCase("fr")) === index);
+  keywordFilterActive = selectedFilterKeywords.length > 0;
+  renderList();
+  renderKeywordCloud();
+}
+
+function updateBulkButtonState(){
+  applyKeywordBulkBtn.disabled = !selectedKeyword || !keywordBulkValue.value.trim() || data.length === 0;
+  applyKeywordBulkBtn.textContent = keywordBulkMode.value === "replace" ? "REMPLACER CE MOT-CLÉ EN MASSE" : "AJOUTER AUX SITES CONCERNÉS";
+}
+
+function applyKeywordBulk(){
+  if(!selectedKeyword){
+    alert("Clique d'abord sur un mot-clé dans la liste de droite.");
+    return;
+  }
+  const replacements = keywordBulkValue.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+  if(!replacements.length){
+    alert("Saisis au moins un mot-clé à appliquer.");
+    return;
+  }
+  const targets = data.map((obj,index)=>({obj,index})).filter(({obj}) =>
+    Array.isArray(obj.mots_cles) && obj.mots_cles.some(k => String(k).trim().toLocaleLowerCase("fr") === selectedKeyword.toLocaleLowerCase("fr"))
+  );
+  if(!targets.length){
+    alert("Aucun site ne contient ce mot-clé.");
+    return;
+  }
+  const mode = keywordBulkMode.value;
+  const action = mode === "replace" ? "remplacer « " + selectedKeyword + " » par « " + replacements.join(", ") + " »" : "ajouter « " + replacements.join(", ") + " »";
+  if(!confirm("Confirmer : " + action + " pour " + targets.length + " site(s) ?")) return;
+
+  let changed = 0;
+  targets.forEach(({obj})=>{
+    const old = Array.isArray(obj.mots_cles) ? obj.mots_cles : [];
+    let next;
+    if(mode === "replace"){
+      next = [];
+      old.forEach(k=>{
+        if(String(k).trim().toLocaleLowerCase("fr") !== selectedKeyword.toLocaleLowerCase("fr")) next.push(k);
+      });
+      replacements.forEach(k=>{
+        if(!next.some(existing=>String(existing).trim().toLocaleLowerCase("fr")===k.toLocaleLowerCase("fr"))) next.push(k);
+      });
+    }else{
+      next = old.slice();
+      replacements.forEach(k=>{
+        if(!next.some(existing=>String(existing).trim().toLocaleLowerCase("fr")===k.toLocaleLowerCase("fr"))) next.push(k);
+      });
+    }
+    if(JSON.stringify(next) !== JSON.stringify(old)){ obj.mots_cles = next; changed++; }
+  });
+  if(changed > 0) markChanged(changed);
+  renderList();
+  if(currentIndex >= 0) renderEditor();
+  alert("Mise à jour terminée.\nSites concernés : " + targets.length + "\nSites modifiés : " + changed);
+}
+
+function todayISO(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return y+"-"+m+"-"+day;
+}
+
+function applyQualificationDefaults(obj){
+  if(!String(obj.source_qualification ?? "").trim()) obj.source_qualification = "MANUEL";
+  if(!String(obj.date_qualification ?? "").trim()) obj.date_qualification = todayISO();
+}
+
+function selectSite(index){
+  // Préserve les éventuelles saisies avant de changer de fiche.
+  saveCurrent();
+  currentIndex = index;
+  renderList();
+  renderEditor();
+}
+
+function saveCurrent(){
+  if(currentIndex < 0 || !data[currentIndex]) return;
+
+  const obj = data[currentIndex];
+  const before = JSON.stringify(obj);
+
+  fields.forEach(([key])=>{
+    const el = document.getElementById("field_"+key);
+    if(!el) return;
+
+    if(key === "mots_cles"){
+      obj[key] = el.value
+        .split(/[,;\n]/)
+        .map(v=>v.trim())
+        .filter(Boolean);
+    }else{
+      obj[key] = el.value;
+    }
+  });
+
+  const duplicate = document.getElementById("field_doublon");
+  if(duplicate) obj.doublon = duplicate.checked;
+  applyQualificationDefaults(obj);
+  const changed = before !== JSON.stringify(obj);
+  if(changed && !editorHasPendingChanges) markChanged();
+  editorHasPendingChanges = false;
+  return changed;
+}
+
+// À la première modification manuelle d'une fiche, renseigne par défaut
+// la source et la date de modification. Ces deux champs restent éditables :
+/* si l'utilisateur les modifie lui-même, on ne remplace pas sa saisie. */
+function handleEditorEdit(event){
+  const target = event.target;
+  if(!target || !target.id || !target.id.startsWith("field_")) return;
+
+  if(target.id === "field_source_qualification") sourceFieldTouched = true;
+  if(target.id === "field_date_qualification") dateFieldTouched = true;
+
+  if(!editorHasPendingChanges){
+    editorHasPendingChanges = true;
+    markChanged();
+  }
+
+  // Une modification d'un autre champ déclenche les valeurs par défaut
+  // pour chaque champ de suivi que l'utilisateur n'a pas déjà édité.
+  if(target.id !== "field_source_qualification" && !sourceFieldTouched){
+    const sourceInput = document.getElementById("field_source_qualification");
+    if(sourceInput) sourceInput.value = "MANUEL";
+  }
+  if(target.id !== "field_date_qualification" && !dateFieldTouched){
+    const dateInput = document.getElementById("field_date_qualification");
+    if(dateInput) dateInput.value = todayISO();
+  }
+}
+editor.addEventListener("input", handleEditorEdit);
+editor.addEventListener("change", handleEditorEdit);
+
+function renderEditor(){
+  if(currentIndex < 0 || !data[currentIndex]){
+    showEmpty();
+    return;
+  }
+
+  const obj = data[currentIndex];
+  sourceFieldTouched = false;
+  dateFieldTouched = false;
+
+  let html = "<h2>Modifier le site</h2>";
+  html += '<p class="status">Site ' + (currentIndex+1) + " / " + data.length + "</p>";
+  html += '<div class="form-grid">';
+
+  fields.forEach(([key,label,type,extra])=>{
+    const value = key === "mots_cles"
+      ? (Array.isArray(obj[key]) ? obj[key].join(", ") : "")
+      : (obj[key] ?? "");
+
+    html += '<div class="field ' + extra + '">';
+    html += '<label for="field_'+key+'">'+label+'</label>';
+
+    if(type === "textarea"){
+      html += '<textarea id="field_'+key+'">'+escapeHtml(value)+'</textarea>';
+    }else{
+      html += '<input id="field_'+key+'" type="text" value="'+escapeAttr(value)+'">';
+    }
+
+    html += '</div>';
+  });
+
+  html += '<div class="field">';
+  html += '<label>Doublon</label>';
+  html += '<div class="checkbox-row">';
+  html += '<input id="field_doublon" type="checkbox" '+(obj.doublon ? "checked" : "")+'>';
+  html += '<span>Ce lien est un doublon</span>';
+  html += '</div></div>';
+
+  html += '</div>';
+
+  html += '<div class="bottom">';
+  html += '<div class="status">Les champs sont enregistrés uniquement avec « ENREGISTRER CE SITE » ou lors de la sauvegarde.</div>';
+  html += '<div>';
+  html += '<button class="secondary" onclick="openCurrentSite()" style="margin-right:8px">OUVRIR LE SITE</button>';
+  html += '<button class="danger" onclick="deleteCurrentSite()" style="margin-right:8px">SUPPRIMER</button>';
+  html += '<button class="primary" onclick="saveAndShow()">ENREGISTRER CE SITE</button>';
+  html += '</div>';
+  html += '</div>';
+
+  editor.innerHTML = html;
+}
+
+function saveAndShow(){
+  saveCurrent();
+  renderList();
+  renderEditor();
+}
+
+function deleteCurrentSite(){
+  if(currentIndex < 0 || !data[currentIndex]){
+    alert("Aucun site sélectionné.");
+    return;
+  }
+
+  saveCurrent();
+  const obj = data[currentIndex];
+  const label = displayName(obj);
+  const message = "Supprimer définitivement ce site de la liste ?\n\n" + label + (obj.url ? "\n" + obj.url : "");
+
+  if(!confirm(message)) return;
+
+  const deleted = data[currentIndex];
+  if(deleted.origine === "Interne") internalData = internalData.filter((item, i) => item !== deleted);
+  else externalData = externalData.filter((item, i) => item !== deleted);
+  data = [...internalData, ...externalData];
+  markChanged();
+
+  if(data.length === 0){
+    currentIndex = -1;
+    renderList();
+    showEmpty("Liste vide", "Tous les sites ont été supprimés. Tu peux ouvrir un autre JSON.");
+    exportBtn.disabled = true;
+    newUrlBtn.disabled = false;
+    return;
+  }
+
+  currentIndex = Math.min(currentIndex, data.length - 1);
+  renderList();
+  renderEditor();
+}
+
+function showEmpty(title="Aucun site sélectionné",message="Ouvre un fichier JSON puis sélectionne un site dans la colonne de gauche."){
+  editor.innerHTML = '<div class="empty"><h2>'+escapeHtml(title)+'</h2><p>'+escapeHtml(message)+'</p></div>';
+}
+
+function openCurrentSite(){
+  if(currentIndex<0 || !data[currentIndex] || !data[currentIndex].url){
+    alert("Aucune URL valide n'est sélectionnée.");
+    return;
+  }
+  let url=data[currentIndex].url.trim();
+  if(!/^https?:\/\//i.test(url)) url="https://"+url;
+  window.open(url,"_blank");
+}
+
+exportBtn.addEventListener("click", saveJson);
+
+function makeFunction01Export(){
+  const now = new Date();
+  const iso = now.toISOString();
+  const known = new Set([
+    "id","title","url","normalized_url","folder","folder_path","folder_paths",
+    "tags","mots_cles","source","sources","date_added","date_modified","imported_at",
+    "is_active","status","nom_site","titre_page","domaine","type","categorie",
+    "description","pays","region","ville","fournisseur","type_itineraire","doublon",
+    "source_qualification","date_qualification","extra_fields","origine","origins"
+  ]);
+  const bookmarks = data.map(obj => {
+    const keywords = Array.isArray(obj.mots_cles) ? obj.mots_cles : [];
+    // mots_cles est la liste éditable de référence ; elle inclut déjà les tags importés.
+    const mergedTags = keywords.filter((value,index,arr) =>
+      String(value ?? "").trim() &&
+      arr.findIndex(v => String(v ?? "").trim().toLocaleLowerCase("fr") === String(value ?? "").trim().toLocaleLowerCase("fr")) === index
+    );
+    const extras = {...(obj.extra_fields && typeof obj.extra_fields === "object" ? obj.extra_fields : {})};
+    Object.keys(obj).forEach(key => {
+      if(!known.has(key) && key !== "extra_fields") extras[key] = obj[key];
+    });
+    if(obj.origine) extras.origine = obj.origine;
+    const url = String(obj.url ?? "");
+    return {
+      id: obj.id || ("bm-" + simpleHash(url + "|" + String(obj.nom_site ?? ""))),
+      title: String(obj.title ?? obj.nom_site ?? obj.titre_page ?? url),
+      url,
+      normalized_url: obj.normalized_url || normalizeUrlForExport(url),
+      folder: obj.folder ?? "",
+      folder_path: Array.isArray(obj.folder_path) ? obj.folder_path : [],
+      folder_paths: Array.isArray(obj.folder_paths) ? obj.folder_paths : (Array.isArray(obj.folder_path) ? [obj.folder_path] : []),
+      tags: mergedTags,
+      mots_cles: mergedTags,
+      source: obj.source && typeof obj.source === "object" ? obj.source : {type:"",filename:"",browser:"",device:"",profile:"",format:""},
+      sources: Array.isArray(obj.sources) ? obj.sources : (obj.source && typeof obj.source === "object" ? [obj.source] : []),
+      date_added: obj.date_added ?? "",
+      date_modified: obj.date_modified ?? "",
+      imported_at: obj.imported_at || iso,
+      is_active: obj.is_active !== false,
+      status: obj.status ?? "",
+      nom_site: obj.nom_site ?? "",
+      titre_page: obj.titre_page ?? "",
+      domaine: obj.domaine ?? "",
+      type: obj.type ?? "",
+      categorie: obj.categorie ?? "",
+      description: obj.description ?? "",
+      pays: obj.pays ?? "",
+      region: obj.region ?? "",
+      ville: obj.ville ?? "",
+      fournisseur: obj.fournisseur ?? "",
+      type_itineraire: obj.type_itineraire ?? "",
+      doublon: Boolean(obj.doublon),
+      source_qualification: obj.source_qualification ?? "",
+      date_qualification: obj.date_qualification ?? "",
+      extra_fields: extras
+    };
+  });
+  return {
+    format: "Bookmarks Manager JSON",
+    version: 2,
+    exported_at: iso,
+    count: bookmarks.length,
+    bookmarks
+  };
+}
+
+function simpleHash(value){
+  let hash = 2166136261;
+  for(let i=0;i<value.length;i++){
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash,16777619);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+function normalizeUrlForExport(value){
+  let url = String(value ?? "").trim();
+  if(!url) return "";
+  if(!/^https?:\/\//i.test(url)) url = "https://" + url;
+  try{
+    const parsed = new URL(url);
+    parsed.hash = "";
+    parsed.hostname = parsed.hostname.toLowerCase();
+    if((parsed.protocol === "https:" && parsed.port === "443") || (parsed.protocol === "http:" && parsed.port === "80")) parsed.port = "";
+    return parsed.toString().replace(/\/$/,"");
+  }catch(e){
+    return String(value ?? "").trim().toLowerCase();
+  }
+}
+
+function backupFileName(){
+  const d = new Date();
+  const stamp = d.getFullYear() +
+    String(d.getMonth()+1).padStart(2,"0") +
+    String(d.getDate()).padStart(2,"0") + "_" +
+    String(d.getHours()).padStart(2,"0") +
+    String(d.getMinutes()).padStart(2,"0") +
+    String(d.getSeconds()).padStart(2,"0");
+  return "Bookmarks_Save_" + stamp + ".json";
+}
+
+async function saveJson(){
+  // Synchronise la fiche active puis produit exclusivement le format canonique Function 01.
+  saveCurrent();
+  let output;
+  try{
+    output = JSON.stringify(makeFunction01Export(), null, 2);
+    JSON.parse(output);
+  }catch(err){
+    alert("Impossible de générer un JSON valide :\\n" + err.message);
+    return;
+  }
+
+  // Chaque sauvegarde crée une nouvelle sauvegarde horodatée, sans écraser le fichier source.
+  const suggestedName = backupFileName();
+  try{
+    if(window.showSaveFilePicker){
+      const handle = await window.showSaveFilePicker({
+        suggestedName,
+        types:[{description:"Sauvegarde Bookmarks Manager",accept:{"application/json":[".json"]}}]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(new Blob([output], {type:"application/json;charset=utf-8"}));
+      await writable.close();
+      resetChangeCount();
+      statusBox("Sauvegarde créée : " + (handle.name || suggestedName));
+      return;
+    }
+  }catch(err){
+    if(err && err.name === "AbortError") return;
+    // En cas d'indisponibilité de l'API, téléchargement standard ci-dessous.
+  }
+
+  const blob = new Blob([output], {type:"application/json;charset=utf-8"});
+  const downloadUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = downloadUrl;
+  a.download = suggestedName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(downloadUrl), 1000);
+  resetChangeCount();
+  statusBox("Sauvegarde générée : " + suggestedName + ". Vérifie le dossier Téléchargements.");
+}
+function statusBox(message){
+  const old = document.querySelector(".export-status");
+  if(old) old.remove();
+  const msg = document.createElement("div");
+  msg.className = "export-status";
+  msg.textContent = message;
+  msg.style.position = "fixed";
+  msg.style.right = "20px";
+  msg.style.bottom = "20px";
+  msg.style.background = "#2e7d32";
+  msg.style.color = "#fff";
+  msg.style.padding = "12px 18px";
+  msg.style.borderRadius = "6px";
+  msg.style.boxShadow = "0 2px 8px rgba(0,0,0,.25)";
+  msg.style.maxWidth = "min(520px, calc(100vw - 40px))";
+  document.body.appendChild(msg);
+  setTimeout(()=>msg.remove(),4500);
+}
+
+// Essaie de charger le fichier situé à côté de cette page dès son ouverture.
+// Les navigateurs bloquent généralement fetch() sur les pages ouvertes en file://.
+updateChangeCounter();
+loadDefaultJson();
+
+function escapeHtml(value){
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+function escapeAttr(value){
+  return escapeHtml(value).replace(/"/g,"&quot;");
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Fusion et Simplification GPX</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  input, select, button { margin: 5px 0; }
+  textarea { width: 100%; height: 200px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h1>Fusion et Simplification de traces GPX</h1>
+
+<label>Choisir des fichiers GPX : </label>
+<input type="file" id="gpxFiles" multiple accept=".gpx"><br>
+
+<label>Simplification : </label>
+<select id="simplifyRatio">
+  <option value="1">1/1 (Tous les points)</option>
+  <option value="2">1/2</option>
+  <option value="3">1/3</option>
+  <option value="5">1/5</option>
+</select><br>
+
+<button id="processBtn">Fusionner et Simplifier</button>
+
+<h2>Fichier GPX résultant :</h2>
+<textarea id="outputGpx" readonly></textarea><br>
+<a id="downloadLink" style="display:none">Télécharger GPX</a>
+
+<script>
+function parseGPX(content) {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(content, "application/xml");
+    const tracks = [];
+    xmlDoc.querySelectorAll('trk').forEach(trk => {
+        const name = trk.querySelector('name') ? trk.querySelector('name').textContent : "Sans nom";
+        const colorNode = trk.querySelector('extensions > color');
+        const color = colorNode ? colorNode.textContent : "000000";
+        const trkseg = [];
+        trk.querySelectorAll('trkpt').forEach(pt => {
+            const lat = parseFloat(pt.getAttribute('lat'));
+            const lon = parseFloat(pt.getAttribute('lon'));
+            const timeNode = pt.querySelector('time');
+            const time = timeNode ? timeNode.textContent : "";
+            trkseg.push({lat, lon, time});
+        });
+        tracks.push({name, color, trkseg});
+    });
+    return tracks;
+}
+
+function simplifyTrack(track, ratio) {
+    const pts = track.trkseg;
+    if (pts.length <= 2 || ratio <= 1) return pts; // garder tous
+    const simplified = [pts[0]];
+    for (let i=1; i<pts.length-1; i+=ratio) simplified.push(pts[i]);
+    simplified.push(pts[pts.length-1]);
+    // supprimer doublons exacts
+    return simplified.filter((pt, idx, arr) => {
+        if(idx === 0) return true;
+        const prev = arr[idx-1];
+        return !(prev.lat === pt.lat && prev.lon === pt.lon);
+    });
+}
+
+function generateGPX(tracks) {
+    const gpxHeader = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GPX Fusion Simplifié" xmlns="http://www.topografix.com/GPX/1/1">`;
+    const gpxFooter = "</gpx>";
+    let gpxBody = "";
+    tracks.forEach(trk => {
+        gpxBody += `<trk>\n<name>${trk.name}</name>\n<extensions><color>${trk.color}</color></extensions>\n<trkseg>\n`;
+        trk.trkseg.forEach(pt => {
+            gpxBody += `<trkpt lat="${pt.lat}" lon="${pt.lon}"><time>${pt.time}</time></trkpt>\n`;
+        });
+        gpxBody += "</trkseg>\n</trk>\n";
+    });
+    return gpxHeader + gpxBody + gpxFooter;
+}
+
+document.getElementById('processBtn').addEventListener('click', async () => {
+    const files = document.getElementById('gpxFiles').files;
+    const ratio = parseInt(document.getElementById('simplifyRatio').value);
+    if(files.length === 0) { alert("Sélectionnez au moins un fichier GPX."); return; }
+
+    let allTracks = [];
+    for(const file of files) {
+        const text = await file.text();
+        const tracks = parseGPX(text);
+        tracks.forEach(trk => {
+            trk.trkseg = simplifyTrack(trk, ratio);
+        });
+        allTracks = allTracks.concat(tracks);
+    }
+
+    const outputGpx = generateGPX(allTracks);
+    document.getElementById('outputGpx').value = outputGpx;
+
+    // Préparer le lien de téléchargement
+    const blob = new Blob([outputGpx], {type: "application/gpx+xml"});
+    const url = URL.createObjectURL(blob);
+    const dlLink = document.getElementById('downloadLink');
+    dlLink.href = url;
+    dlLink.download = "gpx_fusion_simplifie.gpx";
+    dlLink.style.display = "inline";
+    dlLink.textContent = "Télécharger GPX fusionné";
+});
+</script>
+</body>
+</html>

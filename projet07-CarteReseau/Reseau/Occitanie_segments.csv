@@ -1,0 +1,31 @@
+﻿Depart,Arrivee,Type
+Brive-la-Gaillarde,Souillac,TER
+Souillac,Gourdon,TER
+Gourdon,Cahors,TER
+Cahors,Montauban,TER/Intercités
+Montauban,Toulouse-Matabiau,TER/Intercités/TGV
+Toulouse-Matabiau,Castelnau-d'Estrétefonds,TER
+Castelnau-d'Estrétefonds,Montauban,TER
+Toulouse-Matabiau,Muret,TER
+Muret,Auterive,TER
+Auterive,Pamiers,TER
+Pamiers,Foix,TER
+Foix,Ax-les-Thermes,TER
+Ax-les-Thermes,Latour-de-Carol-Enveitg,TER
+Toulouse-Matabiau,Castelnaudary,TER
+Castelnaudary,Carcassonne,TER
+Carcassonne,Lézignan-Corbières,TER
+Lézignan-Corbières,Narbonne,TER
+Narbonne,Béziers,TER/TGV
+Béziers,Sète,TER/TGV
+Sète,Montpellier-Saint-Roch,TER/TGV
+Narbonne,Port-la-Nouvelle,TER
+Port-la-Nouvelle,Leucate-La Franqui,TER
+Leucate-La Franqui,Salses-le-Château,TER
+Salses-le-Château,Perpignan,TER
+Perpignan,Argelès-sur-Mer,TER
+Argelès-sur-Mer,Cerbère,TER
+Toulouse-Matabiau,Albi,TER
+Albi,Rodez,TER
+Rodez,Sévérac-d'Aveyron,TER
+Sévérac-d'Aveyron,Millau,TER

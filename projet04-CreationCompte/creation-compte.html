@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Création de compte</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f2f4f7;
+            color: #222;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.10);
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+        }
+
+        .password-help {
+            margin-top: 7px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .errors {
+            display: none;
+            background: #ffe5e5;
+            border: 1px solid #ff7777;
+            color: #a00000;
+            border-radius: 7px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .errors strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .errors ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        input.invalid {
+            border: 2px solid #dc3545;
+            background: #fff8f8;
+        }
+
+        input.valid {
+            border: 2px solid #28a745;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #007bff;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                margin: 20px auto;
+                padding: 10px;
+            }
+
+            .card {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Créer un compte</h1>
+
+        <p class="intro">
+            Veuillez renseigner les informations ci-dessous.
+        </p>
+
+        <!-- ERREURS -->
+
+        <div id="errorBox" class="errors">
+
+            <strong>
+                Veuillez corriger les erreurs suivantes :
+            </strong>
+
+            <ul id="errorList"></ul>
+
+        </div>
+
+
+        <form id="accountForm" novalidate>
+
+            <!-- NOM -->
+
+            <div class="form-group">
+
+                <label for="nom">
+                    Nom <span class="required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    autocomplete="family-name"
+                    placeholder="Votre nom"
+                >
+
+            </div>
+
+
+            <!-- PRENOM -->
+
+            <div class="form-group">
+
+                <label for="prenom">
+                    Prénom <span class="required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    autocomplete="given-name"
+                    placeholder="Votre prénom"
+                >
+
+            </div>
+
+
+            <!-- DATE DE NAISSANCE -->
+
+            <div class="form-group">
+
+                <label for="dateNaissance">
+                    Date de naissance <span class="required">*</span>
+                </label>
+
+                <input
+                    type="date"
+                    id="dateNaissance"
+                    name="dateNaissance"
+                    autocomplete="bday"
+                >
+
+            </div>
+
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+                <label for="email">
+                    Email <span class="required">*</span>
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    autocomplete="email"
+                    placeholder="exemple@email.com"
+                >
+
+            </div>
+
+
+            <!-- PASSWORD -->
+
+            <div class="form-group">
+
+                <label for="password">
+                    Mot de passe <span class="required">*</span>
+                </label>
+
+                <div class="password-container">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autocomplete="new-password"
+                        placeholder="Votre mot de passe"
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="password"
+                        aria-label="Afficher le mot de passe"
+                    >
+                        👁
+                    </button>
+
+                </div>
+
+                <div class="password-help">
+
+                    Le mot de passe doit contenir au minimum :
+
+                    <br>• 12 caractères
+                    <br>• 1 lettre minuscule
+                    <br>• 1 lettre majuscule
+                    <br>• 1 chiffre
+                    <br>• 1 caractère spécial
+
+                </div>
+
+            </div>
+
+
+            <!-- CONFIRMATION PASSWORD -->
+
+            <div class="form-group">
+
+                <label for="passwordConfirmation">
+                    Confirmer le mot de passe
+                    <span class="required">*</span>
+                </label>
+
+                <div class="password-container">
+
+                    <input
+                        type="password"
+                        id="passwordConfirmation"
+                        name="passwordConfirmation"
+                        autocomplete="new-password"
+                        placeholder="Répétez votre mot de passe"
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        data-target="passwordConfirmation"
+                        aria-label="Afficher le mot de passe"
+                    >
+                        👁
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOUTON -->
+
+            <button type="submit" class="btn">
+                VALIDER
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /*
+     * ==========================================================
+     * AFFICHER / MASQUER LES MOTS DE PASSE
+     * ==========================================================
+     */
+
+    document.querySelectorAll(".toggle-password").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const targetId = this.dataset.target;
+
+            const passwordInput =
+                document.getElementById(targetId);
+
+
+            if (passwordInput.type === "password") {
+
+                passwordInput.type = "text";
+
+                this.textContent = "🙈";
+
+            } else {
+
+                passwordInput.type = "password";
+
+                this.textContent = "👁";
+
+            }
+
+        });
+
+    });
+
+
+    /*
+     * ==========================================================
+     * CONVERSION DU MOT DE PASSE EN HEXADÉCIMAL
+     * ==========================================================
+     *
+     * Exemple :
+     *
+     * Bonjour123!
+     *
+     * devient une suite hexadécimale correspondant aux octets
+     * UTF-8 du texte.
+     *
+     * IMPORTANT :
+     * ce n'est PAS un chiffrement.
+     */
+
+
+    function passwordToHex(password) {
+
+        const bytes =
+            new TextEncoder().encode(password);
+
+        return Array.from(bytes)
+            .map(byte =>
+                byte.toString(16).padStart(2, "0")
+            )
+            .join("");
+
+    }
+
+
+    /*
+     * ==========================================================
+     * VALIDATION
+     * ==========================================================
+     */
+
+    const form =
+        document.getElementById("accountForm");
+
+    const errorBox =
+        document.getElementById("errorBox");
+
+    const errorList =
+        document.getElementById("errorList");
+
+
+    form.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+
+        errorList.innerHTML = "";
+
+        errorBox.style.display = "none";
+
+
+        const errors = [];
+
+
+        const nom =
+            document.getElementById("nom");
+
+        const prenom =
+            document.getElementById("prenom");
+
+        const dateNaissance =
+            document.getElementById("dateNaissance");
+
+        const email =
+            document.getElementById("email");
+
+        const password =
+            document.getElementById("password");
+
+        const passwordConfirmation =
+            document.getElementById("passwordConfirmation");
+
+
+        const nomValue =
+            nom.value.trim();
+
+        const prenomValue =
+            prenom.value.trim();
+
+        const dateValue =
+            dateNaissance.value.trim();
+
+        const emailValue =
+            email.value.trim();
+
+        const passwordValue =
+            password.value;
+
+        const confirmationValue =
+            passwordConfirmation.value;
+
+
+        /*
+         * RESET DES COULEURS
+         */
+
+        [
+            nom,
+            prenom,
+            dateNaissance,
+            email,
+            password,
+            passwordConfirmation
+
+        ].forEach(element => {
+
+            element.classList.remove("valid");
+            element.classList.remove("invalid");
+
+        });
+
+
+        /*
+         * ======================================================
+         * NOM
+         * ======================================================
+         */
+
+        const letterRegex = /\p{L}/u;
+
+
+        if (nomValue === "") {
+
+            nom.classList.add("invalid");
+
+            errors.push(
+                "Le nom est obligatoire."
+            );
+
+        } else if (!letterRegex.test(nomValue)) {
+
+            nom.classList.add("invalid");
+
+            errors.push(
+                "Le nom doit contenir au moins une lettre."
+            );
+
+        } else {
+
+            nom.classList.add("valid");
+
+        }
+
+
+        /*
+         * ======================================================
+         * PRENOM
+         * ======================================================
+         */
+
+        if (prenomValue === "") {
+
+            prenom.classList.add("invalid");
+
+            errors.push(
+                "Le prénom est obligatoire."
+            );
+
+        } else if (!letterRegex.test(prenomValue)) {
+
+            prenom.classList.add("invalid");
+
+            errors.push(
+                "Le prénom doit contenir au moins une lettre."
+            );
+
+        } else {
+
+            prenom.classList.add("valid");
+
+        }
+
+
+        /*
+         * ======================================================
+         * DATE DE NAISSANCE
+         * ======================================================
+         */
+
+        if (dateValue === "") {
+
+            dateNaissance.classList.add("invalid");
+
+            errors.push(
+                "La date de naissance est obligatoire."
+            );
+
+        } else {
+
+            const birthDate =
+                new Date(dateValue + "T00:00:00");
+
+            const today =
+                new Date();
+
+            today.setHours(0, 0, 0, 0);
+
+
+            if (
+                isNaN(birthDate.getTime())
+            ) {
+
+                dateNaissance.classList.add("invalid");
+
+                errors.push(
+                    "La date de naissance n'est pas valide."
+                );
+
+            } else if (
+                birthDate >= today
+            ) {
+
+                dateNaissance.classList.add("invalid");
+
+                errors.push(
+                    "La date de naissance doit être dans le passé."
+                );
+
+            } else {
+
+                dateNaissance.classList.add("valid");
+
+            }
+
+        }
+
+
+        /*
+         * ======================================================
+         * EMAIL
+         * ======================================================
+         */
+
+        const emailRegex =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+        if (emailValue === "") {
+
+            email.classList.add("invalid");
+
+            errors.push(
+                "L'adresse email est obligatoire."
+            );
+
+        } else if (!emailRegex.test(emailValue)) {
+
+            email.classList.add("invalid");
+
+            errors.push(
+                "L'adresse email n'est pas valide."
+            );
+
+        } else {
+
+            email.classList.add("valid");
+
+        }
+
+
+        /*
+         * ======================================================
+         * PASSWORD
+         * ======================================================
+         */
+
+        if (passwordValue === "") {
+
+            password.classList.add("invalid");
+
+            errors.push(
+                "Le mot de passe est obligatoire."
+            );
+
+        } else {
+
+            const passwordErrors = [];
+
+
+            if (passwordValue.length < 12) {
+
+                passwordErrors.push(
+                    "au moins 12 caractères"
+                );
+
+            }
+
+
+            if (!/[a-z]/.test(passwordValue)) {
+
+                passwordErrors.push(
+                    "une lettre minuscule"
+                );
+
+            }
+
+
+            if (!/[A-Z]/.test(passwordValue)) {
+
+                passwordErrors.push(
+                    "une lettre majuscule"
+                );
+
+            }
+
+
+            if (!/[0-9]/.test(passwordValue)) {
+
+                passwordErrors.push(
+                    "un chiffre"
+                );
+
+            }
+
+
+            if (!/[^A-Za-z0-9]/.test(passwordValue)) {
+
+                passwordErrors.push(
+                    "un caractère spécial"
+                );
+
+            }
+
+
+            if (passwordErrors.length > 0) {
+
+                password.classList.add("invalid");
+
+                errors.push(
+                    "Le mot de passe doit contenir " +
+                    passwordErrors.join(", ") +
+                    "."
+                );
+
+            } else {
+
+                password.classList.add("valid");
+
+            }
+
+        }
+
+
+        /*
+         * ======================================================
+         * CONFIRMATION
+         * ======================================================
+         */
+
+        if (confirmationValue === "") {
+
+            passwordConfirmation.classList.add("invalid");
+
+            errors.push(
+                "La confirmation du mot de passe est obligatoire."
+            );
+
+        } else if (
+            confirmationValue !== passwordValue
+        ) {
+
+            passwordConfirmation.classList.add("invalid");
+
+            errors.push(
+                "Les deux mots de passe ne correspondent pas."
+            );
+
+        } else {
+
+            passwordConfirmation.classList.add("valid");
+
+        }
+
+
+        /*
+         * ======================================================
+         * AFFICHAGE DES ERREURS
+         * ======================================================
+         */
+
+        if (errors.length > 0) {
+
+            errors.forEach(error => {
+
+                const li =
+                    document.createElement("li");
+
+                li.textContent = error;
+
+                errorList.appendChild(li);
+
+            });
+
+
+            errorBox.style.display = "block";
+
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+
+            return;
+        }
+
+
+        /*
+         * ======================================================
+         * TOUT EST VALIDE
+         * ======================================================
+         */
+
+
+        /*
+         * Conversion du password en HEX
+         */
+
+        const passwordHex =
+            passwordToHex(passwordValue);
+
+
+        /*
+         * ======================================================
+         * CRÉATION DU CSV
+         * ======================================================
+         *
+         * Colonnes :
+         *
+         * NOM
+         * PRENOM
+         * DATE_DE_NAISSANCE
+         * EMAIL
+         * PASSWORD_HEX
+         * STATUT_VALIDE
+         */
+
+        const csvHeader =
+            "NOM;PRENOM;DATE_DE_NAISSANCE;EMAIL;PASSWORD_HEX;STATUT_VALIDE\n";
+
+
+        const csvLine =
+            escapeCSV(nomValue) + ";" +
+            escapeCSV(prenomValue) + ";" +
+            escapeCSV(dateValue) + ";" +
+            escapeCSV(emailValue) + ";" +
+            escapeCSV(passwordHex) + ";" +
+            "NON\n";
+
+
+        /*
+         * BOM UTF-8 pour Excel
+         */
+
+        const csvContent =
+            "\uFEFF" +
+            csvHeader +
+            csvLine;
+
+
+        /*
+         * Création du fichier
+         */
+
+        const blob =
+            new Blob(
+                [csvContent],
+                {
+                    type: "text/csv;charset=utf-8;"
+                }
+            );
+
+
+        const url =
+            URL.createObjectURL(blob);
+
+
+        const link =
+            document.createElement("a");
+
+
+        link.href = url;
+
+        link.download =
+            "utilisateur.csv";
+
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+
+        URL.revokeObjectURL(url);
+
+
+        /*
+         * ======================================================
+         * REDIRECTION VERS LA PAGE DE CONFIRMATION
+         * ======================================================
+         *
+         * La page doit se trouver dans le même dossier que
+         * cette page HTML.
+         */
+
+         const params = new URLSearchParams();
+
+params.set("prenom", prenomValue);
+params.set("nom", nomValue);
+params.set("email", emailValue);
+
+window.location.href =
+    "afficher-confirmation.html?" + params.toString();
+
+    });
+
+
+    /*
+     * ==========================================================
+     * PROTECTION DES VALEURS CSV
+     * ==========================================================
+     */
+
+    function escapeCSV(value) {
+
+        value = String(value);
+
+
+        if (
+            value.includes(";") ||
+            value.includes('"') ||
+            value.includes("\n") ||
+            value.includes("\r")
+        ) {
+
+            return '"' +
+                value.replace(/"/g, '""') +
+                '"';
+
+        }
+
+
+        return value;
+
+    }
+
+</script>
+
+</body>
+
+</html>

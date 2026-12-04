@@ -1,0 +1,20 @@
+depart,arrivee,type,region_depart,region_arrivee
+Le Mans,Sablé-sur-Sarthe,TER,Pays de la Loire,Pays de la Loire
+Sablé-sur-Sarthe,Angers-Saint-Laud,TER,Pays de la Loire,Pays de la Loire
+Angers-Saint-Laud,Ancenis,TER,Pays de la Loire,Pays de la Loire
+Ancenis,Nantes,TER,Pays de la Loire,Pays de la Loire
+Nantes,Savenay,TER,Pays de la Loire,Pays de la Loire
+Savenay,Redon,TER,Pays de la Loire,Bretagne
+Nantes,Sainte-Pazanne,TER,Pays de la Loire,Pays de la Loire
+Sainte-Pazanne,Pornic,TER,Pays de la Loire,Pays de la Loire
+Sainte-Pazanne,Saint-Gilles-Croix-de-Vie,TER,Pays de la Loire,Pays de la Loire
+Nantes,Clisson,TER,Pays de la Loire,Pays de la Loire
+Clisson,Cholet,TER,Pays de la Loire,Pays de la Loire
+Cholet,Bressuire,TER,Pays de la Loire,Nouvelle-Aquitaine
+Le Mans,La Suze,TER,Pays de la Loire,Pays de la Loire
+La Suze,Écommoy,TER,Pays de la Loire,Pays de la Loire
+Écommoy,Château-du-Loir,TER,Pays de la Loire,Pays de la Loire
+Château-du-Loir,Tours,TER,Pays de la Loire,Centre-Val de Loire
+Le Mans,Alençon,TER,Pays de la Loire,Normandie
+Angers-Saint-Laud,Saumur,TER,Pays de la Loire,Pays de la Loire
+Saumur,Tours,TER,Pays de la Loire,Centre-Val de Loire

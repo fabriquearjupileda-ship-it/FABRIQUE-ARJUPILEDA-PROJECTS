@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7f2">
+<title>Ma liste de courses</title>
+<style>
+  :root { color-scheme: light; --ink:#24312b; --muted:#68756e; --green:#287a50; --line:#e1e8e2; --paper:#fff; --bg:#f3f6f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { width:min(100% - 28px, 620px); margin:36px auto; }
+  header { margin-bottom:22px; }
+  h1 { margin:0 0 5px; font-size:clamp(1.65rem,5vw,2.15rem); letter-spacing:-.03em; }
+  .subtitle { margin:0; color:var(--muted); }
+  .panel { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 8px 28px #23352a0a; }
+  form { display:flex; gap:9px; }
+  input[type=text] { min-width:0; flex:1; border:1px solid #cfdad1; border-radius:12px; padding:13px 14px; font:inherit; outline:none; }
+  input[type=text]:focus { border-color:var(--green); box-shadow:0 0 0 3px #287a501a; }
+  button { border:0; border-radius:12px; padding:12px 17px; background:var(--green); color:white; font:600  .98rem system-ui,sans-serif; cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:3px solid #85c69e; outline-offset:2px; }
+  button:hover { filter:brightness(.95); }
+  .meta { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:22px 2px 10px; color:var(--muted); font-size:.9rem; }
+  .clear { background:transparent; color:#8b4138; padding:6px 8px; font-size:.88rem; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { display:flex; align-items:center; gap:12px; padding:12px 3px; border-bottom:1px solid var(--line); }
+  li:last-child { border-bottom:0; }
+  li input[type=checkbox] { width:21px; height:21px; accent-color:var(--green); flex:0 0 auto; }
+  .item-name { flex:1; overflow-wrap:anywhere; }
+  li.done .item-name { color:#8b9690; text-decoration:line-through; }
+  .delete { background:transparent; color:#7c8880; padding:7px 9px; font-size:1.1rem; line-height:1; }
+  .delete:hover { color:#a33e32; background:#fff2f0; }
+  .empty { text-align:center; color:var(--muted); padding:30px 12px 22px; }
+  .foot { margin:14px 4px 0; color:var(--muted); font-size:.82rem; text-align:center; }
+  @media (max-width:430px) { main { margin:22px auto; } .panel { padding:16px; } form { flex-wrap:wrap; } form input { flex-basis:100%; } form button { width:100%; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🛒 Ma liste de courses</h1>
+    <p class="subtitle">Ajoute tes articles, puis coche-les au fur et à mesure.</p>
+  </header>
+  <section class="panel" aria-label="Liste de courses">
+    <form id="add-form">
+      <input id="new-item" type="text" maxlength="120" placeholder="Ex. : lait, pain, pommes…" autocomplete="off" aria-label="Nouvel article">
+      <button type="submit">Ajouter</button>
+    </form>
+    <div class="meta">
+      <span id="counter" aria-live="polite">0 article</span>
+      <button class="clear" id="clear-done" type="button">Supprimer les articles cochés</button>
+    </div>
+    <ul id="items"></ul>
+    <div class="empty" id="empty">Ta liste est vide.<br>Ajoute ton premier article ci-dessus.</div>
+  </section>
+  <p class="foot">Tes articles sont enregistrés automatiquement sur cet appareil, dans ce navigateur.</p>
+</main>
+<script>
+(() => {
+  const STORAGE_KEY = "ma-liste-de-courses-v1";
+  const form = document.getElementById("add-form");
+  const input = document.getElementById("new-item");
+  const list = document.getElementById("items");
+  const empty = document.getElementById("empty");
+  const counter = document.getElementById("counter");
+  const clearDone = document.getElementById("clear-done");
+  let items = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(saved)) items = saved.filter(x => x && typeof x.name === "string").map(x => ({
+      id: String(x.id || (Date.now() + Math.random())),
+      name: x.name.slice(0, 120),
+      done: Boolean(x.done)
+    }));
+  } catch (_) { items = []; }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+    catch (_) { alert("Le navigateur n'a pas pu enregistrer la liste. Vérifie l'espace disponible."); }
+  }
+
+  function render() {
+    list.replaceChildren();
+    empty.hidden = items.length > 0;
+    const remaining = items.filter(item => !item.done).length;
+    counter.textContent = `${items.length} article${items.length > 1 ? "s" : ""} · ${remaining} à acheter`;
+    clearDone.hidden = !items.some(item => item.done);
+
+    for (const item of items) {
+      const li = document.createElement("li");
+      if (item.done) li.classList.add("done");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = item.done;
+      checkbox.setAttribute("aria-label", `Article acheté : ${item.name}`);
+      checkbox.addEventListener("change", () => {
+        item.done = checkbox.checked;
+        save(); render();
+      });
+
+      const name = document.createElement("span");
+      name.className = "item-name";
+      name.textContent = item.name;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "delete";
+      remove.textContent = "×";
+      remove.title = `Supprimer ${item.name}`;
+      remove.setAttribute("aria-label", `Supprimer ${item.name}`);
+      remove.addEventListener("click", () => {
+        items = items.filter(x => x.id !== item.id);
+        save(); render();
+      });
+
+      li.append(checkbox, name, remove);
+      list.append(li);
+    }
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    items.push({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), name, done:false });
+    save(); render();
+    input.value = "";
+    input.focus();
+  });
+
+  clearDone.addEventListener("click", () => {
+    items = items.filter(item => !item.done);
+    save(); render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

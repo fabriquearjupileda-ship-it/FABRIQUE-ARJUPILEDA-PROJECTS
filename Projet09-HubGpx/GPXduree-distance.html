@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Analyse GPX Multi-Pistes</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; }
+h1 { color: #333; }
+input, button { margin: 5px 0; padding: 5px; }
+#stats { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h1>Analyse d'un fichier GPX Multi-Pistes</h1>
+
+<label>Choisir un fichier GPX :</label>
+<input type="file" id="gpxFile" accept=".gpx"><br>
+<button id="analyzeBtn">Analyser</button>
+
+<div id="stats"></div>
+
+<script>
+// Parse GPX et extraire les points de toutes les pistes et segments
+function parseGPX(text) {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(text, "application/xml");
+    const points = [];
+    xmlDoc.querySelectorAll('trk').forEach(trk => {
+        trk.querySelectorAll('trkseg').forEach(seg => {
+            const segPoints = [];
+            seg.querySelectorAll('trkpt').forEach(pt => {
+                const lat = parseFloat(pt.getAttribute('lat'));
+                const lon = parseFloat(pt.getAttribute('lon'));
+                const timeNode = pt.querySelector('time');
+                const time = timeNode ? new Date(timeNode.textContent) : null;
+                segPoints.push({lat, lon, time});
+            });
+            if(segPoints.length > 0) points.push(segPoints);
+        });
+    });
+    return points; // Array de segments, chaque segment = array de points
+}
+
+// Haversine pour distance en mètres
+function haversine(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = x => x * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+// Calcul moyennes sur tous les segments
+function computeAverages(allSegments) {
+    let totalDist = 0, totalTime = 0, count = 0;
+    allSegments.forEach(seg => {
+        for(let i=1; i<seg.length; i++){
+            const p1 = seg[i-1];
+            const p2 = seg[i];
+            if(p1.time && p2.time){
+                totalDist += haversine(p1.lat, p1.lon, p2.lat, p2.lon);
+                totalTime += (p2.time - p1.time)/1000;
+                count++;
+            }
+        }
+    });
+    return count > 0 ? {avgDistance: totalDist/count, avgTime: totalTime/count, totalPoints: allSegments.reduce((s, seg) => s + seg.length, 0)} : {avgDistance:0, avgTime:0, totalPoints:0};
+}
+
+// Analyse du fichier
+document.getElementById('analyzeBtn').addEventListener('click', async ()=>{
+    const file = document.getElementById('gpxFile').files[0];
+    if(!file) { alert("Veuillez choisir un fichier GPX."); return; }
+    const text = await file.text();
+    const allSegments = parseGPX(text);
+    if(allSegments.length === 0) { alert("Aucun point trouvé dans ce fichier."); return; }
+    const avg = computeAverages(allSegments);
+    document.getElementById('stats').innerHTML = `
+        <b>Nombre total de points :</b> ${avg.totalPoints}<br>
+        <b>Distance moyenne entre points :</b> ${avg.avgDistance.toFixed(1)} m<br>
+        <b>Durée moyenne entre points :</b> ${avg.avgTime.toFixed(1)} s
+    `;
+});
+</script>
+
+</body>
+</html>

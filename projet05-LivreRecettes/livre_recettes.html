@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livre de recettes — carnet de sources</title>
+<style>
+:root {
+  --paper:#fffdf8; --ink:#28231e; --muted:#766d63; --line:#ded5c9;
+  --accent:#8b4b2d; --accent2:#f3e8dc; --shadow:0 8px 24px rgba(50,35,20,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eee9e1;color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.6}
+.page{max-width:1100px;margin:28px auto;background:var(--paper);box-shadow:var(--shadow);padding:clamp(24px,5vw,64px)}
+header{text-align:center;padding:28px 10px 42px;border-bottom:1px solid var(--line)}
+.kicker{letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font:700 12px/1.2 Arial,sans-serif}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.05;margin:14px 0 8px}
+.subtitle{color:var(--muted);font-size:18px;max-width:700px;margin:auto}
+.notice{margin:28px 0;padding:18px 20px;background:var(--accent2);border-left:4px solid var(--accent);font-family:Arial,sans-serif;font-size:14px}
+section{margin-top:46px}
+h2.section-title{font-size:30px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.index{columns:2;column-gap:38px;padding:0;margin:0;list-style:none}
+.index li{break-inside:avoid;margin:0 0 9px;font-family:Arial,sans-serif;font-size:14px}
+.index a{color:var(--accent);text-decoration:none}
+.index a:hover{text-decoration:underline}
+.index span{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.recipe-card{display:flex;border:1px solid var(--line);background:#fff;padding:18px;min-height:150px;scroll-margin-top:20px}
+.num{font:700 18px Arial,sans-serif;color:var(--accent);min-width:38px}
+.recipe-card h2{font-size:21px;line-height:1.25;margin:0 0 7px}
+.source{font:12px Arial,sans-serif;color:var(--muted);margin:0 0 14px}
+.recipe-link{font:600 13px Arial,sans-serif;color:var(--accent)}
+.back{font:12px Arial,sans-serif;margin-top:16px}
+.back a{color:var(--muted)}
+footer{margin-top:55px;padding-top:20px;border-top:1px solid var(--line);font:12px Arial,sans-serif;color:var(--muted)}
+@media(max-width:650px){.index{columns:1}.page{margin:0;box-shadow:none}}
+@media print {
+  body{background:white} .page{box-shadow:none;margin:0;max-width:none}
+  .recipe-card{break-inside:avoid} .recipe-link{word-break:break-all}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+<header>
+  <div class="kicker">Carnet gourmand</div>
+  <h1>Livre de recettes</h1>
+  <p class="subtitle">Un index unique pour retrouver les recettes et sources culinaires conservées dans votre liste.</p>
+</header>
+
+<div class="notice">
+  <strong>À propos de ce livre :</strong> cette version organise les liens fournis dans le document source.
+  Les pages externes restent les sources de référence : le titre affiché peut être déduit de l’adresse lorsque
+  le document ne donnait pas de titre explicite. Aucun contenu de recette n’a été inventé ou remplacé.
+</div>
+
+<section id="index">
+  <h2 class="section-title">Index</h2>
+  <ol class="index">
+    <li><a href="#r1">750g.com</a><span>750g.com</span></li>
+<li><a href="#r2">cidres-nicol.bzh</a><span>cidres-nicol.bzh</span></li>
+<li><a href="#r3">cuisine.journaldesfemmes.fr</a><span>cuisine.journaldesfemmes.fr</span></li>
+<li><a href="#r4">Carrot cake</a><span>cuisine.journaldesfemmes.fr</span></li>
+<li><a href="#r5">Tiramisu</a><span>cuisine.journaldesfemmes.fr</span></li>
+<li><a href="#r6">cuisineaz.com</a><span>cuisineaz.com</span></li>
+<li><a href="#r7">lacuisinedebernard.com</a><span>lacuisinedebernard.com</span></li>
+<li><a href="#r8">Le cake ultime au citron</a><span>lacuisinedebernard.com</span></li>
+<li><a href="#r9">lefooding.com</a><span>lefooding.com</span></li>
+<li><a href="#r10">Restaurant cuisine paris</a><span>lefooding.com</span></li>
+<li><a href="#r11">lesmetsdujour.com</a><span>lesmetsdujour.com</span></li>
+<li><a href="#r12">macuisinesante.com</a><span>macuisinesante.com</span></li>
+<li><a href="#r13">Pratique les astuces pour obtenir les crepes parfaites</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r14">Selection de desserts a la rhubarbe</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r15">Parfum de voyage destination hanoi</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r16">Creme de potimarron quinoa et cottage cheese</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r17">Creme de potiron chevre frais</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r18">Irish stew</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r19">Soupe dautomne chataigne potimarron dangele</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r20">Tarte feuilletee tomate pesto de roquette</a><span>madame.lefigaro.fr</span></li>
+<li><a href="#r21">marmiton.org</a><span>marmiton.org</span></li>
+<li><a href="#r22">mesrecettesfaciles.fr</a><span>mesrecettesfaciles.fr</span></li>
+<li><a href="#r23">papillesetpupilles.fr</a><span>papillesetpupilles.fr</span></li>
+<li><a href="#r24">quitoque.fr</a><span>quitoque.fr</span></li>
+<li><a href="#r25">New england clam chowder cape cod concours ariak%c3%a9</a><span>scally.typepad.com</span></li>
+<li><a href="#r26">Filet mignon de porc a la moutarde r74670</a><span>750g.com</span></li>
+<li><a href="#r27">Tiramisu r1535</a><span>750g.com</span></li>
+<li><a href="#r28">Cuisine voici recette de galette rois a lamande de cyril lignac merci cyril delicieuse</a><span>bibamagazine.fr</span></li>
+<li><a href="#r29">Pique nique idees de de salades faciles a faire hyper savoureuses</a><span>bibamagazine.fr</span></li>
+<li><a href="#r30">Voici recette de lauthentique savoureuse galette rois a frangipane de cyril lignac</a><span>bibamagazine.fr</span></li>
+<li><a href="#r31">cuisineaz.com</a><span>cuisineaz.com</span></li>
+<li><a href="#r32">cuisineaz.com</a><span>cuisineaz.com</span></li>
+<li><a href="#r33">Confiture d oranges d arlette</a><span>cuisineaz.com</span></li>
+<li><a href="#r34">Veloute de potimarron aux chataignes</a><span>cuisineaz.com</span></li>
+<li><a href="#r35">Salade d avocat au saumon</a><span>elle.fr</span></li>
+<li><a href="#r36">Confinement la fnac met en ligne livres numeriques gratuitement</a><span>elle.fr</span></li>
+<li><a href="#r37">Soupes de noel</a><span>elle.fr</span></li>
+<li><a href="#r38">Cmdn5irnqvp</a><span>instagram.com</span></li>
+<li><a href="#r39">C1zqttzlt6z</a><span>instagram.com</span></li>
+<li><a href="#r40">C2etdv iklw</a><span>instagram.com</span></li>
+<li><a href="#r41">C2uw4muo9xj</a><span>instagram.com</span></li>
+<li><a href="#r42">C2vrw5ltj37</a><span>instagram.com</span></li>
+<li><a href="#r43">C2xwaywopqf</a><span>instagram.com</span></li>
+<li><a href="#r44">C4c3fsdmw5d</a><span>instagram.com</span></li>
+<li><a href="#r45">C5eoaicislg</a><span>instagram.com</span></li>
+<li><a href="#r46">C7qr6hkmlfg</a><span>instagram.com</span></li>
+<li><a href="#r47">C7w1rf0t vm</a><span>instagram.com</span></li>
+<li><a href="#r48">Ck0 wzfqokk</a><span>instagram.com</span></li>
+<li><a href="#r49">Clg x45jdqm</a><span>instagram.com</span></li>
+<li><a href="#r50">Cnz0ef0rft</a><span>instagram.com</span></li>
+<li><a href="#r51">Cpfvub tez6</a><span>instagram.com</span></li>
+<li><a href="#r52">Cstkzawrtfk</a><span>instagram.com</span></li>
+<li><a href="#r53">Cwngqioobtt</a><span>instagram.com</span></li>
+<li><a href="#r54">La salade de lentilles au saumon fume</a><span>lacuisinedebernard.com</span></li>
+<li><a href="#r55">La jeune rue le projet gastronomique et design qui va changer paris</a><span>lexpress.fr</span></li>
+<li><a href="#r56">Porc effiloche pulled pork four</a><span>macuisinesante.com</span></li>
+<li><a href="#r57">Italiennes pour un repas comme au restaurant,</a><span>marieclaire.fr</span></li>
+<li><a href="#r58">Boisson fermentee promet faire ventre plat</a><span>mariefrance.fr</span></li>
+<li><a href="#r59">Notee sur marmiton cette recette de galette des rois traditionnelle est de loin la meilleure pour l epiphanie s4103661</a><span>marmiton.org</span></li>
+<li><a href="#r60">Cuisiner la lentille autrement</a><span>marmiton.org</span></li>
+<li><a href="#r61">Cheesecake maison facile le pas a pas</a><span>marmiton.org</span></li>
+<li><a href="#r62">Sucres ou sales toutes nos de flans</a><span>marmiton.org</span></li>
+<li><a href="#r63">Recette brick au thon et au poireau</a><span>marmiton.org</span></li>
+<li><a href="#r64">Recette cake a la banane facile et rapide</a><span>marmiton.org</span></li>
+<li><a href="#r65">Recette camembert pane au sesame</a><span>marmiton.org</span></li>
+<li><a href="#r66">Recette clam chowder creme aux palourdes de nouvelle angleterre</a><span>marmiton.org</span></li>
+<li><a href="#r67">Recette foie gras cuit au porto</a><span>marmiton.org</span></li>
+<li><a href="#r68">Recette lasagnes a la ricotta aux epinards et au mascarpone</a><span>marmiton.org</span></li>
+<li><a href="#r69">Recette soupe de potiron et chataigne</a><span>marmiton.org</span></li>
+<li><a href="#r70">Chili con carne</a><span>mesrecettesfaciles.fr</span></li>
+<li><a href="#r71">Soupe potimarron et chataignes</a><span>papillesetpupilles.fr</span></li>
+<li><a href="#r72">Courgettes carbonara</a><span>papillesetpupilles.fr</span></li>
+<li><a href="#r73">quitoque.fr</a><span>quitoque.fr</span></li>
+<li><a href="#r74">Buche facon foret noire biscuit roule</a><span>recetteshanane.com</span></li>
+<li><a href="#r75">Cid139349 recette des baklawas</a><span>routard.com</span></li>
+<li><a href="#r76">Creoles antillaise</a><span>vacances-location-martinique.com</span></li>
+  </ol>
+</section>
+
+<section id="recettes">
+  <h2 class="section-title">Recettes et sources</h2>
+  <div class="grid">
+    <article class="recipe-card" id="r1">
+      <div class="num">01</div>
+      <div class="card-body">
+        <h2>750g.com</h2>
+        <p class="source">750g.com</p>
+        <a class="recipe-link" href="https://750g.com" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r2">
+      <div class="num">02</div>
+      <div class="card-body">
+        <h2>cidres-nicol.bzh</h2>
+        <p class="source">cidres-nicol.bzh</p>
+        <a class="recipe-link" href="https://cidres-nicol.bzh" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r3">
+      <div class="num">03</div>
+      <div class="card-body">
+        <h2>cuisine.journaldesfemmes.fr</h2>
+        <p class="source">cuisine.journaldesfemmes.fr</p>
+        <a class="recipe-link" href="https://cuisine.journaldesfemmes.fr" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r4">
+      <div class="num">04</div>
+      <div class="card-body">
+        <h2>Carrot cake</h2>
+        <p class="source">cuisine.journaldesfemmes.fr</p>
+        <a class="recipe-link" href="https://cuisine.journaldesfemmes.fr/recette/3135744-carrot-cake" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r5">
+      <div class="num">05</div>
+      <div class="card-body">
+        <h2>Tiramisu</h2>
+        <p class="source">cuisine.journaldesfemmes.fr</p>
+        <a class="recipe-link" href="https://cuisine.journaldesfemmes.fr/recette/316093-tiramisu" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r6">
+      <div class="num">06</div>
+      <div class="card-body">
+        <h2>cuisineaz.com</h2>
+        <p class="source">cuisineaz.com</p>
+        <a class="recipe-link" href="https://cuisineaz.com" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r7">
+      <div class="num">07</div>
+      <div class="card-body">
+        <h2>lacuisinedebernard.com</h2>
+        <p class="source">lacuisinedebernard.com</p>
+        <a class="recipe-link" href="https://lacuisinedebernard.com" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r8">
+      <div class="num">08</div>
+      <div class="card-body">
+        <h2>Le cake ultime au citron</h2>
+        <p class="source">lacuisinedebernard.com</p>
+        <a class="recipe-link" href="https://lacuisinedebernard.com/le-cake-ultime-au-citron" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r9">
+      <div class="num">09</div>
+      <div class="card-body">
+        <h2>lefooding.com</h2>
+        <p class="source">lefooding.com</p>
+        <a class="recipe-link" href="https://lefooding.com" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r10">
+      <div class="num">10</div>
+      <div class="card-body">
+        <h2>Restaurant cuisine paris</h2>
+        <p class="source">lefooding.com</p>
+        <a class="recipe-link" href="https://lefooding.com/fr/restaurants/restaurant-cuisine-paris-3" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r11">
+      <div class="num">11</div>
+      <div class="card-body">
+        <h2>lesmetsdujour.com</h2>
+        <p class="source">lesmetsdujour.com</p>
+        <a class="recipe-link" href="https://lesmetsdujour.com" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r12">
+      <div class="num">12</div>
+      <div class="card-body">
+        <h2>macuisinesante.com</h2>
+        <p class="source">macuisinesante.com</p>
+        <a class="recipe-link" href="https://macuisinesante.com" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r13">
+      <div class="num">13</div>
+      <div class="card-body">
+        <h2>Pratique les astuces pour obtenir les crepes parfaites</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/cuisine/pratique-les-astuces-pour-obtenir-les-crepes-parfaites-020217-129497" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r14">
+      <div class="num">14</div>
+      <div class="card-body">
+        <h2>Selection de desserts a la rhubarbe</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/cuisine/selection-de-desserts-a-la-rhubarbe-080621-196784" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r15">
+      <div class="num">15</div>
+      <div class="card-body">
+        <h2>Parfum de voyage destination hanoi</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/evasion/parfum-de-voyage-destination-hanoi-061114-82541" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r16">
+      <div class="num">16</div>
+      <div class="card-body">
+        <h2>Creme de potimarron quinoa et cottage cheese</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/recettes/creme-de-potimarron-quinoa-et-cottage-cheese-260109-6865" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r17">
+      <div class="num">17</div>
+      <div class="card-body">
+        <h2>Creme de potiron chevre frais</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/recettes/creme-de-potiron-chevre-frais-091002-201963" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r18">
+      <div class="num">18</div>
+      <div class="card-body">
+        <h2>Irish stew</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/recettes/irish-stew-120302-198980" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r19">
+      <div class="num">19</div>
+      <div class="card-body">
+        <h2>Soupe dautomne chataigne potimarron dangele</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/recettes/soupe-dautomne-chataigne-potimarron-dangele-031215-109840" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r20">
+      <div class="num">20</div>
+      <div class="card-body">
+        <h2>Tarte feuilletee tomate pesto de roquette</h2>
+        <p class="source">madame.lefigaro.fr</p>
+        <a class="recipe-link" href="https://madame.lefigaro.fr/recettes/tarte-feuilletee-tomate-pesto-de-roquette-021109-202431" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r21">
+      <div class="num">21</div>
+      <div class="card-body">
+        <h2>marmiton.org</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://marmiton.org" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r22">
+      <div class="num">22</div>
+      <div class="card-body">
+        <h2>mesrecettesfaciles.fr</h2>
+        <p class="source">mesrecettesfaciles.fr</p>
+        <a class="recipe-link" href="https://mesrecettesfaciles.fr" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r23">
+      <div class="num">23</div>
+      <div class="card-body">
+        <h2>papillesetpupilles.fr</h2>
+        <p class="source">papillesetpupilles.fr</p>
+        <a class="recipe-link" href="https://papillesetpupilles.fr" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r24">
+      <div class="num">24</div>
+      <div class="card-body">
+        <h2>quitoque.fr</h2>
+        <p class="source">quitoque.fr</p>
+        <a class="recipe-link" href="https://quitoque.fr" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r25">
+      <div class="num">25</div>
+      <div class="card-body">
+        <h2>New england clam chowder cape cod concours ariak%c3%a9</h2>
+        <p class="source">scally.typepad.com</p>
+        <a class="recipe-link" href="https://scally.typepad.com/cest_moi_qui_lai_fait/2012/09/new-england-clam-chowder-cape-cod-concours-ariak%c3%a9.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r26">
+      <div class="num">26</div>
+      <div class="card-body">
+        <h2>Filet mignon de porc a la moutarde r74670</h2>
+        <p class="source">750g.com</p>
+        <a class="recipe-link" href="https://www.750g.com/filet-mignon-de-porc-a-la-moutarde-r74670.htm" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r27">
+      <div class="num">27</div>
+      <div class="card-body">
+        <h2>Tiramisu r1535</h2>
+        <p class="source">750g.com</p>
+        <a class="recipe-link" href="https://www.750g.com/tiramisu-r1535.htm" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r28">
+      <div class="num">28</div>
+      <div class="card-body">
+        <h2>Cuisine voici recette de galette rois a lamande de cyril lignac merci cyril delicieuse</h2>
+        <p class="source">bibamagazine.fr</p>
+        <a class="recipe-link" href="https://www.bibamagazine.fr/lifestyle/cuisine/cuisine-voici-recette-de-galette-rois-a-lamande-de-cyril-lignac-merci-cyril-delicieuse-164581.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r29">
+      <div class="num">29</div>
+      <div class="card-body">
+        <h2>Pique nique idees de de salades faciles a faire hyper savoureuses</h2>
+        <p class="source">bibamagazine.fr</p>
+        <a class="recipe-link" href="https://www.bibamagazine.fr/lifestyle/cuisine/pique-nique-idees-de-recettes-de-salades-faciles-a-faire-hyper-savoureuses-182934.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r30">
+      <div class="num">30</div>
+      <div class="card-body">
+        <h2>Voici recette de lauthentique savoureuse galette rois a frangipane de cyril lignac</h2>
+        <p class="source">bibamagazine.fr</p>
+        <a class="recipe-link" href="https://www.bibamagazine.fr/lifestyle/cuisine/voici-recette-de-lauthentique-savoureuse-galette-rois-a-frangipane-de-cyril-lignac-163827.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r31">
+      <div class="num">31</div>
+      <div class="card-body">
+        <h2>cuisineaz.com</h2>
+        <p class="source">cuisineaz.com</p>
+        <a class="recipe-link" href="https://www.cuisineaz.com/diaporamas/15-plats-d-hiver-vegetariens-3865/interne/recette/15.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r32">
+      <div class="num">32</div>
+      <div class="card-body">
+        <h2>cuisineaz.com</h2>
+        <p class="source">cuisineaz.com</p>
+        <a class="recipe-link" href="https://www.cuisineaz.com/diaporamas/15-recettes-de-desserts-de-noel-gastronomiques-3771/interne/1.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r33">
+      <div class="num">33</div>
+      <div class="card-body">
+        <h2>Confiture d oranges d arlette</h2>
+        <p class="source">cuisineaz.com</p>
+        <a class="recipe-link" href="https://www.cuisineaz.com/recettes/confiture-d-oranges-d-arlette-8757.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r34">
+      <div class="num">34</div>
+      <div class="card-body">
+        <h2>Veloute de potimarron aux chataignes</h2>
+        <p class="source">cuisineaz.com</p>
+        <a class="recipe-link" href="https://www.cuisineaz.com/recettes/veloute-de-potimarron-aux-chataignes-54152.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r35">
+      <div class="num">35</div>
+      <div class="card-body">
+        <h2>Salade d avocat au saumon</h2>
+        <p class="source">elle.fr</p>
+        <a class="recipe-link" href="https://www.elle.fr/elle-a-table/recettes-de-cuisine/salade-d-avocat-au-saumon-1904528" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r36">
+      <div class="num">36</div>
+      <div class="card-body">
+        <h2>Confinement la fnac met en ligne livres numeriques gratuitement</h2>
+        <p class="source">elle.fr</p>
+        <a class="recipe-link" href="https://www.elle.fr/loisirs/livres/news/confinement-la-fnac-met-en-ligne-500-livres-numeriques-gratuitement-3862221" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r37">
+      <div class="num">37</div>
+      <div class="card-body">
+        <h2>Soupes de noel</h2>
+        <p class="source">elle.fr</p>
+        <a class="recipe-link" href="https://www.elle.fr/noel/cuisine/menus-de-noel/entrees-de-noel/soupes-de-noel" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r38">
+      <div class="num">38</div>
+      <div class="card-body">
+        <h2>Cmdn5irnqvp</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/p/cmdn5irnqvp" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r39">
+      <div class="num">39</div>
+      <div class="card-body">
+        <h2>C1zqttzlt6z</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c1zqttzlt6z" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r40">
+      <div class="num">40</div>
+      <div class="card-body">
+        <h2>C2etdv iklw</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c2etdv-iklw" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r41">
+      <div class="num">41</div>
+      <div class="card-body">
+        <h2>C2uw4muo9xj</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c2uw4muo9xj" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r42">
+      <div class="num">42</div>
+      <div class="card-body">
+        <h2>C2vrw5ltj37</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c2vrw5ltj37" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r43">
+      <div class="num">43</div>
+      <div class="card-body">
+        <h2>C2xwaywopqf</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c2xwaywopqf" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r44">
+      <div class="num">44</div>
+      <div class="card-body">
+        <h2>C4c3fsdmw5d</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c4c3fsdmw5d" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r45">
+      <div class="num">45</div>
+      <div class="card-body">
+        <h2>C5eoaicislg</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c5eoaicislg" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r46">
+      <div class="num">46</div>
+      <div class="card-body">
+        <h2>C7qr6hkmlfg</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c7qr6hkmlfg" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r47">
+      <div class="num">47</div>
+      <div class="card-body">
+        <h2>C7w1rf0t vm</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/c7w1rf0t-vm" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r48">
+      <div class="num">48</div>
+      <div class="card-body">
+        <h2>Ck0 wzfqokk</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/ck0-wzfqokk" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r49">
+      <div class="num">49</div>
+      <div class="card-body">
+        <h2>Clg x45jdqm</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/clg-x45jdqm" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r50">
+      <div class="num">50</div>
+      <div class="card-body">
+        <h2>Cnz0ef0rft</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/cnz0ef0rft_" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r51">
+      <div class="num">51</div>
+      <div class="card-body">
+        <h2>Cpfvub tez6</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/cpfvub_tez6" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r52">
+      <div class="num">52</div>
+      <div class="card-body">
+        <h2>Cstkzawrtfk</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/cstkzawrtfk" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r53">
+      <div class="num">53</div>
+      <div class="card-body">
+        <h2>Cwngqioobtt</h2>
+        <p class="source">instagram.com</p>
+        <a class="recipe-link" href="https://www.instagram.com/reel/cwngqioobtt" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r54">
+      <div class="num">54</div>
+      <div class="card-body">
+        <h2>La salade de lentilles au saumon fume</h2>
+        <p class="source">lacuisinedebernard.com</p>
+        <a class="recipe-link" href="https://www.lacuisinedebernard.com/2015/08/la-salade-de-lentilles-au-saumon-fume.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r55">
+      <div class="num">55</div>
+      <div class="card-body">
+        <h2>La jeune rue le projet gastronomique et design qui va changer paris</h2>
+        <p class="source">lexpress.fr</p>
+        <a class="recipe-link" href="https://www.lexpress.fr/styles/saveurs/la-jeune-rue-le-projet-gastronomique-et-design-qui-va-changer-paris_1503184.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r56">
+      <div class="num">56</div>
+      <div class="card-body">
+        <h2>Porc effiloche pulled pork four</h2>
+        <p class="source">macuisinesante.com</p>
+        <a class="recipe-link" href="https://www.macuisinesante.com/recipe-items/porc-effiloche-pulled-pork-four" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r57">
+      <div class="num">57</div>
+      <div class="card-body">
+        <h2>Italiennes pour un repas comme au restaurant,</h2>
+        <p class="source">marieclaire.fr</p>
+        <a class="recipe-link" href="https://www.marieclaire.fr/cuisine/20-recettes-italiennes-pour-un-repas-comme-au-restaurant,1372011.asp" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r58">
+      <div class="num">58</div>
+      <div class="card-body">
+        <h2>Boisson fermentee promet faire ventre plat</h2>
+        <p class="source">mariefrance.fr</p>
+        <a class="recipe-link" href="https://www.mariefrance.fr/minceur/boisson-fermentee-promet-faire-ventre-plat-494675.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r59">
+      <div class="num">59</div>
+      <div class="card-body">
+        <h2>Notee sur marmiton cette recette de galette des rois traditionnelle est de loin la meilleure pour l epiphanie s4103661</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/epiphanie/notee-4-9-5-sur-marmiton-cette-recette-de-galette-des-rois-traditionnelle-est-de-loin-la-meilleure-pour-l-epiphanie-s4103661.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r60">
+      <div class="num">60</div>
+      <div class="card-body">
+        <h2>Cuisiner la lentille autrement</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/album1317469/cuisiner-la-lentille-autrement-0.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r61">
+      <div class="num">61</div>
+      <div class="card-body">
+        <h2>Cheesecake maison facile le pas a pas</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/album1324554/cheesecake-maison-facile-le-pas-a-pas-0.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r62">
+      <div class="num">62</div>
+      <div class="card-body">
+        <h2>Sucres ou sales toutes nos de flans</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/album1358890/sucres-ou-sales-toutes-nos-recettes-de-flans-0.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r63">
+      <div class="num">63</div>
+      <div class="card-body">
+        <h2>Recette brick au thon et au poireau</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_brick-au-thon-et-au-poireau_29421.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r64">
+      <div class="num">64</div>
+      <div class="card-body">
+        <h2>Recette cake a la banane facile et rapide</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_cake-a-la-banane-facile-et-rapide_22822.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r65">
+      <div class="num">65</div>
+      <div class="card-body">
+        <h2>Recette camembert pane au sesame</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_camembert-pane-au-sesame_383431.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r66">
+      <div class="num">66</div>
+      <div class="card-body">
+        <h2>Recette clam chowder creme aux palourdes de nouvelle angleterre</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_clam-chowder-creme-aux-palourdes-de-nouvelle-angleterre_51181.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r67">
+      <div class="num">67</div>
+      <div class="card-body">
+        <h2>Recette foie gras cuit au porto</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_foie-gras-cuit-au-porto_30113.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r68">
+      <div class="num">68</div>
+      <div class="card-body">
+        <h2>Recette lasagnes a la ricotta aux epinards et au mascarpone</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_lasagnes-a-la-ricotta-aux-epinards-et-au-mascarpone_35698.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r69">
+      <div class="num">69</div>
+      <div class="card-body">
+        <h2>Recette soupe de potiron et chataigne</h2>
+        <p class="source">marmiton.org</p>
+        <a class="recipe-link" href="https://www.marmiton.org/recettes/recette_soupe-de-potiron-et-chataigne_33268.aspx" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r70">
+      <div class="num">70</div>
+      <div class="card-body">
+        <h2>Chili con carne</h2>
+        <p class="source">mesrecettesfaciles.fr</p>
+        <a class="recipe-link" href="https://www.mesrecettesfaciles.fr/recipe/chili-con-carne" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r71">
+      <div class="num">71</div>
+      <div class="card-body">
+        <h2>Soupe potimarron et chataignes</h2>
+        <p class="source">papillesetpupilles.fr</p>
+        <a class="recipe-link" href="https://www.papillesetpupilles.fr/2010/12/soupe-potimarron-et-chataignes.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r72">
+      <div class="num">72</div>
+      <div class="card-body">
+        <h2>Courgettes carbonara</h2>
+        <p class="source">papillesetpupilles.fr</p>
+        <a class="recipe-link" href="https://www.papillesetpupilles.fr/2016/06/courgettes-carbonara.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r73">
+      <div class="num">73</div>
+      <div class="card-body">
+        <h2>quitoque.fr</h2>
+        <p class="source">quitoque.fr</p>
+        <a class="recipe-link" href="https://www.quitoque.fr/blog/article/146" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r74">
+      <div class="num">74</div>
+      <div class="card-body">
+        <h2>Buche facon foret noire biscuit roule</h2>
+        <p class="source">recetteshanane.com</p>
+        <a class="recipe-link" href="https://www.recetteshanane.com/2014/12/buche-facon-foret-noire-biscuit-roule.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r75">
+      <div class="num">75</div>
+      <div class="card-body">
+        <h2>Cid139349 recette des baklawas</h2>
+        <p class="source">routard.com</p>
+        <a class="recipe-link" href="https://www.routard.com/contenu-dossier/cid139349-recette-des-baklawas.html" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+<article class="recipe-card" id="r76">
+      <div class="num">76</div>
+      <div class="card-body">
+        <h2>Creoles antillaise</h2>
+        <p class="source">vacances-location-martinique.com</p>
+        <a class="recipe-link" href="https://www.vacances-location-martinique.com/martinique/recettes-creoles-antillaise" target="_blank" rel="noopener noreferrer">Voir la recette / la source ↗</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <p><strong>76 liens conservés.</strong> Les liens ouvrent les pages originales dans un nouvel onglet.</p>
+  <p>Document construit à partir du fichier fourni, sans modification des adresses sources.</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Analyse des Favoris Chrome</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+
+h1 {
+    color: #333;
+}
+
+#dropZone {
+    border: 2px dashed #888;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 20px;
+    background: #fafafa;
+}
+
+input[type=file] {
+    margin-top: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+th {
+    background: #f0f0f0;
+}
+
+tr:nth-child(even) {
+    background: #f8f8f8;
+}
+
+#search {
+    width: 300px;
+    padding: 6px;
+}
+
+button {
+    padding: 8px 12px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.stats {
+    margin-top: 15px;
+    font-weight: bold;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Analyse des favoris Chrome</h1>
+
+<div id="dropZone">
+    Déposez votre fichier bookmarks.html ici
+    <br><br>
+    ou
+    <br><br>
+    <input type="file" id="fileInput" accept=".html">
+</div>
+
+<div class="stats" id="stats"></div>
+
+<input type="text" id="search" placeholder="Recherche...">
+
+<button onclick="exportCSV()">Exporter CSV</button>
+
+<table id="resultTable">
+    <thead>
+        <tr>
+            <th>Site</th>
+            <th>Occurrences</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+
+let currentData = [];
+
+document.getElementById('fileInput')
+    .addEventListener('change', e => {
+        loadFile(e.target.files[0]);
+    });
+
+document.getElementById('search')
+    .addEventListener('input', filterTable);
+
+const dropZone = document.getElementById('dropZone');
+
+dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+});
+
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+
+    if (e.dataTransfer.files.length > 0) {
+        loadFile(e.dataTransfer.files[0]);
+    }
+});
+
+function loadFile(file)
+{
+    const reader = new FileReader();
+
+    reader.onload = function(event)
+    {
+        analyseBookmarks(event.target.result);
+    };
+
+    reader.readAsText(file);
+}
+
+function analyseBookmarks(html)
+{
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+
+    const links = doc.querySelectorAll("a");
+
+    const domains = {};
+
+    links.forEach(link => {
+
+        let href = link.getAttribute("href");
+
+        if (!href)
+            return;
+
+        if (href.startsWith("javascript:"))
+            return;
+
+        try {
+
+
+
+
+href = href.replace(/%20ADD_DATE=\d+/i, "");
+
+const url = new URL(href);
+
+let page =
+    url.hostname.toLowerCase() +
+    url.pathname;
+
+page = page.replace(/\/$/, "");
+
+domains[page] =
+    (domains[page] || 0) + 1;
+
+
+
+
+        } catch(e) {
+        }
+    });
+
+    currentData = Object.entries(domains)
+        .map(([site,count]) => ({site,count}))
+        .sort((a,b) => b.count - a.count);
+
+    renderTable(currentData);
+
+    document.getElementById("stats").innerHTML =
+        currentData.length + " sites uniques trouvés";
+}
+
+function renderTable(data)
+{
+    const tbody = document.querySelector("#resultTable tbody");
+
+    tbody.innerHTML = "";
+
+    data.forEach(row => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML =
+            `<td>${row.site}</td>
+             <td>${row.count}</td>`;
+
+        tbody.appendChild(tr);
+    });
+}
+
+function filterTable()
+{
+    const search =
+        document.getElementById("search")
+        .value
+        .toLowerCase();
+
+    const filtered =
+        currentData.filter(x =>
+            x.site.includes(search));
+
+    renderTable(filtered);
+}
+
+function exportCSV()
+{
+    let csv = "Site;Occurrences\n";
+
+    currentData.forEach(row => {
+        csv += `${row.site};${row.count}\n`;
+    });
+
+    const blob = new Blob(
+        [csv],
+        {type:"text/csv;charset=utf-8;"}
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+
+    link.download = "sites_favoris.csv";
+
+    link.click();
+}
+
+</script>
+
+</body>
+</html>

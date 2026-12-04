@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudHub — Disque virtuel</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--blue:#2864dc;--green:#16845b;--orange:#c47b19;--shadow:0 8px 28px rgba(22,34,51,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{background:#15243b;color:#fff;padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:#2e65d5;display:grid;place-items:center;font-size:22px}
+h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:#c4d0e2;font-size:12px}.header-actions{display:flex;gap:9px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:600;cursor:pointer;font-size:13px}
+.primary{background:var(--blue);color:white}.ghost{background:#ffffff18;color:white;border:1px solid #ffffff30}
+main{max-width:1240px;margin:24px auto;padding:0 20px}.notice{background:#fff8e8;border:1px solid #f1dfb6;color:#775117;padding:11px 14px;border-radius:10px;margin-bottom:18px;font-size:12px}
+.summary{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.card{padding:17px}.eyebrow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.big{font-size:27px;font-weight:750;margin:6px 0}.sub{color:var(--muted);font-size:12px}
+.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0 7px}.progress span{display:block;height:100%;background:var(--blue);border-radius:20px}
+.split{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.panel-head{padding:16px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-head h2{font-size:15px;margin:0}.tree{padding:10px}.tree-row{display:flex;align-items:center;gap:9px;padding:10px 9px;border-radius:9px;cursor:pointer}.tree-row:hover,.tree-row.active{background:#edf3ff}.tree-row .name{flex:1;min-width:0}.tree-row small{color:var(--muted);font-size:11px}.tree-row .chev{color:#98a2b3;width:12px}.children{margin-left:23px;border-left:1px solid var(--line);padding-left:7px}.provider-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.provider{padding:14px 16px;border-bottom:1px solid var(--line)}.provider:last-child{border:0}.provider-top{display:flex;align-items:center;gap:10px}.provider-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px}.provider-title{flex:1;font-weight:700}.status{font-size:10px;padding:4px 7px;border-radius:20px;background:#f2f4f7;color:#667085}.status.connected{background:#e8f6ef;color:#16734d}.provider-meta{margin:9px 0 7px 44px;font-size:11px;color:var(--muted)}.mini-progress{height:5px;background:#edf0f5;border-radius:10px;margin:0 0 9px 44px;overflow:hidden}.mini-progress span{height:100%;display:block;background:#6b8fe1}.provider-actions{margin-left:44px;display:flex;gap:7px}.small-btn{padding:6px 9px;background:#f1f4f9;color:#334155;font-size:11px}.small-btn.blue{background:#eaf0ff;color:#2455bd}
+.content{min-height:420px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.crumb{color:var(--muted);font-size:12px}.crumb strong{color:var(--ink)}.file-table{width:100%;border-collapse:collapse}.file-table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:12px 16px;border-bottom:1px solid var(--line)}.file-table td{padding:13px 16px;border-bottom:1px solid #eef1f5}.file-table tr:last-child td{border:0}.file-name{display:flex;align-items:center;gap:10px;font-weight:600}.file-icon{font-size:18px}.muted{color:var(--muted);font-size:12px}.empty{text-align:center;padding:45px 20px;color:var(--muted)}
+.modal-back{position:fixed;inset:0;background:#10182880;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal{background:white;border-radius:15px;padding:22px;width:min(480px,100%);box-shadow:0 20px 70px #0003}.modal h3{margin:0 0 7px}.modal p{color:var(--muted);font-size:13px}.field{display:grid;gap:5px;margin:12px 0}.field label{font-size:12px;font-weight:650}.field input,.field select{width:100%;padding:10px;border:1px solid #d6dce5;border-radius:8px;font:inherit}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.secondary{background:#eef1f5;color:#344054}.danger{background:#fff0ef;color:#b42318}
+footer{max-width:1240px;margin:18px auto 30px;padding:0 20px;color:var(--muted);font-size:11px}
+@media(max-width:800px){.summary{grid-template-columns:1fr 1fr}.summary .card:first-child{grid-column:1/-1}.layout{grid-template-columns:1fr}header{padding:16px 18px}main{padding:0 12px}.file-table th:nth-child(3),.file-table td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">☁</div><div><h1>CloudHub</h1><p>Mon disque virtuel multi-cloud</p></div></div>
+ <div class="header-actions"><button class="ghost" id="exportBtn">Exporter la configuration</button><button class="primary" id="addBtn">＋ Ajouter un espace</button></div>
+</header>
+<main>
+ <div class="notice"><strong>Prototype d'interface :</strong> les espaces, capacités et arborescences sont mémorisés dans ce navigateur. Les connexions réelles aux fournisseurs nécessitent l'activation de leurs API et un serveur OAuth sécurisé ; aucun mot de passe ni jeton d'accès n'est enregistré dans cette page.</div>
+ <section class="summary">
+  <div class="card"><div class="eyebrow">Capacité cumulée déclarée</div><div class="big" id="totalCapacity">—</div><div class="progress"><span id="totalBar" style="width:0%"></span></div><div class="split"><span id="totalUsed">— utilisés</span><span id="totalFree">— disponibles</span></div></div>
+  <div class="card"><div class="eyebrow">Espaces de stockage</div><div class="big" id="spaceCount">0</div><div class="sub" id="connectedCount">Aucun fournisseur connecté</div></div>
+  <div class="card"><div class="eyebrow">Dossiers référencés</div><div class="big" id="folderCount">0</div><div class="sub">Dans les arborescences enregistrées</div></div>
+ </section>
+ <section class="layout">
+  <aside class="panel">
+   <div class="panel-head"><h2>Arborescence virtuelle</h2><button class="small-btn" id="refreshBtn">Actualiser</button></div>
+   <div class="tree" id="tree"></div>
+   <div class="panel-head"><h2>Fournisseurs</h2><button class="small-btn blue" id="manageBtn">Gérer</button></div>
+   <div id="providers"></div>
+  </aside>
+  <section class="panel content">
+   <div class="panel-head"><div><div class="crumb" id="breadcrumb">CloudHub / <strong>Tous les espaces</strong></div><h2 id="viewTitle" style="margin-top:5px">Vue d'ensemble des fichiers</h2></div><div class="toolbar"><button class="small-btn" id="newFolderBtn">＋ Dossier</button></div></div>
+   <div id="fileView"></div>
+  </section>
+ </section>
+</main>
+<footer>CloudHub — les tailles affichées sont des valeurs de démonstration ou saisies manuellement tant que les API fournisseurs ne sont pas raccordées. Les données de configuration restent dans le stockage local de ce navigateur.</footer>
+
+<div class="modal-back" id="modalBack"><div class="modal"><h3 id="modalTitle">Ajouter un espace</h3><p id="modalIntro">Enregistrez un espace cloud dans votre disque virtuel.</p><div id="modalFields"></div><div class="modal-actions"><button class="secondary" id="cancelModal">Annuler</button><button class="primary" id="saveModal">Enregistrer</button></div></div></div>
+<script>
+const KEY='cloudhub.spaces.v1';
+const catalog=[
+ {id:'dropbox',name:'Dropbox',short:'D',color:'#1769d2',capacity:2},
+ {id:'gdrive',name:'Google Drive',short:'G',color:'#16a05d',capacity:15},
+ {id:'onedrive',name:'OneDrive',short:'O',color:'#1673c9',capacity:5},
+ {id:'mega',name:'MEGA',short:'M',color:'#d92735',capacity:20},
+ {id:'kdrive',name:'kDrive',short:'k',color:'#6846c7',capacity:15},
+ {id:'pcloud',name:'pCloud',short:'p',color:'#e5a126',capacity:10},
+ {id:'proton',name:'Proton Drive',short:'P',color:'#6d5ce7',capacity:5},
+ {id:'icedrive',name:'Icedrive',short:'i',color:'#299bb8',capacity:10},
+ {id:'box',name:'Box',short:'B',color:'#1764c0',capacity:10}
+];
+const demo=[
+ {id:'dropbox',capacity:2,used:1.2,connected:false,folders:[{name:'Documents',size:.45,children:[]},{name:'Voyages',size:.5,children:[{name:'Italie',size:.2,children:[]},{name:'France',size:.3,children:[]}]},{name:'HUB GPX',size:.25,children:[{name:'Traces réalisées',size:.15,children:[]},{name:'Projets',size:.1,children:[]}]}]},
+ {id:'gdrive',capacity:15,used:8.4,connected:false,folders:[{name:'Photos',size:6.2,children:[]},{name:'Archives',size:1.4,children:[]},{name:'Documents',size:.8,children:[]}]},
+ {id:'onedrive',capacity:5,used:2.1,connected:false,folders:[{name:'Personnel',size:1.4,children:[]},{name:'Partage',size:.7,children:[]}]}
+];
+let spaces=load(),selected='all',currentPath=[];
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||demo}catch(e){return demo}}
+function save(){localStorage.setItem(KEY,JSON.stringify(spaces));render()}
+function provider(id){return catalog.find(p=>p.id===id)||{id,name:id,short:'?',color:'#667085'}}
+function fmt(n){return n>=1000?(n/1000).toFixed(1)+' To':n.toFixed(n%1?1:0)+' Go'}
+function pct(s){return s.capacity?Math.min(100,s.used/s.capacity*100):0}
+function sumFolders(a){return a.reduce((n,f)=>n+(f.size||0)+sumFolders(f.children||[]),0)}
+function totalFolders(a){return a.reduce((n,f)=>n+1+totalFolders(f.children||[]),0)}
+function render(){
+ const cap=spaces.reduce((n,s)=>n+(+s.capacity||0),0),used=spaces.reduce((n,s)=>n+(+s.used||0),0);
+ document.getElementById('totalCapacity').textContent=fmt(cap);
+ document.getElementById('totalUsed').textContent=fmt(used)+' utilisés';
+ document.getElementById('totalFree').textContent=fmt(Math.max(0,cap-used))+' disponibles';
+ document.getElementById('totalBar').style.width=(cap?Math.min(100,used/cap*100):0)+'%';
+ document.getElementById('spaceCount').textContent=spaces.length;
+ document.getElementById('connectedCount').textContent=spaces.filter(s=>s.connected).length+' connexion(s) active(s) déclarée(s)';
+ document.getElementById('folderCount').textContent=spaces.reduce((n,s)=>n+totalFolders(s.folders||[]),0);
+ renderTree();renderProviders();renderFiles();
+}
+function renderTree(){
+ let html=`<div class="tree-row ${selected==='all'?'active':''}" data-select="all"><span>▦</span><span class="name">Tous les espaces</span><small>${spaces.length}</small></div>`;
+ spaces.forEach(s=>{let p=provider(s.id);html+=`<div class="tree-row ${selected===s.id?'active':''}" data-select="${s.id}"><span class="provider-dot" style="background:${p.color}"></span><span class="name">${p.name}</span><small>${fmt(s.used)} / ${fmt(s.capacity)}</small></div>`});
+ document.getElementById('tree').innerHTML=html;
+ document.querySelectorAll('[data-select]').forEach(el=>el.onclick=()=>{selected=el.dataset.select;currentPath=[];render()});
+}
+function renderProviders(){
+ document.getElementById('providers').innerHTML=spaces.map(s=>{let p=provider(s.id);return `<div class="provider"><div class="provider-top"><div class="provider-icon" style="background:${p.color}18;color:${p.color}">${p.short}</div><div class="provider-title">${p.name}</div><span class="status ${s.connected?'connected':''}">${s.connected?'Connecté':'À connecter'}</span></div><div class="provider-meta">${fmt(s.used)} utilisés sur ${fmt(s.capacity)} · ${fmt(Math.max(0,s.capacity-s.used))} libres</div><div class="mini-progress"><span style="width:${pct(s)}%"></span></div><div class="provider-actions"><button class="small-btn blue" data-connect="${s.id}">${s.connected?'Détails connexion':'Connecter'}</button><button class="small-btn" data-edit="${s.id}">Capacité / dossiers</button><button class="small-btn" data-remove="${s.id}">Retirer</button></div></div>`}).join('')||'<div class="empty">Aucun espace enregistré.<br>Ajoutez votre premier fournisseur.</div>';
+ document.querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>connectInfo(b.dataset.connect));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSpace(b.dataset.edit));
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeSpace(b.dataset.remove));
+}
+function renderFiles(){
+ const chosen=selected==='all'?spaces:spaces.filter(s=>s.id===selected);
+ document.getElementById('breadcrumb').innerHTML='CloudHub / <strong>'+(selected==='all'?'Tous les espaces':provider(selected).name)+'</strong>';
+ document.getElementById('viewTitle').textContent=selected==='all'?'Espaces de stockage':provider(selected).name;
+ let rows=[];
+ chosen.forEach(s=>(s.folders||[]).forEach(f=>rows.push({name:f.name,size:f.size||0,provider:provider(s.id).name,id:s.id,type:'folder'})));
+ document.getElementById('fileView').innerHTML=rows.length?`<table class="file-table"><thead><tr><th>Nom</th><th>Fournisseur</th><th>Taille référencée</th></tr></thead><tbody>${rows.map(r=>`<tr><td><div class="file-name"><span class="file-icon">📁</span>${r.name}</div></td><td class="muted">${r.provider}</td><td>${fmt(r.size)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun dossier à afficher.</div>';
+}
+function openModal(title,intro,fields,onSave){document.getElementById('modalTitle').textContent=title;document.getElementById('modalIntro').textContent=intro;document.getElementById('modalFields').innerHTML=fields;document.getElementById('modalBack').style.display='flex';document.getElementById('saveModal').onclick=()=>{if(onSave()!==false)closeModal()}}
+function closeModal(){document.getElementById('modalBack').style.display='none'}
+document.getElementById('cancelModal').onclick=closeModal;
+document.getElementById('addBtn').onclick=()=>{
+ const available=catalog.filter(p=>!spaces.some(s=>s.id===p.id));
+ if(!available.length){alert('Tous les fournisseurs proposés sont déjà enregistrés.');return}
+ openModal('Ajouter un espace cloud','Choisissez un fournisseur et indiquez son quota. La connexion technique pourra être activée ensuite.',`<div class="field"><label>Fournisseur</label><select id="providerSelect">${available.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div><div class="field"><label>Capacité totale (Go)</label><input id="capacityInput" type="number" min="0.1" step="0.1" value="${available[0].capacity}"></div><div class="field"><label>Espace déjà utilisé (Go)</label><input id="usedInput" type="number" min="0" step="0.1" value="0"></div>`,()=>{
+ let id=document.getElementById('providerSelect').value,capacity=+document.getElementById('capacityInput').value,used=+document.getElementById('usedInput').value;
+ if(!(capacity>0)||used<0||used>capacity){alert('Vérifiez les capacités saisies.');return false}
+ spaces.push({id,capacity,used,connected:false,folders:[]});selected=id;currentPath=[];save();
+ });
+};
+function connectInfo(id){
+ let p=provider(id);
+ openModal('Connexion à '+p.name,'La connexion réelle passe par OAuth : autorisation sur le site du fournisseur, retour vers le serveur local, puis stockage sécurisé du jeton côté serveur.',`<div class="notice">Cette maquette ne demande jamais votre mot de passe cloud. Pour activer ce bouton, il faudra raccorder le serveur OAuth et les API de ${p.name}.</div><div class="field"><label>État de démonstration</label><select id="connectState"><option value="false">Non connecté</option><option value="true">Marquer comme connecté (simulation uniquement)</option></select></div>`,()=>{let s=spaces.find(x=>x.id===id);s.connected=document.getElementById('connectState').value==='true';save()});
+}
+function editSpace(id){
+ let s=spaces.find(x=>x.id===id);
+ openModal('Paramètres — '+provider(id).name,'Les valeurs saisies ici sont mémorisées localement. Elles seront remplacées par les données réelles après raccordement API.',`<div class="field"><label>Capacité totale (Go)</label><input id="capacityInput" type="number" min="0.1" step="0.1" value="${s.capacity}"></div><div class="field"><label>Espace utilisé (Go)</label><input id="usedInput" type="number" min="0" step="0.1" value="${s.used}"></div>`,()=>{let c=+document.getElementById('capacityInput').value,u=+document.getElementById('usedInput').value;if(!(c>0)||u<0||u>c){alert('Valeurs incorrectes.');return false}s.capacity=c;s.used=u;save()});
+}
+function removeSpace(id){if(confirm('Retirer '+provider(id).name+' de la vue virtuelle ? Les fichiers dans le cloud ne seront pas supprimés.')){spaces=spaces.filter(s=>s.id!==id);if(selected===id)selected='all';save()}}
+document.getElementById('newFolderBtn').onclick=()=>{
+ if(selected==='all'){alert('Sélectionnez d’abord un fournisseur dans l’arborescence.');return}
+ openModal('Créer un dossier (catalogue local)','Ajoute un dossier à l’arborescence mémorisée. Cela ne crée pas encore le dossier dans le cloud.',`<div class="field"><label>Nom du dossier</label><input id="folderName" placeholder="Ex. : Voyages 2027"></div><div class="field"><label>Taille référencée (Go)</label><input id="folderSize" type="number" min="0" step="0.01" value="0"></div>`,()=>{let n=document.getElementById('folderName').value.trim(),z=+document.getElementById('folderSize').value;if(!n||z<0){alert('Nom ou taille incorrects.');return false}spaces.find(s=>s.id===selected).folders.push({name:n,size:z,children:[]});save()});
+};
+document.getElementById('refreshBtn').onclick=()=>render();
+document.getElementById('manageBtn').onclick=()=>document.getElementById('addBtn').click();
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),spaces},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cloudhub-configuration.json';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script>
+</body>
+</html>

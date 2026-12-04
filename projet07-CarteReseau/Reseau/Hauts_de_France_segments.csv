@@ -1,0 +1,22 @@
+﻿origine;destination;type
+Paris-Nord;Creil;TER
+Creil;Longueau (Amiens);TER
+Longueau (Amiens);Abbeville;TER
+Abbeville;Boulogne-Ville;TER
+Boulogne-Ville;Calais-Ville;TER
+Calais-Ville;Dunkerque;TER
+Longueau (Amiens);Arras;TER
+Arras;Douai;TER
+Douai;Lille-Flandres;TER
+Douai;Valenciennes;TER
+Lille-Flandres;Hazebrouck;TER
+Hazebrouck;Dunkerque;TER
+Hazebrouck;Calais-Ville;TER
+Lille-Flandres;Tourcoing;TER
+Tourcoing;Roubaix;TER
+Lille-Flandres;Lens;TER
+Lens;Béthune;TER
+Béthune;Hazebrouck;TER
+Lille-Europe;Calais-Fréthun;TGV
+Calais-Fréthun;Calais;TGV
+Paris-Nord;Lille-Europe;TGV

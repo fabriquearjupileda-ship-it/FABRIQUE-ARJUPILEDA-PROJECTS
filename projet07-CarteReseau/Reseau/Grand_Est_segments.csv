@@ -1,0 +1,29 @@
+﻿origine;destination;type
+Paris-Est;Châlons-en-Champagne;TER
+Châlons-en-Champagne;Vitry-le-François;TER
+Vitry-le-François;Saint-Dizier;TER
+Saint-Dizier;Bar-le-Duc;TER
+Bar-le-Duc;Commercy;TER
+Commercy;Toul;TER
+Toul;Nancy;TER
+Nancy;Lunéville;TER
+Lunéville;Sarrebourg;TER
+Sarrebourg;Saverne;TER
+Saverne;Strasbourg;TER
+Nancy;Metz;TER
+Metz;Thionville;TER
+Thionville;Luxembourg;TER
+Metz;Forbach;TER
+Forbach;Sarrebruck;TER
+Strasbourg;Sélestat;TER
+Sélestat;Colmar;TER
+Colmar;Mulhouse;TER
+Mulhouse;Saint-Louis;TER
+Dijon;Culmont-Chalindrey;TER
+Culmont-Chalindrey;Vesoul;TER
+Vesoul;Belfort;TER
+Belfort;Mulhouse;TER
+Paris-Est;Champagne-Ardenne TGV;TGV
+Champagne-Ardenne TGV;Meuse TGV;TGV
+Meuse TGV;Lorraine TGV;TGV
+Lorraine TGV;Strasbourg;TGV

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Rotation de Sites Web</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    font-family: Arial, sans-serif;
+}
+
+#leftPanel {
+    width: 350px;
+    padding: 15px;
+    border-right: 1px solid #ccc;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+#urlList {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    font-family: Consolas, monospace;
+}
+
+#controls {
+    margin-top: 10px;
+}
+
+button {
+    margin: 3px;
+    padding: 8px 12px;
+}
+
+#status {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+#rightPanel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#currentUrl {
+    padding: 10px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ccc;
+    word-break: break-all;
+}
+
+iframe {
+    flex: 1;
+    border: none;
+    width: 100%;
+}
+</style>
+</head>
+<body>
+
+<div id="leftPanel">
+
+    <h2>Liste des sites</h2>
+
+    <textarea id="urlList" placeholder="Une URL par ligne...">
+https://www.wikipedia.org
+https://www.openstreetmap.org
+https://www.lemonde.fr
+    </textarea>
+
+    <div id="controls">
+        <button onclick="startRotation()">▶ Démarrer</button>
+        <button onclick="stopRotation()">⏹ Arrêter</button>
+        <button onclick="previousSite()">⏮ Précédent</button>
+        <button onclick="nextSite()">⏭ Suivant</button>
+    </div>
+
+    <div id="status">
+        Aucun site chargé
+    </div>
+
+</div>
+
+<div id="rightPanel">
+    <div id="currentUrl"></div>
+    <iframe id="viewer"></iframe>
+</div>
+
+<script>
+
+let urls = [];
+let currentIndex = 0;
+let timer = null;
+
+function loadUrls() {
+    urls = document
+        .getElementById("urlList")
+        .value
+        .split("\n")
+        .map(u => u.trim())
+        .filter(u => u.length > 0);
+
+    return urls.length > 0;
+}
+
+function showCurrentSite() {
+
+    if (urls.length === 0) return;
+
+    const url = urls[currentIndex];
+
+    document.getElementById("viewer").src = url;
+    document.getElementById("currentUrl").textContent = url;
+
+    document.getElementById("status").textContent =
+        `Site ${currentIndex + 1} / ${urls.length}`;
+}
+
+function nextSite() {
+
+    if (urls.length === 0) return;
+
+    currentIndex++;
+
+    if (currentIndex >= urls.length) {
+        currentIndex = 0;
+    }
+
+    showCurrentSite();
+}
+
+function previousSite() {
+
+    if (urls.length === 0) return;
+
+    currentIndex--;
+
+    if (currentIndex < 0) {
+        currentIndex = urls.length - 1;
+    }
+
+    showCurrentSite();
+}
+
+function startRotation() {
+
+    stopRotation();
+
+    if (!loadUrls()) {
+        alert("Veuillez saisir au moins une URL.");
+        return;
+    }
+
+    currentIndex = 0;
+    showCurrentSite();
+
+    timer = setInterval(() => {
+        nextSite();
+    }, 10000);
+}
+
+function stopRotation() {
+
+    if (timer) {
+        clearInterval(timer);
+        timer = null;
+    }
+}
+
+</script>
+
+</body>
+</html>

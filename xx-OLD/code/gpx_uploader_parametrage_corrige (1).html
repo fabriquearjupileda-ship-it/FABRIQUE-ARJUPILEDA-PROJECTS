@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b4a">
+  <title>HUB GPX – Paramétrage des stockages</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg:#f4f6f9; --panel:#fff; --ink:#172033; --muted:#647084;
+      --line:#e1e6ee; --blue:#1769e0; --blue-dark:#1054b8;
+      --green:#16834b; --red:#bd3030; --amber:#946200;
+      --shadow:0 8px 28px rgba(25,42,70,.07);
+    }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--ink);
+      font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif }
+    header { background:#142b4a; color:white; padding:22px max(22px,calc((100% - 1050px)/2)) }
+    header .brand { font-size:22px; font-weight:750; letter-spacing:.2px }
+    header p { margin:4px 0 0; color:#d1dbea }
+    main { max-width:1050px; margin:28px auto; padding:0 20px 50px }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px }
+    h1 { font-size:25px; margin:0 }
+    h2 { font-size:18px; margin:0 0 7px }
+    .intro { color:var(--muted); margin:5px 0 0 }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; margin:16px 0; box-shadow:var(--shadow) }
+    .storage-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px }
+    .storage-title { display:flex; align-items:center; gap:12px }
+    .logo { width:42px; height:42px; display:grid; place-items:center; border-radius:11px; background:#edf4ff; font-size:22px }
+    .status { border-radius:30px; padding:5px 11px; font-size:12px; font-weight:700; background:#eef1f5; color:#596579; white-space:nowrap }
+    .status.connected { background:#e7f6ed; color:var(--green) }
+    .status.error { background:#fff0f0; color:var(--red) }
+    .status.pending { background:#fff6df; color:var(--amber) }
+    label { display:block; font-weight:650; margin:13px 0 6px }
+    input { width:100%; padding:11px 12px; border:1px solid #cbd3df; border-radius:8px; font:inherit; background:white; color:var(--ink) }
+    input:focus { outline:3px solid rgba(23,105,224,.15); border-color:var(--blue) }
+    .hint { color:var(--muted); font-size:13px; margin:6px 0 0 }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:15px }
+    button,.link-button { border:0; border-radius:8px; padding:10px 15px; font:650 14px system-ui; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center }
+    button:disabled { opacity:.55; cursor:not-allowed }
+    .primary { background:var(--blue); color:white }
+    .primary:hover:not(:disabled) { background:var(--blue-dark) }
+    .secondary { background:#edf1f6; color:#27354a }
+    .danger { background:#fff0f0; color:var(--red) }
+    .message { display:none; padding:11px 13px; border-radius:8px; margin-top:14px; font-size:14px; overflow-wrap:anywhere }
+    .message.show { display:block }
+    .message.info { background:#edf4ff; color:#194e91 }
+    .message.success { background:#eaf7ef; color:#17663d }
+    .message.error { background:#fff0f0; color:#9e2424 }
+    .disabled-note { color:var(--muted); font-size:13px; margin:8px 0 0 }
+    .footer-note { color:var(--muted); font-size:13px; margin:22px 2px }
+    .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+    a.back { color:white; opacity:.9; text-decoration:none; font-size:14px }
+    a.back:hover { text-decoration:underline }
+    @media(max-width:600px) {
+      header { padding:18px 20px } main { margin-top:20px }
+      .card { padding:17px } h1 { font-size:22px }
+      .storage-head { align-items:flex-start }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">HUB GPX</div>
+  <p>Centralisation et gestion de vos parcours vélo</p>
+</header>
+
+<main>
+  <div class="topline">
+    <div>
+      <h1>Paramétrage des stockages</h1>
+      <p class="intro">Connectez les espaces de stockage que HUB GPX pourra utiliser.</p>
+    </div>
+    <a class="back" href="gpx_uploader.html">← Retour à l'outil d'import</a>
+  </div>
+
+  <section class="card" aria-labelledby="dropbox-title">
+    <div class="storage-head">
+      <div class="storage-title">
+        <div class="logo" aria-hidden="true">📦</div>
+        <div>
+          <h2 id="dropbox-title">Dropbox</h2>
+          <div class="hint">Connexion au compte Dropbox via autorisation sécurisée</div>
+        </div>
+      </div>
+      <span id="dropboxStatus" class="status">Vérification…</span>
+    </div>
+
+    <label for="appKey">Dropbox App Key</label>
+    <input id="appKey" type="text" autocomplete="off" spellcheck="false"
+           placeholder="Saisir la clé de votre application Dropbox">
+    <p class="hint">La clé identifie votre application Dropbox. Ne saisissez jamais ici un App Secret ou un jeton d'accès.</p>
+
+    <div class="actions">
+      <button id="saveKeyBtn" class="secondary" type="button">Enregistrer la clé</button>
+      <button id="connectBtn" class="primary" type="button">Connecter Dropbox</button>
+      <button id="disconnectBtn" class="danger" type="button">Déconnecter</button>
+    </div>
+    <div id="dropboxMessage" class="message" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="onedrive-title">
+    <div class="storage-head">
+      <div class="storage-title">
+        <div class="logo" aria-hidden="true">☁️</div>
+        <div>
+          <h2 id="onedrive-title">OneDrive</h2>
+          <div class="hint">Stockage Microsoft</div>
+        </div>
+      </div>
+      <span class="status">Non configuré</span>
+    </div>
+    <p class="disabled-note">Emplacement réservé. La connexion OneDrive sera ajoutée dans une prochaine version, avec une authentification Microsoft dédiée.</p>
+  </section>
+
+  <section class="card" aria-labelledby="google-title">
+    <div class="storage-head">
+      <div class="storage-title">
+        <div class="logo" aria-hidden="true">🌐</div>
+        <div>
+          <h2 id="google-title">Google Drive</h2>
+          <div class="hint">Stockage Google</div>
+        </div>
+      </div>
+      <span class="status">Non configuré</span>
+    </div>
+    <p class="disabled-note">Emplacement réservé. La connexion Google Drive sera ajoutée ultérieurement.</p>
+  </section>
+
+  <div class="toolbar">
+    <button id="refreshBtn" class="secondary" type="button">Actualiser les statuts</button>
+  </div>
+  <p class="footer-note">Les autorisations et jetons sont gérés par le backend HUB GPX. Cette page ne conserve ni App Secret ni jeton d'accès.</p>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // Backend distant déployé sur Render.
+  const API_BASE = "https://hub-gpx-backend.onrender.com";
+  const $ = (id) => document.getElementById(id);
+
+  const statusEl = $("dropboxStatus");
+  const messageEl = $("dropboxMessage");
+  const appKeyInput = $("appKey");
+  const saveBtn = $("saveKeyBtn");
+  const connectBtn = $("connectBtn");
+  const disconnectBtn = $("disconnectBtn");
+  const refreshBtn = $("refreshBtn");
+
+  function showMessage(message, type = "info") {
+    messageEl.textContent = message;
+    messageEl.className = `message show ${type}`;
+  }
+
+  function setStatus(label, state = "") {
+    statusEl.textContent = label;
+    statusEl.className = `status ${state}`.trim();
+  }
+
+  async function apiRequest(path, options = {}) {
+    let response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          "Accept": "application/json",
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+    } catch (error) {
+      throw new Error(
+        "Impossible de joindre le backend Render. Vérifie ta connexion Internet, " +
+        "l'adresse du service et la configuration CORS du backend."
+      );
+    }
+
+    const raw = await response.text();
+    let data = {};
+    if (raw) {
+      try { data = JSON.parse(raw); }
+      catch { data = { detail: raw }; }
+    }
+
+    if (!response.ok) {
+      const detail = data.detail || data.message || `Erreur HTTP ${response.status}`;
+      throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
+    return data;
+  }
+
+  // Structure effectivement renvoyée par backend/main.py :
+  // { services: { dropbox: { configured, connected, status, ... } } }
+  function getDropboxService(data) {
+    return data?.services?.dropbox || {};
+  }
+
+  async function refreshStatus() {
+    setStatus("Vérification…", "pending");
+    try {
+      const data = await apiRequest("/api/storage/status");
+      const dropbox = getDropboxService(data);
+
+      if (dropbox.connected) {
+        setStatus("Connecté", "connected");
+      } else if (dropbox.configured) {
+        setStatus("Clé enregistrée – non connecté", "pending");
+      } else {
+        setStatus("Non configuré");
+      }
+
+      appKeyInput.placeholder = dropbox.configured
+        ? "Clé déjà enregistrée côté serveur"
+        : "Saisir la clé de votre application Dropbox";
+
+      return data;
+    } catch (error) {
+      setStatus("Backend indisponible", "error");
+      showMessage(
+        `Impossible de lire le statut du stockage. ${error.message}`,
+        "error"
+      );
+      return null;
+    }
+  }
+
+  async function saveAppKey() {
+    const appKey = appKeyInput.value.trim();
+    if (!appKey) {
+      showMessage("Saisis d'abord la Dropbox App Key.", "error");
+      appKeyInput.focus();
+      return;
+    }
+
+    saveBtn.disabled = true;
+    try {
+      await apiRequest("/api/storage/dropbox/configure", {
+        method: "POST",
+        body: JSON.stringify({ app_key: appKey })
+      });
+      appKeyInput.value = "";
+      showMessage("Dropbox App Key enregistrée côté serveur.", "success");
+      await refreshStatus();
+    } catch (error) {
+      showMessage(`Enregistrement impossible : ${error.message}`, "error");
+    } finally {
+      saveBtn.disabled = false;
+    }
+  }
+
+  async function connectDropbox() {
+    connectBtn.disabled = true;
+    try {
+      // Le backend vérifie lui-même que la Dropbox App Key est enregistrée.
+      const data = await apiRequest("/api/storage/dropbox/connect", {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+
+      const authorizationUrl =
+        data.authorization_url || data.auth_url || data.url;
+
+      if (!authorizationUrl) {
+        throw new Error("Le backend n'a pas renvoyé authorization_url.");
+      }
+
+      const parsed = new URL(authorizationUrl);
+      if (parsed.protocol !== "https:" || parsed.hostname !== "www.dropbox.com") {
+        throw new Error("URL d'autorisation Dropbox invalide ou non sécurisée.");
+      }
+      window.location.assign(authorizationUrl);
+    } catch (error) {
+      showMessage(`Connexion non démarrée : ${error.message}`, "error");
+      connectBtn.disabled = false;
+    }
+  }
+
+  async function disconnectDropbox() {
+    if (!window.confirm("Déconnecter le compte Dropbox de HUB GPX ?")) return;
+
+    disconnectBtn.disabled = true;
+    try {
+      await apiRequest("/api/storage/dropbox/disconnect", {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+      showMessage("Dropbox a été déconnecté.", "success");
+      await refreshStatus();
+    } catch (error) {
+      showMessage(`Déconnexion impossible : ${error.message}`, "error");
+    } finally {
+      disconnectBtn.disabled = false;
+    }
+  }
+
+  saveBtn.addEventListener("click", saveAppKey);
+  connectBtn.addEventListener("click", connectDropbox);
+  disconnectBtn.addEventListener("click", disconnectDropbox);
+  refreshBtn.addEventListener("click", refreshStatus);
+
+  // Le backend redirige vers HUB_GPX_SETTINGS_PAGE après le retour OAuth.
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("dropbox") === "connected") {
+    showMessage("Autorisation Dropbox reçue. Vérification de la connexion…", "success");
+    window.history.replaceState({}, "", window.location.pathname);
+  } else if (params.get("dropbox") === "error") {
+    showMessage(
+      `Échec de l'autorisation Dropbox : ${params.get("message") || "erreur inconnue"}`,
+      "error"
+    );
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+
+  refreshStatus();
+})();
+</script>
+</body>
+</html>

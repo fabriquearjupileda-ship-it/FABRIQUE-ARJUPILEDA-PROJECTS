@@ -1,0 +1,28 @@
+﻿Depart,Arrivee,Type
+Valence-Ville,Orange,TER/TGV
+Orange,Avignon Centre,TER/TGV
+Avignon Centre,Avignon TGV,TER
+Avignon Centre,Arles,TER
+Arles,Miramas,TER
+Miramas,Aix-en-Provence,TER
+Aix-en-Provence,Marseille-Saint-Charles,TER
+Marseille-Saint-Charles,Aubagne,TER
+Aubagne,Toulon,TER/TGV
+Toulon,Carnoules,TER
+Carnoules,Les Arcs-Draguignan,TER
+Les Arcs-Draguignan,Saint-Raphaël-Valescure,TER/TGV
+Saint-Raphaël-Valescure,Cannes,TER/TGV
+Cannes,Antibes,TER/TGV
+Antibes,Nice-Ville,TER/TGV
+Nice-Ville,Monaco-Monte-Carlo,TER
+Monaco-Monte-Carlo,Menton,TER
+Nice-Ville,Breil-sur-Roya,TER
+Breil-sur-Roya,Tende,TER
+Tende,Cuneo,TER
+Marseille-Saint-Charles,Gardanne,TER
+Gardanne,Aix-en-Provence,TER
+Aix-en-Provence,Pertuis,TER
+Pertuis,Manosque-Gréoux,TER
+Manosque-Gréoux,Sisteron,TER
+Sisteron,Gap,TER
+Gap,Veynes-Dévoluy,TER

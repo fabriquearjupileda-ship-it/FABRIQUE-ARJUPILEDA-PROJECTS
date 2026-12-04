@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Polaroid V3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f1ed;color:#252525;font:15px/1.45 system-ui,sans-serif}header{text-align:center;padding:22px}main{max-width:1150px;margin:auto;padding:12px 18px 35px}.bar,.pick{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:12px}.upload,button{padding:10px 15px;border:1px solid #333;border-radius:8px;background:#292929;color:white;font:inherit;cursor:pointer}.upload input{display:none}button.light{background:white;color:#222;border-color:#ccc}button:disabled{opacity:.4}select{padding:9px;border:1px solid #bbb;border-radius:8px;font:inherit;max-width:95vw}.desc{text-align:center;color:#666;max-width:850px;margin:8px auto 17px;min-height:2em}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:white;border:1px solid #ddd;border-radius:13px;padding:16px;min-width:0}.stage{position:relative;margin:auto;max-width:520px;overflow:hidden;border:1px solid #ccc;touch-action:none;cursor:grab;background:#eee}.stage canvas{width:100%;height:100%;display:block}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#777;padding:20px;pointer-events:none}.preview{min-height:300px;background:#f5f4f1;padding:16px;display:grid;place-items:center}.frame{width:min(100%,390px);background:white;box-shadow:0 5px 18px #0002}#out{width:100%;height:auto;display:block}.control{display:flex;align-items:center;gap:10px;margin:13px auto;max-width:520px}.control label{min-width:95px;font-size:.88rem}.control input{width:100%}.facts{background:#f8f7f4;padding:10px;border-radius:8px;color:#555;font-size:.84rem}.small,.filename{font-size:.8rem;color:#777;text-align:center;overflow-wrap:anywhere}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Atelier Polaroid V3</h1><div>Formats historiques, cadres blancs et rendus inspirés des films instantanés</div></header>
+<main>
+<div class="bar"><label class="upload">Choisir une photo<input id="file" type="file" accept="image/*"></label><button class="light" id="reset" disabled>Réinitialiser le cadrage</button></div>
+<div class="pick"><b>1. Format</b><select id="fmt">
+<optgroup label="Polaroid historique">
+<option value="sx70">SX-70 — format intégral (1972)</option><option value="600">Polaroid 600 — années 1980</option><option value="itype">i-Type — moderne</option><option value="go">Polaroid Go</option><option value="type40">Type 40 — sépia (1948)</option><option value="type41">Type 41 — noir et blanc (1950)</option><option value="packbw">Packfilm — noir et blanc</option><option value="packcolor">Packfilm Polacolor — couleur (1963)</option></optgroup>
+<optgroup label="Fujifilm Instax"><option value="mini">Instax Mini</option><option value="square">Instax Square</option><option value="wide">Instax Wide</option></optgroup></select></div>
+<p class="desc" id="fd"></p>
+<div class="pick"><b>2. Rendu</b><select id="look"><option value="original">Original — aucun traitement</option><option value="sepia">Sépia ancien — Type 40</option><option value="bw">Noir et blanc — Type 41</option><option value="polacolor">Polacolor — années 1960</option><option value="sx">Couleur douce — SX-70</option><option value="eighties">Couleur — Polaroid 600 années 80</option><option value="instax">Couleur — Instax</option></select></div>
+<p class="desc" id="ld">En mode Original, aucune modification des couleurs, du contraste ou de la texture.</p>
+<div class="grid">
+<section class="panel"><h3>3. Cadrage</h3><p>Faites glisser la photo dans le cadre. Ajustez le zoom.</p><div class="stage" id="stage"><canvas id="crop" width="900" height="900"></canvas><div class="empty" id="empty">Importez une photo pour commencer.</div></div>
+<div class="control"><label>Zoom</label><input id="zoom" type="range" min="1" max="3" step=".01" value="1" disabled><output id="zv">1×</output></div><p class="facts" id="facts"></p></section>
+<section class="panel"><h3>4. Aperçu et export</h3><div class="preview"><div class="frame"><canvas id="out"></canvas></div></div>
+<div class="control"><label>Intensité filtre</label><input id="strength" type="range" min="0" max="100" value="100"><output id="sv">100%</output></div>
+<div class="control"><label>Grain ajouté</label><input id="grain" type="range" min="0" max="30" value="0"><output id="gv">0</output></div>
+<p class="small">Grain numérique facultatif, nul par défaut. Les rendus sont des évocations visuelles, pas des simulations chimiques exactes.</p><div class="bar"><button id="download" disabled>Télécharger le PNG</button></div><p class="filename" id="filename"></p></section></div>
+<p class="small">Dimensions nominales : Polaroid SX-70/600/i-Type environ 88,9 × 107,95 mm, image proche de 79 × 79 mm ; Instax Mini 54 × 86 mm (image 46 × 62), Square 72 × 86 (image 62 × 62), Wide 108 × 86 (image 99 × 62). Rollfilms et packfilms : variantes multiples, gabarits d’évocation. Type 40 sépia (1948), Type 41 noir et blanc (1950), Polacolor couleur (1963). Photo traitée localement dans le navigateur, jamais envoyée à un serveur.</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),file=$('file'),stage=$('stage'),c=$('crop'),cx=c.getContext('2d'),o=$('out'),ox=o.getContext('2d');
+let img=null,url=null,original='photo',s=1,min=1,x=0,y=0,drag=false,px=0,py=0;
+const F={
+sx70:['SX-70',88.9,107.95,4.95,4.95,79,79,'Tirage 88,9 × 107,95 mm ; image carrée proche de 79 × 79 mm. Large bande blanche inférieure.','SX-70 · 1972 · ISO 160 à l’origine · film intégral, réactifs contenus dans le tirage.'],
+600:['Polaroid-600',88.9,107.95,4.95,4.95,79,79,'Même géométrie que SX-70 : 88,9 × 107,95 mm ; image proche de 79 × 79 mm.','Polaroid 600 · années 1980 · ISO 640 · cartouche avec batterie intégrée.'],
+itype:['i-Type',88.9,107.95,4.95,4.95,79,79,'Même géométrie que SX-70 et 600 : 88,9 × 107,95 mm ; image proche de 79 × 79 mm.','i-Type · depuis 2016 · cartouche sans batterie, appareil rechargeable.'],
+go:['Polaroid-Go',53.9,66.6,3.45,4,47,46,'Petit format Polaroid Go : feuille 53,9 × 66,6 mm ; image 47 × 46 mm.','Polaroid Go · format instantané miniature moderne.'],
+type40:['Polaroid-Type-40',83,108,2,2,79,104,'Rollfilm ancien d’environ 83 × 108 mm. Cadre indicatif sans large bande basse.','Type 40 · 1948 · film sépia associé au Model 95, système à rouleaux et développement par pelage.'],
+type41:['Polaroid-Type-41',83,108,2,2,79,104,'Même famille de dimensions que Type 40, environ 83 × 108 mm. Cadre indicatif.','Type 41 · 1950 · film instantané noir et blanc.'],
+packbw:['Packfilm-Type-100-BW',83,108,7,5,69,96,'Packfilm rectangulaire peel-apart. Marges variables selon la référence : gabarit indicatif.','Packfilm lancé en 1963 ; plusieurs films noir et blanc ont existé.'],
+packcolor:['Packfilm-Polacolor',83,108,7,5,69,96,'Packfilm couleur Polacolor rectangulaire. Cadre indicatif, variable selon la référence.','Polacolor · film couleur instantané commercialisé à partir de 1963.'],
+mini:['Instax-Mini',54,86,4,12,46,62,'Film 54 × 86 mm ; image 46 × 62 mm. Petit format vertical.','Fujifilm Instax Mini · film 54 × 86 mm, image 46 × 62 mm.'],
+square:['Instax-Square',72,86,5,5,62,62,'Film 72 × 86 mm ; image carrée 62 × 62 mm.','Fujifilm Instax Square · film 72 × 86 mm, image 62 × 62 mm.'],
+wide:['Instax-Wide',108,86,4.5,12,99,62,'Film 108 × 86 mm ; image horizontale 99 × 62 mm.','Fujifilm Instax Wide · film 108 × 86 mm, image 99 × 62 mm.']
+};
+const L={
+original:['Original','Aucune retouche : couleurs, contraste et texture d’origine conservés.',1,1,0,0,''],
+sepia:['Sepia-Type-40','Évocation sépia du premier film Type 40, sans prétendre reproduire exactement sa chimie.',0,.94,0,.02,'sepia'],
+bw:['Noir-et-blanc-Type-41','Conversion monochrome inspirée des premiers films instantanés noir et blanc.',0,1.03,0,.01,''],
+polacolor:['Polacolor-annees-60','Couleurs modérées et contraste doux, évocation des premières couleurs instantanées.',.78,.93,.035,.035,''],
+sx:['SX70-couleur-douce','Couleurs assagies et contraste doux, inspirés du SX-70.',.88,.95,.025,.02,''],
+eighties:['Polaroid-600-annees-80','Couleurs plus présentes et contraste soutenu, évocation des années 1980.',1.04,1.05,.02,0,''],
+instax:['Instax-couleur','Rendu plutôt neutre et frais ; interprétation, non profil officiel Fujifilm.',.95,1.01,-.01,0,'']
+};
+const f=()=>F[$('fmt').value],l=()=>L[$('look').value],DPI=10;
+function geom(){let a=f(),h=Math.round(900*a[6]/a[5]);c.width=900;c.height=h;stage.style.aspectRatio='900/'+h;stage.style.maxWidth=Math.min(520,520*900/Math.max(900,h))+'px'}
+function cropDraw(){cx.clearRect(0,0,c.width,c.height);if(img)cx.drawImage(img,x,y,img.naturalWidth*s,img.naturalHeight*s)}
+function reset(){if(!img)return;min=Math.max(c.width/img.naturalWidth,c.height/img.naturalHeight);s=min;x=(c.width-img.naturalWidth*s)/2;y=(c.height-img.naturalHeight*s)/2;$('zoom').value=1;$('zv').textContent='1×';all()}
+function clamp(v){return Math.max(0,Math.min(255,v))}
+function effect(imd){let p=l(),mode=$('look').value,amt=+$('strength').value/100,grain=+$('grain').value;if(mode==='original'||(!amt&&!grain))return imd;let d=imd.data;for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2],v=.2126*r+.7152*g+.0722*b,R,G,B;if(p[6]==='sepia'){R=v*1.08+22;G=v*.93+9;B=v*.72+1}else if(p[2]===0){R=G=B=v}else{let a=(r+g+b)/3;R=a+(r-a)*p[2]+p[4]*255;G=a+(g-a)*p[2];B=a+(b-a)*p[2]-p[4]*255}R=(R-128)*p[3]+128;G=(G-128)*p[3]+128;B=(B-128)*p[3]+128;R=R*(1-p[5])+255*p[5];G=G*(1-p[5])+255*p[5];B=B*(1-p[5])+255*p[5];let n=(Math.random()-.5)*grain*1.2;d[i]=clamp(r+(R-r)*amt+n);d[i+1]=clamp(g+(G-g)*amt+n);d[i+2]=clamp(b+(B-b)*amt+n)}return imd}
+function slug(v){return v.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function outName(){return original.replace(/\\.[^.]+$/,'')+'_'+slug(f()[0])+'_'+slug(l()[0])+'.png'}
+function output(){let a=f(),W=Math.round(a[1]*DPI),H=Math.round(a[2]*DPI);o.width=W;o.height=H;ox.fillStyle='#fff';ox.fillRect(0,0,W,H);if(img){let t=document.createElement('canvas'),w=Math.round(a[5]*DPI),h=Math.round(a[6]*DPI);t.width=w;t.height=h;let tc=t.getContext('2d',{willReadFrequently:true});tc.drawImage(c,0,0,c.width,c.height,0,0,w,h);if($('look').value!=='original'&&(+ $('strength').value>0||+$('grain').value>0)){try{tc.putImageData(effect(tc.getImageData(0,0,w,h)),0,0)}catch(e){}}ox.drawImage(t,a[3]*DPI,a[4]*DPI)}$('filename').textContent='Nom du fichier : '+outName()}
+function all(){cropDraw();output()}
+function updateFormat(){$('fd').textContent=f()[7];$('facts').textContent=f()[8];geom();if(img)reset();else output()}
+function updateLook(){$('ld').textContent=l()[1];$('strength').value=100;$('grain').value=0;$('sv').textContent='100%';$('gv').textContent='0';output()}
+function pos(e){let r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+stage.addEventListener('pointerdown',e=>{if(!img)return;drag=true;stage.setPointerCapture(e.pointerId);let p=pos(e);px=p.x;py=p.y});
+stage.addEventListener('pointermove',e=>{if(!drag||!img)return;let p=pos(e);x+=p.x-px;y+=p.y-py;px=p.x;py=p.y;all()});stage.addEventListener('pointerup',()=>drag=false);stage.addEventListener('pointercancel',()=>drag=false);
+$('zoom').addEventListener('input',()=>{if(!img)return;let ns=min*+$('zoom').value,q=ns/s,mx=c.width/2,my=c.height/2;x=mx-(mx-x)*q;y=my-(my-y)*q;s=ns;$('zv').textContent=(+$('zoom').value).toFixed(2)+'×';all()});
+file.addEventListener('change',()=>{let z=file.files[0];if(!z)return;if(!z.type.startsWith('image/')){alert('Choisissez une image.');return}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(z);original=z.name;let im=new Image();im.onload=()=>{img=im;$('empty').style.display='none';$('reset').disabled=false;$('download').disabled=false;$('zoom').disabled=false;updateFormat();reset()};im.onerror=()=>alert('Image illisible.');im.src=url});
+$('reset').addEventListener('click',reset);$('fmt').addEventListener('change',updateFormat);$('look').addEventListener('change',updateLook);
+['strength','grain'].forEach(id=>$(id).addEventListener('input',()=>{$('sv').textContent=$('strength').value+'%';$('gv').textContent=$('grain').value;output()}));
+$('download').addEventListener('click',()=>{if(!img)return;let a=document.createElement('a');a.download=outName();a.href=o.toDataURL('image/png');a.click()});
+updateFormat();updateLook();
+})();
+</script></body></html>

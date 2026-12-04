@@ -1,0 +1,1 @@
+La bibliothèque ExcelJS est actuellement chargée par CDN dans `index.html`. Pour un fonctionnement totalement hors ligne, placer le bundle navigateur ExcelJS dans ce dossier et adapter la référence du script.

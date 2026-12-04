@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks Manager — Fonction 1</title>
+<style>
+:root{--bg:#f4f6fa;--surface:#fff;--ink:#172033;--muted:#667085;--line:#e4e8ef;--primary:#3157c8;--primary-dark:#2444a5;--good:#16845b;--warn:#a15c08;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#172554;color:#fff;padding:22px max(18px,calc((100% - 1350px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header h1{margin:0 0 4px;font-size:24px}header p{margin:0;color:#dbe5ff}
+main{max-width:1350px;margin:24px auto;padding:0 18px 50px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 3px 14px #18264a0a}
+h2{font-size:19px;margin:0 0 12px}.hint{color:var(--muted);font-size:13px;margin:5px 0 14px}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1}
+label{font-weight:600;font-size:13px}input,select,button{font:inherit}input[type=file],select,input[type=search]{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;max-width:100%}
+button{border:0;border-radius:9px;padding:10px 15px;background:var(--primary);color:#fff;font-weight:650;cursor:pointer}
+.back-link{display:inline-block;text-decoration:none;border:1px solid #cbd5e1;border-radius:9px;padding:10px 15px;background:#fff;color:#172554;font-weight:650}
+.back-link:hover{background:#e9edf7}button:hover{background:var(--primary-dark)}button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#e9edf7;color:#23345d}button.secondary:hover{background:#dce4f4}button.secondary.active{background:#3157c8;color:#fff}button.dark{background:#fff;color:#172554;border:1px solid #cbd5e1}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px}.stat{background:#f7f8fc;border:1px solid var(--line);border-radius:11px;padding:14px}.stat strong{display:block;font-size:25px;line-height:1.2}.stat span{font-size:12px;color:var(--muted)}
+.status{padding:10px 12px;border-radius:8px;background:#f1f5f9;color:#334155;margin-top:14px;overflow-wrap:anywhere}.status.good{background:#eaf7f0;color:#126342}.status.error{background:#fff0ef;color:var(--bad)}.status.warn{background:#fff7e8;color:var(--warn)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{min-width:250px;flex:1}
+.table-wrap{overflow-x:auto;overflow-y:visible;border:1px solid var(--line);border-radius:10px;max-width:100%}table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1180px;background:#fff}
+th:nth-child(1),td:nth-child(1){width:15%}th:nth-child(2),td:nth-child(2){width:23%}
+th:nth-child(3),td:nth-child(3){width:13%}th:nth-child(4),td:nth-child(4){width:12%}
+th:nth-child(5),td:nth-child(5){width:15%}th:nth-child(6),td:nth-child(6){width:8%}
+th:nth-child(7),td:nth-child(7){width:8%}th:nth-child(8),td:nth-child(8){width:6%}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px;line-height:1.35;height:auto;white-space:normal;overflow-wrap:anywhere}th{background:#f7f8fb;position:sticky;top:0;z-index:1;font-size:12px;color:#475467;white-space:nowrap}
+th button.sort{background:transparent;color:#344054;padding:2px 3px;border-radius:4px;font-size:12px;font-weight:700}th button.sort:hover{background:#e8edf7}
+td a{color:#3157c8;text-decoration:none;overflow-wrap:anywhere}td a:hover{text-decoration:underline}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:99px;background:#eaf7f0;color:#126342;padding:2px 8px;font-size:11px;font-weight:650}
+.empty{text-align:center;padding:30px;color:var(--muted)}.small{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.file-note{font-size:12px;color:var(--muted);margin-top:5px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}header h1{font-size:21px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Bookmarks Manager</h1><p>Fonction 1 — Importation, consultation et sauvegarde des favoris</p></div>
+  <a class="back-link" href="./index.html">← Retour à l'index</a>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. Importer des favoris HTML</h2>
+    <p class="hint">Exports de Chrome, Edge, Firefox, Brave, Opera ou autre navigateur compatible. Les favoris sont lus localement.</p>
+    <div class="row">
+      <div class="field"><label for="htmlFiles">Fichiers HTML</label><input id="htmlFiles" type="file" accept=".html,.htm,text/html" multiple></div>
+      <div class="field" style="flex:0 1 260px"><label for="browser">Navigateur source (facultatif)</label>
+        <select id="browser"><option value="">Non précisé / inconnu</option><option>Google Chrome</option><option>Microsoft Edge</option><option>Mozilla Firefox</option><option>Brave</option><option>Opera</option><option>Safari</option><option>Autre</option></select>
+      </div>
+      <button id="importHtmlBtn" type="button">Importer HTML</button>
+    </div>
+    <div class="file-note">Les favoris sans URL HTTP/HTTPS exploitable sont rejetés. Aucun doublon n'est supprimé.</div>
+    <div id="htmlMessage" class="status" role="status">En attente d'un fichier HTML.</div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Importer des données JSON</h2>
+    <p class="hint">Accepte un tableau JSON de favoris, un objet unique, ou une sauvegarde Bookmarks Manager contenant un tableau « bookmarks ». Les champs de qualification (nom_site, domaine, categorie, description, pays, mots_cles, etc.) sont conservés.</p>
+    <div class="row">
+      <div class="field"><label for="jsonFiles">Fichiers JSON</label><input id="jsonFiles" type="file" accept=".json,application/json,text/json" multiple></div>
+      <button id="importJsonBtn" type="button">Importer JSON</button>
+    </div>
+    <div class="file-note">Les URL sans protocole, par exemple docs.aws.amazon.com, sont automatiquement complétées en https://. Les URL avec des espaces dans le chemin sont encodées.</div>
+    <div id="jsonMessage" class="status" role="status">En attente d'un fichier JSON.</div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Sauvegarder ou recharger le référentiel</h2>
+    <p class="hint">Le JSON est le format de sauvegarde principal : il préserve les champs structurés et les tableaux. Le CSV reste disponible pour Excel et pour relire les anciennes sauvegardes CSV.</p>
+    <div class="row">
+      <button id="saveJsonBtn" type="button">↓ SAUVEGARDE JSON</button>
+      <div class="field"><label for="loadJsonFile">Charger une sauvegarde JSON</label><input id="loadJsonFile" type="file" accept=".json,application/json"></div>
+      <button id="loadJsonBtn" class="secondary" type="button">Charger JSON</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="saveCsvBtn" class="secondary" type="button">↓ EXPORT CSV (Excel)</button>
+      <div class="field"><label for="csvFile">Charger une ancienne sauvegarde CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"></div>
+      <button id="loadCsvBtn" class="secondary" type="button">Charger CSV</button>
+    </div>
+    <div class="file-note">Tous les chargements ajoutent les lignes valides en mémoire. Ils ne remplacent et ne suppriment aucun favori. Pour repartir d'un référentiel vide, recharge la page avant l'import.</div>
+    <div id="saveMessage" class="status" role="status">Aucune sauvegarde effectuée.</div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Résultat et contrôles</h2>
+    <div class="stats">
+      <div class="stat"><strong id="total">0</strong><span>Occurrences en mémoire</span></div>
+      <div class="stat"><strong id="filesCount">0</strong><span>Fichiers traités</span></div>
+      <div class="stat"><strong id="invalidCount">0</strong><span>Lignes rejetées</span></div>
+      <div class="stat"><strong id="duplicates">0</strong><span>Occurrences supplémentaires avec URL identique</span></div>
+    </div>
+    <div class="small" style="margin-top:10px">Les doublons sont uniquement comptabilisés. Ils restent tous présents dans le référentiel, y compris dans un même dossier.</div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div><h2 style="margin-bottom:2px">5. Liste des favoris en mémoire</h2><div class="small">Cliquer sur un en-tête pour trier. Un second clic inverse l'ordre. Faire défiler horizontalement pour voir les huit colonnes.</div></div>
+      <div class="actions" style="flex:1;min-width:280px">
+        <input id="search" type="search" placeholder="Filtrer par titre, URL, dossier, tags, catégorie, source…" style="flex:1">
+        <button id="duplicateFilterBtn" class="secondary" type="button" aria-pressed="false">DOUBLON</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th><button class="sort" data-sort="title">Titre ↕</button></th>
+          <th><button class="sort" data-sort="url">URL ↕</button></th>
+          <th><button class="sort" data-sort="folder">Dossier ↕</button></th>
+          <th><button class="sort" data-sort="tags">Mots-clés ↕</button></th>
+          <th><button class="sort" data-sort="sourceLabel">Source ↕</button></th>
+          <th><button class="sort" data-sort="date_added">Date d'ajout ↕</button></th>
+          <th><button class="sort" data-sort="date_modified">Date de modification ↕</button></th>
+          <th><button class="sort" data-sort="status">Statut ↕</button></th>
+        </tr></thead>
+        <tbody id="bookmarkRows"><tr><td colspan="8" class="empty">Aucun favori importé pour le moment.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small">Les autres champs JSON (nom_site, domaine, type, catégorie, description, localisation, fournisseur, itinéraire, qualification…) sont conservés dans la sauvegarde même s'ils ne figurent pas tous dans ce tableau.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const bookmarks=[];
+const importLog=[];
+let rejectedRows=0, sortKey="title", sortDirection=1, duplicateOnly=false;
+const $=id=>document.getElementById(id);
+const htmlMessage=$("htmlMessage"),jsonMessage=$("jsonMessage"),saveMessage=$("saveMessage");
+
+function setStatus(el,text,kind=""){el.textContent=text;el.className="status"+(kind?" "+kind:"");}
+function createId(){return window.crypto?.randomUUID?crypto.randomUUID():"bm-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function normalizeUrl(raw){
+  let value=String(raw??"").trim();
+  if(!value)return "";
+  // Favoris locaux Windows : conserver l'information sous forme file:///C:/...
+  if(/^\/?[A-Za-z]:[\\/]/.test(value)){
+    const path=value.replace(/^\/?([A-Za-z]):/, "file:///$1:").replace(/\\/g,"/");
+    try{return new URL(path).href;}catch{return "";}
+  }
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(value))
+    value=/^localhost(?::|\/)/i.test(value)?"http://"+value:"https://"+value;
+  try{
+    const u=new URL(value);
+    if(["http:","https:"].includes(u.protocol)){
+      if(!u.hostname || (u.hostname!=="localhost" && !u.hostname.includes(".")))return "";
+      u.hostname=u.hostname.toLowerCase();
+      if((u.protocol==="https:"&&u.port==="443")||(u.protocol==="http:"&&u.port==="80"))u.port="";
+      return u.href;
+    }
+    if(u.protocol==="file:" && u.pathname)return u.href;
+    return "";
+  }catch{return "";}
+}
+function parseDateAttribute(value){
+  if(value===null||value===undefined||value==="")return "";
+  const n=Number(value);
+  if(Number.isFinite(n)&&n>0){const d=new Date(n*1000);return Number.isNaN(d.getTime())?"":d.toISOString();}
+  const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toISOString();
+}
+function asArray(value){if(Array.isArray(value))return value.map(v=>String(v)).filter(Boolean);if(value===null||value===undefined||value==="")return [];return String(value).split(/[|;,]/).map(s=>s.trim()).filter(Boolean);}
+function makeBookmark(data={}){
+  const rawUrl=String(data.url??data.URL??"").trim(), normalized=normalizeUrl(rawUrl);
+  if(!normalized)return null;
+  const folderPath=Array.isArray(data.folder_path)?data.folder_path.map(String):(
+    Array.isArray(data.folderPath)?data.folderPath.map(String):
+    String(data.folder??data.Dossier??"").split(/\s*\/\s*/).filter(Boolean));
+  const known={
+    id:String(data.id||createId()), title:String(data.title??data.titre_page??data.Titre??rawUrl).trim()||rawUrl,
+    url:rawUrl, normalized_url:normalized, folder:folderPath.join(" / "), folder_path:folderPath,
+    tags:asArray(data.tags??data.mots_cles??data.Tags),
+    source:{
+      type:String(data.source?.type??data.source_type??data.source_import??""),
+      filename:String(data.source?.filename??data.source_filename??data["Fichier source"]??""),
+      browser:String(data.source?.browser??data.browser??data["Navigateur"]??"Non précisé"),
+      device:String(data.source?.device??data.device??data["Appareil"]??""),
+      profile:String(data.source?.profile??data.profile??data["Profil"]??""),
+      format:String(data.source?.format??data.format??data["Format"]??"")
+    },
+    date_added:String(data.date_added??data.date_ajout??data["Date d'ajout"]??""),
+    date_modified:String(data.date_modified??data.date_modification??data["Date de modification"]??""),
+    status:String(data.status??data.statut??data.Statut??"Actif"),
+    imported_at:String(data.imported_at??new Date().toISOString()),
+    is_active:data.is_active??(String(data.status??data.statut??"Actif").toLowerCase()!=="supprimé"),
+    nom_site:String(data.nom_site??""),
+    titre_page:String(data.titre_page??""),
+    domaine:String(data.domaine??""),
+    type:String(data.type??""),
+    categorie:String(data.categorie??data.category??""),
+    description:String(data.description??""),
+    pays:String(data.pays??""),
+    region:String(data.region??""),
+    ville:String(data.ville??""),
+    mots_cles:asArray(data.mots_cles??data.tags),
+    fournisseur:String(data.fournisseur??""),
+    type_itineraire:String(data.type_itineraire??""),
+    doublon:typeof data.doublon==="boolean"?data.doublon:String(data.doublon).toLowerCase()==="true",
+    source_qualification:String(data.source_qualification??""),
+    date_qualification:String(data.date_qualification??""),
+    extra_fields:data.extra_fields&&typeof data.extra_fields==="object"?data.extra_fields:{}
+  };
+  // Préserver les champs supplémentaires inconnus du JSON d'origine.
+  const reserved=new Set(["id","title","url","normalized_url","folder","folder_path","folderPath","tags","source","source_type","source_import","source_filename","browser","device","profile","format","date_added","date_ajout","date_modified","date_modification","status","statut","imported_at","is_active","nom_site","titre_page","domaine","type","categorie","category","description","pays","region","ville","mots_cles","fournisseur","type_itineraire","doublon","source_qualification","date_qualification","extra_fields","Titre","URL","Dossier","Tags","Date d'ajout","Date de modification","Navigateur","Appareil","Profil","Format","Fichier source","Statut"]);
+  for(const [k,v] of Object.entries(data))if(!reserved.has(k)&&!k.startsWith("_"))known.extra_fields[k]=v;
+  return known;
+}
+
+function extractNetscape(doc,file,browser){
+  const result=[];let rejected=0;
+  // Traitement par DL : les listes imbriquées définissent les dossiers.
+  function processList(dl,path){
+    const children=Array.from(dl.children||[]);
+    for(let i=0;i<children.length;i++){
+      const el=children[i];
+      if(el.tagName==="DT"){
+        const h3=el.querySelector(":scope > H3");
+        const a=el.querySelector(":scope > A");
+        if(h3){
+          const name=(h3.textContent||"").trim()||"Dossier sans nom";
+          let nested=el.querySelector(":scope > DL");
+          if(!nested){
+            for(let j=i+1;j<children.length;j++){
+              if(children[j].tagName==="DL"){nested=children[j];i=j;break;}
+              if(children[j].tagName==="DT")break;
+            }
+          }
+          if(nested)processList(nested,[...path,name]);
+        }else if(a){
+          const url=a.getAttribute("href")||"";
+          const row=makeBookmark({title:a.textContent.trim()||url,url,folder_path:path,
+            source:{type:"Import HTML",filename:file.name,browser:browser||"Non précisé",format:"Netscape Bookmark HTML"},
+            date_added:parseDateAttribute(a.getAttribute("ADD_DATE")),date_modified:parseDateAttribute(a.getAttribute("LAST_MODIFIED")),status:"Actif"});
+          if(row)result.push(row);else rejected++;
+        }
+      }else if(el.tagName==="DL")processList(el,path);
+      else{
+        // Les navigateurs placent parfois les DT dans des wrappers P.
+        const nested=el.querySelectorAll(":scope > DL");
+        nested.forEach(dl=>processList(dl,path));
+        const directDT=Array.from(el.children||[]).filter(x=>x.tagName==="DT");
+        if(directDT.length){
+          const temp=document.createElement("dl");directDT.forEach(x=>temp.appendChild(x.cloneNode(true)));processList(temp,path);
+        }
+      }
+    }
+  }
+  const root=doc.querySelector("DL");
+  if(root)processList(root,[]);
+  else{
+    doc.querySelectorAll("A[href]").forEach(a=>{
+      const url=a.getAttribute("href")||"",row=makeBookmark({title:a.textContent.trim()||url,url,
+        source:{type:"Import HTML",filename:file.name,browser:browser||"Non précisé",format:"HTML générique"}});
+      if(row)result.push(row);else rejected++;
+    });
+  }
+  return {rows:result,rejected};
+}
+async function readFile(file){
+  if(typeof file.text==="function")return await file.text();
+  return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||""));r.onerror=()=>reject(new Error("Lecture du fichier impossible"));r.readAsText(file);});
+}
+async function importHtmlFiles(){
+  const files=Array.from($("htmlFiles").files||[]);if(!files.length){setStatus(htmlMessage,"Sélectionne au moins un fichier HTML.","warn");return;}
+  let added=0,rejected=0,errors=[];$("importHtmlBtn").disabled=true;
+  try{for(const file of files){try{
+    const text=await readFile(file),doc=new DOMParser().parseFromString(text,"text/html");
+    if(!doc.querySelector("A[href]")){errors.push(file.name+" : aucun lien détecté");importLog.push({file:file.name,added:0,error:"Aucun lien détecté"});continue;}
+    const parsed=extractNetscape(doc,file,$("browser").value);bookmarks.push(...parsed.rows);added+=parsed.rows.length;rejected+=parsed.rejected;
+    importLog.push({file:file.name,added:parsed.rows.length,rejected:parsed.rejected});
+  }catch(e){errors.push(file.name+" : "+e.message);importLog.push({file:file.name,error:e.message});}}}
+  finally{$("importHtmlBtn").disabled=false;}
+  rejectedRows+=rejected;render();let msg=`${added} favori(s) importé(s), ${rejected} rejeté(s), ${files.length} fichier(s) traité(s).`;
+  if(errors.length)msg+=" Erreurs : "+errors.join(" | ");setStatus(htmlMessage,msg,errors.length||rejected?"warn":"good");$("htmlFiles").value="";
+}
+
+function normalizeJsonPayload(parsed){
+  if(Array.isArray(parsed))return parsed;
+  if(parsed&&Array.isArray(parsed.bookmarks))return parsed.bookmarks;
+  if(parsed&&Array.isArray(parsed.favoris))return parsed.favoris;
+  if(parsed&&typeof parsed==="object"&&parsed.url)return [parsed];
+  throw new Error("Structure JSON non reconnue : attendu un tableau de favoris ou un objet contenant « bookmarks ».");
+}
+function parseJsonText(text){
+  const clean=text.replace(/^\uFEFF/,"").trim();
+  try{return JSON.parse(clean);}catch(firstError){
+    // Tolérance pour un extrait constitué d'objets séparés par des virgules
+    // mais sans les crochets [ ] autour du tableau.
+    try{return JSON.parse("["+clean.replace(/,\s*$/,"")+"]");}
+    catch{throw new Error("JSON invalide. Vérifie les virgules, guillemets et crochets du fichier.");}
+  }
+}
+async function importJsonFiles(){
+  const files=Array.from($("jsonFiles").files||[]);if(!files.length){setStatus(jsonMessage,"Sélectionne au moins un fichier JSON.","warn");return;}
+  let added=0,rejected=0,errors=[];$("importJsonBtn").disabled=true;
+  try{for(const file of files){try{
+    const parsed=parseJsonText(await readFile(file)),items=normalizeJsonPayload(parsed);let fileAdded=0,fileRejected=0;
+    for(const item of items){const row=makeBookmark({...item,source:{...(item.source||{}),type:item.source?.type||"Import JSON",filename:item.source?.filename||file.name,format:item.source?.format||"JSON"}});if(row){bookmarks.push(row);fileAdded++;}else fileRejected++;}
+    added+=fileAdded;rejected+=fileRejected;importLog.push({file:file.name,format:"JSON",added:fileAdded,rejected:fileRejected});
+  }catch(e){errors.push(file.name+" : "+e.message);importLog.push({file:file.name,format:"JSON",error:e.message});}}}
+  finally{$("importJsonBtn").disabled=false;}
+  rejectedRows+=rejected;render();let msg=`${added} occurrence(s) importée(s) depuis ${files.length} fichier(s) JSON ; ${rejected} ligne(s) rejetée(s) (URL absente ou invalide). Les URL locales Windows et localhost sont maintenant prises en charge.`;
+  if(errors.length)msg+=" Erreurs : "+errors.join(" | ");setStatus(jsonMessage,msg,errors.length||rejected?"warn":"good");$("jsonFiles").value="";
+}
+
+function timestampForFilename(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+" "+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+function downloadFile(filename,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function saveJson(){
+  if(!bookmarks.length){setStatus(saveMessage,"Aucun favori à sauvegarder.","warn");return;}
+  const payload={format:"Bookmarks Manager JSON",version:2,exported_at:new Date().toISOString(),count:bookmarks.length,bookmarks};
+  downloadFile("Bookmarks_Save_"+timestampForFilename()+".json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");
+  setStatus(saveMessage,`${bookmarks.length} occurrence(s) sauvegardée(s) en JSON. Tous les champs sont conservés.`,"good");
+}
+const CSV_HEADERS=["Titre","URL","Dossier","Tags","Source","Date d'ajout","Date de modification","Statut","Fichier source","Navigateur","Appareil","Profil","Format","Chemin dossiers","URL normalisée","nom_site","titre_page","domaine","type","categorie","description","pays","region","ville","mots_cles","fournisseur","type_itineraire","doublon","source_qualification","date_qualification","extra_fields"];
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+function saveCsv(){
+  if(!bookmarks.length){setStatus(saveMessage,"Aucun favori à exporter.","warn");return;}
+  const lines=[CSV_HEADERS.map(csvCell).join(",")];
+  for(const b of bookmarks){const values=[b.title,b.url,b.folder,b.tags.join("|"),b.source.type,b.date_added,b.date_modified,b.status,b.source.filename,b.source.browser,b.source.device,b.source.profile,b.source.format,b.folder_path.join("/"),b.normalized_url,b.nom_site,b.titre_page,b.domaine,b.type,b.categorie,b.description,b.pays,b.region,b.ville,JSON.stringify(b.mots_cles),b.fournisseur,b.type_itineraire,String(b.doublon),b.source_qualification,b.date_qualification,JSON.stringify(b.extra_fields)];lines.push(values.map(csvCell).join(","));}
+  downloadFile("Bookmarks_Export_"+timestampForFilename()+".csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  setStatus(saveMessage,`${bookmarks.length} occurrence(s) exportée(s) en CSV (format Excel).`,"good");
+}
+function parseCsv(text){
+  const rows=[];let row=[],field="",quoted=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}
+    else if(c==='"'&&field==="")quoted=true;else if(c===","){row.push(field);field="";}else if(c==="\n"){row.push(field);rows.push(row);row=[];field="";}else if(c!=="\r")field+=c;}
+  if(field.length||row.length){row.push(field);rows.push(row);}return rows;
+}
+async function loadCsv(){
+  const file=$("csvFile").files[0];if(!file){setStatus(saveMessage,"Sélectionne un CSV.","warn");return;}
+  try{const matrix=parseCsv((await readFile(file)).replace(/^\uFEFF/,""));if(matrix.length<2)throw new Error("Aucune ligne de données.");
+    const headers=matrix[0].map(x=>x.trim()),idx=n=>headers.indexOf(n);if(idx("URL")<0)throw new Error("Colonne URL absente.");
+    let added=0,rejected=0;
+    for(const cells of matrix.slice(1)){if(cells.every(v=>!String(v||"").trim()))continue;const get=n=>idx(n)>=0?(cells[idx(n)]??""):"";
+      let extra={};try{extra=JSON.parse(get("extra_fields")||"{}");}catch{}
+      let tags=[];try{tags=JSON.parse(get("mots_cles")||"[]");}catch{tags=get("Tags").split("|").filter(Boolean);}
+      const row=makeBookmark({title:get("Titre"),url:get("URL"),folder_path:get("Chemin dossiers")?get("Chemin dossiers").split("/").filter(Boolean):get("Dossier").split(" / ").filter(Boolean),
+        tags,source:{type:get("Source")||"Import CSV",filename:get("Fichier source")||file.name,browser:get("Navigateur")||"Non précisé",device:get("Appareil"),profile:get("Profil"),format:get("Format")||"CSV"},
+        date_added:get("Date d'ajout"),date_modified:get("Date de modification"),status:get("Statut"),nom_site:get("nom_site"),titre_page:get("titre_page"),domaine:get("domaine"),type:get("type"),categorie:get("categorie"),description:get("description"),pays:get("pays"),region:get("region"),ville:get("ville"),mots_cles:tags,fournisseur:get("fournisseur"),type_itineraire:get("type_itineraire"),doublon:get("doublon"),source_qualification:get("source_qualification"),date_qualification:get("date_qualification"),extra_fields:extra});
+      if(row){bookmarks.push(row);added++;}else rejected++;
+    }
+    rejectedRows+=rejected;render();setStatus(saveMessage,`${added} occurrence(s) chargée(s) depuis ${file.name} ; ${rejected} ligne(s) rejetée(s). Aucune occurrence existante n'a été remplacée.`,rejected?"warn":"good");$("csvFile").value="";
+  }catch(e){setStatus(saveMessage,"Chargement CSV impossible : "+e.message,"error");}
+}
+async function loadJsonBackup(){
+  const file=$("loadJsonFile").files[0];if(!file){setStatus(saveMessage,"Sélectionne une sauvegarde JSON.","warn");return;}
+  try{const items=normalizeJsonPayload(parseJsonText(await readFile(file)));let added=0,rejected=0;
+    for(const item of items){const row=makeBookmark(item);if(row){bookmarks.push(row);added++;}else rejected++;}
+    rejectedRows+=rejected;render();setStatus(saveMessage,`${added} occurrence(s) rechargée(s) depuis ${file.name} ; ${rejected} rejetée(s). Toutes les occurrences ont été ajoutées sans dédoublonnage.`,rejected?"warn":"good");$("loadJsonFile").value="";
+  }catch(e){setStatus(saveMessage,"Chargement JSON impossible : "+e.message,"error");}
+}
+function displayDate(v){if(!v)return '<span class="muted">—</span>';const d=new Date(v);return Number.isNaN(d.getTime())?escapeHtml(v):escapeHtml(new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short"}).format(d));}
+function compareValues(a,b){return String(a??"").toLocaleLowerCase("fr").localeCompare(String(b??"").toLocaleLowerCase("fr"),"fr",{numeric:true,sensitivity:"base"});}
+function render(){
+  $("total").textContent=bookmarks.length;$("filesCount").textContent=importLog.length;$("invalidCount").textContent=rejectedRows;
+  const counts=new Map();bookmarks.forEach(b=>counts.set(b.normalized_url,(counts.get(b.normalized_url)||0)+1));
+  $("duplicates").textContent=[...counts.values()].reduce((sum,n)=>sum+Math.max(0,n-1),0);
+  const filter=$("search").value.trim().toLocaleLowerCase("fr");
+  let rows=bookmarks.filter(b=>
+    (!duplicateOnly || counts.get(b.normalized_url)>=2) &&
+    [b.title,b.url,b.folder,b.tags.join(" "),b.source.type,b.source.browser,b.source.filename,b.status,b.nom_site,b.domaine,b.categorie,b.description,b.mots_cles.join(" ")].join(" ").toLocaleLowerCase("fr").includes(filter)
+  );
+  if(duplicateOnly){
+    rows.sort((a,b)=>compareValues(a.url,b.url));
+  }else{
+    rows.sort((a,b)=>{let av=sortKey==="sourceLabel"?[a.source.type,a.source.browser,a.source.filename].join(" — "):sortKey==="tags"?a.tags.join(", "):a[sortKey];let bv=sortKey==="sourceLabel"?[b.source.type,b.source.browser,b.source.filename].join(" — "):sortKey==="tags"?b.tags.join(", "):b[sortKey];return compareValues(av,bv)*sortDirection;});
+  }
+  $("duplicateFilterBtn").textContent=duplicateOnly?"DOUBLONS : ACTIVÉ":"DOUBLON";
+  $("duplicateFilterBtn").classList.toggle("active",duplicateOnly);
+  $("duplicateFilterBtn").setAttribute("aria-pressed",String(duplicateOnly));
+  document.querySelectorAll("th button.sort").forEach(btn=>{const active=btn.dataset.sort===sortKey;btn.textContent=btn.textContent.replace(/[↑↓↕]/g,"").trim()+" "+(active?(sortDirection===1?"↑":"↓"):"↕");});
+  const tbody=$("bookmarkRows");if(!rows.length){tbody.innerHTML=`<tr><td colspan="8" class="empty">${bookmarks.length?"Aucun résultat pour ce filtre.":"Aucun favori importé pour le moment."}</td></tr>`;return;}
+  tbody.innerHTML=rows.map(b=>{const url=escapeHtml(b.url);return `<tr>
+    <td><strong>${escapeHtml(b.title)}</strong></td><td><a href="${escapeHtml(normalizeUrl(b.url))}" target="_blank" rel="noopener noreferrer">${url}</a></td>
+    <td>${escapeHtml(b.folder||"—")}</td><td>${b.tags.length?escapeHtml(b.tags.join(", ")):'<span class="muted">—</span>'}</td>
+    <td>${escapeHtml([b.source.type,b.source.browser,b.source.filename].filter(Boolean).join(" · ")||"—")}</td>
+    <td>${displayDate(b.date_added)}</td><td>${displayDate(b.date_modified)}</td><td><span class="pill">${escapeHtml(b.status)}</span></td></tr>`;}).join("");
+}
+$("importHtmlBtn").addEventListener("click",importHtmlFiles);
+$("importJsonBtn").addEventListener("click",importJsonFiles);
+$("saveJsonBtn").addEventListener("click",saveJson);
+$("saveCsvBtn").addEventListener("click",saveCsv);
+$("loadCsvBtn").addEventListener("click",loadCsv);
+$("loadJsonBtn").addEventListener("click",loadJsonBackup);
+$("search").addEventListener("input",render);
+$("duplicateFilterBtn").addEventListener("click",()=>{duplicateOnly=!duplicateOnly;render();});
+document.querySelectorAll("th button.sort").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.sort;if(sortKey===key)sortDirection*=-1;else{sortKey=key;sortDirection=1;}render();}));
+window.bookmarks=bookmarks;window.importLog=importLog;
+</script>
+</body>
+</html>

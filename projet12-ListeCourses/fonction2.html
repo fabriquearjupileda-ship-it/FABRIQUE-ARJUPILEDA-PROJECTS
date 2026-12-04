@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f6f2">
+<title>Ma liste de courses</title>
+<style>
+:root{color-scheme:light;--ink:#24312b;--muted:#68756e;--green:#287a50;--line:#e1e8e2;--paper:#fff;--bg:#f3f6f2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(100% - 28px,680px);margin:28px auto 42px}
+header{margin-bottom:20px}h1{margin:0 0 5px;font-size:clamp(1.7rem,5vw,2.2rem);letter-spacing:-.03em}
+.subtitle,.hint,.foot{color:var(--muted)}.subtitle{margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 28px #23352a0a}
+label{display:block;font-weight:650;margin-bottom:8px}
+textarea{width:100%;min-height:86px;resize:vertical;border:1px solid #cfdad1;border-radius:12px;padding:12px 14px;font:inherit;outline:none}
+textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #287a501a}
+.hint{font-size:.86rem;margin:7px 0 12px}
+.actions,.tools{display:flex;flex-wrap:wrap;gap:9px}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--green);color:white;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+button:hover{filter:brightness(.95)}button:focus-visible,textarea:focus-visible{outline:3px solid #85c69e;outline-offset:2px}
+button.secondary{background:#eaf1eb;color:#28543b}button.outline{background:transparent;color:#526159;border:1px solid var(--line)}
+button.danger{background:transparent;color:#8b4138;padding:7px 9px}
+.status{min-height:22px;margin:10px 2px 0;color:var(--muted);font-size:.88rem}
+.status.error{color:#a33e32}.status.ok{color:var(--green)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 10px;color:var(--muted);font-size:.9rem}
+ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:12px 3px;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
+li input{width:21px;height:21px;accent-color:var(--green);flex:0 0 auto}.item-name{flex:1;overflow-wrap:anywhere}
+li.done .item-name{color:#8b9690;text-decoration:line-through}
+.empty{text-align:center;color:var(--muted);padding:26px 12px 18px}
+.tools-title{font-size:1rem;margin:22px 0 10px}.tools button{font-size:.88rem}
+.foot{margin:14px 4px 0;font-size:.82rem;text-align:center}
+@media(max-width:480px){main{margin:18px auto 30px}.panel{padding:16px}.actions button{flex:1}.tools button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🛒 Ma liste de courses</h1>
+<p class="subtitle">Saisis, dicte ou coche tes articles au fur et à mesure.</p>
+</header>
+<section class="panel" aria-label="Liste de courses">
+<form id="add-form">
+<label for="new-items">Ajouter des articles</label>
+<textarea id="new-items" placeholder="Ex. : lait, pain, pommes&#10;Tu peux aussi mettre un article par ligne." aria-label="Articles à ajouter"></textarea>
+<p class="hint">Sépare les articles par une virgule, un point-virgule ou un retour à la ligne.</p>
+<div class="actions">
+<button type="submit">＋ Ajouter à la liste</button>
+<button type="button" class="secondary" id="mic-button">🎙️ Dicter</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+</form>
+
+<div class="meta">
+<span id="counter">0 article</span>
+<button class="danger" id="clear-done" type="button" hidden>Supprimer les articles cochés</button>
+</div>
+<ul id="items"></ul>
+<div class="empty" id="empty">Ta liste est vide.<br>Ajoute ton premier article ci-dessus.</div>
+
+<h2 class="tools-title">Sauvegarder ou exporter</h2>
+<div class="tools">
+<button type="button" class="secondary" id="export-json">Exporter une sauvegarde (JSON)</button>
+<button type="button" class="outline" id="export-csv">Exporter en CSV</button>
+</div>
+<p class="hint">Le fichier JSON conserve aussi l'état des cases cochées. Le CSV peut être ouvert dans un tableur.</p>
+</section>
+<p class="foot">La liste est enregistrée automatiquement dans ce navigateur sur cet appareil. Pense à exporter une sauvegarde pour la conserver ou la transférer.</p>
+</main>
+<script>
+(() => {
+const STORAGE_KEY = "ma-liste-de-courses-v1";
+const form = document.getElementById("add-form");
+const input = document.getElementById("new-items");
+const list = document.getElementById("items");
+const empty = document.getElementById("empty");
+const counter = document.getElementById("counter");
+const clearDone = document.getElementById("clear-done");
+const status = document.getElementById("status");
+const micButton = document.getElementById("mic-button");
+let items = [];
+let recognition = null;
+let listening = false;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (Array.isArray(saved)) items = saved.filter(x => x && typeof x.name === "string").map(x => ({
+    id: String(x.id || (Date.now() + Math.random())),
+    name: x.name.slice(0, 120), done: Boolean(x.done)
+  }));
+} catch (_) { items = []; }
+
+function announce(message, type="") {
+  status.textContent = message;
+  status.className = "status" + (type ? " " + type : "");
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+  catch (_) { announce("Impossible d'enregistrer : espace de stockage indisponible.", "error"); }
+}
+function render() {
+  list.replaceChildren();
+  empty.hidden = items.length > 0;
+  const remaining = items.filter(x => !x.done).length;
+  counter.textContent = `${items.length} article${items.length > 1 ? "s" : ""} · ${remaining} à acheter`;
+  clearDone.hidden = !items.some(x => x.done);
+  for (const item of items) {
+    const li = document.createElement("li");
+    if (item.done) li.classList.add("done");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox"; checkbox.checked = item.done;
+    checkbox.setAttribute("aria-label", `Article acheté : ${item.name}`);
+    checkbox.addEventListener("change", () => { item.done = checkbox.checked; save(); render(); });
+    const name = document.createElement("span");
+    name.className = "item-name"; name.textContent = item.name;
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "danger"; remove.textContent = "×";
+    remove.title = `Supprimer ${item.name}`; remove.setAttribute("aria-label", `Supprimer ${item.name}`);
+    remove.addEventListener("click", () => { items = items.filter(x => x.id !== item.id); save(); render(); });
+    li.append(checkbox, name, remove); list.append(li);
+  }
+}
+function splitItems(raw) {
+  return raw.split(/[\n,;]+/).map(s => s.trim().replace(/^[•\-]\s*/, "").replace(/[.!?]+$/, "").trim()).filter(Boolean);
+}
+function addItems(raw) {
+  const names = splitItems(raw);
+  if (!names.length) { announce("Saisis ou dicte au moins un article.", "error"); input.focus(); return 0; }
+  let added = 0;
+  for (const name of names) {
+    if (name.length > 120) continue;
+    // Évite d'ajouter deux fois le même article encore présent dans la liste.
+    const exists = items.some(x => x.name.localeCompare(name, "fr", {sensitivity:"base"}) === 0);
+    if (!exists) { items.push({id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random())), name, done:false}); added++; }
+  }
+  save(); render();
+  announce(added ? `${added} article${added>1?"s":""} ajouté${added>1?"s":""}.` : "Aucun nouvel article : ils sont déjà dans la liste.", "ok");
+  return added;
+}
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  if (addItems(input.value)) input.value = "";
+  input.focus();
+});
+clearDone.addEventListener("click", () => { items = items.filter(x => !x.done); save(); render(); announce("Articles cochés supprimés.", "ok"); });
+
+function download(filename, content, mime) {
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function dateStamp() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+document.getElementById("export-json").addEventListener("click", () => {
+  const backup = {app:"Ma liste de courses", version:1, exportedAt:new Date().toISOString(), items};
+  download(`liste-courses-${dateStamp()}.json`, JSON.stringify(backup,null,2), "application/json;charset=utf-8");
+  announce("Sauvegarde JSON exportée.", "ok");
+});
+document.getElementById("export-csv").addEventListener("click", () => {
+  const quote = value => '"' + String(value).replace(/"/g,'""') + '"';
+  const rows = [["Article","Acheté"], ...items.map(x => [x.name, x.done ? "Oui" : "Non"])];
+  const csv = "\uFEFF" + rows.map(row => row.map(quote).join(";")).join("\r\n");
+  download(`liste-courses-${dateStamp()}.csv`, csv, "text/csv;charset=utf-8");
+  announce("Fichier CSV exporté.", "ok");
+});
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SpeechRecognition) {
+  micButton.addEventListener("click", () => announce("La dictée vocale n'est pas prise en charge par ce navigateur. Essaie avec Google Chrome ou Microsoft Edge, et vérifie l'autorisation du micro.", "error"));
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = "fr-FR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => { listening = true; micButton.textContent = "■ Arrêter"; announce("Je t'écoute… Dicte un ou plusieurs articles en les séparant par une pause ou une énumération."); };
+  recognition.onresult = event => {
+    const transcript = event.results[0][0].transcript.trim();
+    input.value = input.value.trim() ? input.value.trim() + ", " + transcript : transcript;
+    announce(`Texte reconnu : « ${transcript} ». Vérifie-le puis clique sur « Ajouter à la liste ».`, "ok");
+    input.focus();
+  };
+  recognition.onerror = event => {
+    const messages = { "not-allowed":"Accès au micro refusé. Autorise le micro dans les réglages du navigateur.", "no-speech":"Je n'ai rien entendu. Réessaie.", "audio-capture":"Aucun microphone disponible.", "network":"Le service de reconnaissance vocale a rencontré un problème réseau." };
+    announce(messages[event.error] || `Erreur de reconnaissance vocale : ${event.error}.`, "error");
+  };
+  recognition.onend = () => { listening = false; micButton.textContent = "🎙️ Dicter"; };
+  micButton.addEventListener("click", () => {
+    if (listening) recognition.stop();
+    else { try { recognition.start(); } catch (_) { announce("La reconnaissance vocale est déjà en cours.", "error"); } }
+  });
+}
+render();
+})();
+</script>
+</body>
+</html>

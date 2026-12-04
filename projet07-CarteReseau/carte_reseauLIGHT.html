@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Carte du réseau ferroviaire</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+html,body{
+    margin:0;
+    height:100%;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+#toolbar{
+    position:absolute;
+    top:10px;
+    left:10px;
+    z-index:1000;
+    background:white;
+    padding:10px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+#toolbar select,
+#toolbar button{
+    margin:4px;
+    padding:5px;
+    min-width:180px;
+}
+
+#map{
+    width:100%;
+    height:100%;
+}
+
+.gare-label{
+    background:transparent;
+    border:none;
+    color:#000;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+
+    text-shadow:
+        -1px -1px 0 white,
+         1px -1px 0 white,
+        -1px  1px 0 white,
+         1px  1px 0 white,
+         0px 0px 4px white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="toolbar">
+
+    <select id="origineFilter">
+        <option value="">Toutes les origines</option>
+    </select>
+
+    <select id="destinationFilter">
+        <option value="">Toutes les destinations</option>
+    </select>
+
+    <select id="typeFilter">
+        <option value="">Tous les réseaux</option>
+    </select>
+
+    <button onclick="resetFilters()">Réinitialiser</button>
+
+</div>
+
+<div id="map"></div>
+
+<script>
+
+const map=L.map('map').setView([46.7,2.4],6);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    attribution:'© OpenStreetMap'
+}).addTo(map);
+
+const segmentsLayer=L.featureGroup().addTo(map);
+
+const colors=[
+"#e41a1c","#377eb8","#4daf4a","#984ea3","#ff7f00",
+"#ffff33","#a65628","#f781bf","#999999","#00bcd4",
+"#8bc34a","#795548","#ff5722","#3f51b5","#009688"
+];
+
+////////////////////////////////////////////////////////////////////////
+// TON CSV COMPLET ICI
+////////////////////////////////////////////////////////////////////////
+
+const csvData=`origine;destination;type_reseau;Region;Region2;ORI;GPS1;DES;GPS2
+Abancourt;Amiens;TER;;;ABT;49.6852237, 1.7743058;AMS;49.890746, 2.312592
+Abancourt;Aumale;TER;;;ABT;49.6852237, 1.7743058;AUM;49.7650371, 1.7560425
+Abancourt;Beauvais;AUTRE;;;ABT;49.6852237, 1.7743058;BVS;49.42648, 2.08869
+Abancourt;Feuqui�res - Broquiers;AUTRE,TER;;;ABT;49.6852237, 1.7743058;FBS;49.6545751, 1.8305169
+Abancourt;Formerie;TER;;;ABT;49.6852237, 1.7743058;FMR;49.6542178, 1.7229081
+Abancourt;Fouilloy;TER;;;ABT;49.6852237, 1.7743058;FIY;49.7366368, 1.8260404
+Abancourt;Le Tr�port - Mers-les-Bains;AUTRE;;;ABT;49.6852237, 1.7743058;LTM;50.0628592, 1.3763738
+Abancourt;Poix-de-Picardie;TER;;;ABT;49.6852237, 1.7743058;PDP;49.7778561, 1.9897767
+Abancourt;Serqueux;TER;;;ABT;49.6852237, 1.7743058;SEQ;49.6315093, 1.5395267
+Abbaretz;Iss�;TER;;;AAR;47.5546432, -1.5244159;ISE;47.6268289, -1.45068
+Abbaretz;Nort-sur-Erdre;TER;;;AAR;47.5546432, -1.5244159;NSE;47.4419243, -1.5033645
+Abbeville;Amiens;AUTRE,TER;;;ABB;50.10221, 1.82449;AMS;49.890746, 2.312592
+Abbeville;Longpr�-les-Corps-Saints;TER;;;ABB;50.10221, 1.82449;LGP;50.01128, 2.00277
+Abbeville;Noyelles-sur-Mer;AUTRE,TER;;;ABB;50.10221, 1.82449;NOE;50.1875408, 1.7045772
+Abbeville;Pont-Remy;TER;;;ABB;50.10221, 1.82449;PRM;50.0472341, 1.8988404
+Abbeville;Saint-Roch;TER;;;ABB;50.10221, 1.82449;SRO;49.8933575, 2.2837132
+Aboncourt Mairie;Budange Rue D'Aboncourt;TER;;;ABL;48.725468, 2.419151;BRZ;48.0286, -1.7518088
+Aboncourt Mairie;Ebersviller Centre;TER;;;ABL;48.725468, 2.419151;EBH;48.3099953, 7.494471
+Accolay Le Pont;Vermenton;AUTRE,TER;;;ABL;48.725468, 2.419151;VEE;47.6605943, 3.7320212
+Accolay Le Pont;Vincelles;AUTRE,TER;;;ABL;48.725468, 2.419151;VCL;47.7042304, 3.6284728
+Achiet;Albert;TER;;;ACW;48.97011, 2.07739;ALJ;50.00546, 2.64453
+Achiet;Arras;TER;;;ACW;48.97011, 2.07739;ARR;50.286673, 2.781942
+Achiet;Courcelles-le-Comte;TER;;;ACW;48.97011, 2.07739;COK;50.1694124, 2.7880351
+Achiet;Miraumont;TER;;;ACW;48.97011, 2.07739;MIK;50.0958521, 2.7344755
+Adamswiller Lotissement la For�t;Adamswiller Mairie;TER;;;ACT;50.1317525, 2.780168;ACT;50.1317525, 2.780168
+Adamswiller Lotissement la For�t;Tieffenbach - Struth;TER;;;ACT;50.1317525, 2.780168;FOX;48.9062169, 7.25527
+Adamswiller Mairie;Adamswiller Lotissement la For�t;TER;;;ACT;50.1317525, 2.780168;ACT;50.1317525, 2.780168
+Adamswiller Mairie;Diemeringen;TER;;;ACT;50.1317525, 2.780168;DRI;48.9405, 7.18529
+A�roport Charles de Gaulle 2 TGV;Avignon TGV;TGV;;;RYT;49.003652, 2.570892;AVV;43.921586, 4.786079
+A�roport Charles de Gaulle 2 TGV;Bourg-en-Bresse;TGV;;;RYT;49.003652, 2.570892;BGB;46.200351, 5.215063
+A�roport Charles de Gaulle 2 TGV;Champagne-Ardenne TGV;TGV;;;RYT;49.003652, 2.570892;CGV;49.214806, 3.994632
+A�roport Charles de Gaulle 2 TGV;Dijon;TGV;;;RYT;49.003652, 2.570892;DJV;47.32337, 5.027208
+A�roport Charles de Gaulle 2 TGV;Lille Europe;TGV;;;RYT;49.003652, 2.570892;LEW;50.639224, 3.075796
+A�roport Charles de Gaulle 2 TGV;Lille Flandres;TGV;;;RYT;49.003652, 2.570892;LLF;50.636577, 3.06987
+A�roport Charles de Gaulle 2 TGV;Lyon Part Dieu;TGV;;;RYT;49.003652, 2.570892;LYD;45.760559, 4.859355
+A�roport Charles de Gaulle 2 TGV;Marne-la-Vall�e Chessy;TGV;;;RYT;49.003652, 2.570892;MLV;48.869856, 2.78272
+A�roport Charles de Gaulle 2 TGV;Marseille Saint-Charles;TGV;;;RYT;49.003652, 2.570892;MSC;43.302666, 5.380407
+A�roport Charles de Gaulle 2 TGV;TGV Haute Picardie;TGV;;;RYT;49.003652, 2.570892;TET;49.051605, 6.6646267
+A�roport Charles de Gaulle 2 TGV;Tourcoing;TGV;;;RYT;49.003652, 2.570892;TRG;50.71683, 3.16804
+A�roport Charles de Gaulle 2 TGV;Valence TGV Rh�ne-Alpes Sud;TGV;;;RYT;49.003652, 2.570892;VAL;44.991545, 4.978703
+Agay;Anth�or Cap Roux;TER;;;AGH;43.4313701, 6.8564997;AHC;43.4349641, 6.8921036
+Agay;Le Dramont;TER;;;AGH;43.4313701, 6.8564997;DRW;43.4178193, 6.8442467
+Agay;Le Trayas;TER;;;AGH;43.4313701, 6.8564997;TYA;43.4746639, 6.9243444
+Agay;Th�oule-sur-Mer;TER;;;AGH;43.4313701, 6.8564997;THM;43.5134929, 6.9367978
+Agde;B�ziers;AUTRE,TER,TGV;;;AGD;43.31728, 3.466203;BZS;43.33633, 3.218873
+Agde;Marseillan Plage;TER;;;AGD;43.31728, 3.466203;MPP;43.3181964, 3.5355281
+Agde;S�te;AUTRE,TER,TGV;;;AGD;43.31728, 3.466203;STE;43.412485, 3.69656
+Agde;Vias;TER;;;AGD;43.31728, 3.466203;VAB;43.315653, 3.4253562
+Agen;Bo�;TER;;;AGN;44.208311, 0.620932;BWB;49.3313919, 0.0356856
+Agen;Bordeaux Saint-Jean;TGV;;;AGN;44.208311, 0.620932;BXJ;44.825873, -0.556697
+Agen;Castelsarrasin;TER;;;AGN;44.208311, 0.620932;CTN;44.0403503, 1.1143954
+Agen;Lamagist�re;TER;;;AGN;44.208311, 0.620932;LWG;44.1267231, 0.8255002
+Agen;Laroque;TER;;;AGN;44.208311, 0.620932;LAR;47.960998, 3.513191
+Agen;Montauban Ville Bourbon;TGV;;;AGN;44.208311, 0.620932;MBN;44.014387, 1.341496
+Agen;Penne;TER;;;AGN;44.208311, 0.620932;SZP;47.2907444, -2.2008664
+Agen;Port-Sainte-Marie;TER;;;AGN;44.208311, 0.620932;PSM;44.2504383, 0.3905059
+Agen;Toulouse Matabiau;TGV;;;AGN;44.208311, 0.620932;TSE;43.611206, 1.453616
+Agonac;Ch�teau-l'�v�que;TER;;;AGA;45.2865966, 0.7486706;CEQ;45.2445887, 0.6882106
+Agonac;N�grondes;TER;;;AGA;45.2865966, 0.7486706;NEG;45.3460288, 0.8611999
+Agonac;P�rigueux;TER;;;AGA;45.2865966, 0.7486706;PXR;45.187408, 0.707879
+Aguessac Avenue de Causses;Millau;TER;;;AGA;45.2865966, 0.7486706;MAU;44.102344, 3.07457
+Aguessac Avenue de Causses;Verrieres Engayresque;TER;;;AGA;45.2865966, 0.7486706;VRR;47.4385905, 4.6700223
+Aguessac Bellevue;Aguessac Avenue de Causses;TER;;;AGA;45.2865966, 0.7486706;AGA;45.2865966, 0.7486706
+Aguilcourt - Variscourt;Guignicourt;AUTRE,TER;;;AGK;49.408017, 3.973137;GUI;49.434862, 3.961334
+Aguilcourt - Variscourt;Loivre;AUTRE,TER;;;AGK;49.408017, 3.973137;LXV;49.3466786, 3.9906699
+Aigrefeuille Le Thou;La Jarrie;TER;;;AGR;46.09402, -0.95168;JAJ;46.12045, -1.02347
+Aigrefeuille Le Thou;Surg�res;AUTRE,TER;;;AGR;46.09402, -0.95168;SGE;46.113238, -0.762284
+Aiguebelette-Centre;L�pin-le-Lac - La Bauche;TER;;;AGR;46.09402, -0.95168;LPL;45.541519, 5.7649834
+Aiguebelette-Centre;Nances Maison du Lac;TER;;;AGR;46.09402, -0.95168;NAQ;49.8082274, 2.1053184
+Aiguebelette-le-Lac;Chamb�ry - Challes-les-Eaux;TER;;;AGQ;45.5363048, 5.8131468;CRL;45.571302, 5.919547
+Aiguebelette-le-Lac;L�pin-le-Lac - La Bauche;TER;;;AGQ;45.5363048, 5.8131468;LPL;45.541519, 5.7649834
+Aiguebelle;Aiton-Salle-Polyvalente;TER;;;AEB;45.5437225, 6.3067175;ASI;47.170501, 5.1582447
+Aiguebelle;Argentine-Gemelly-ou-Stade;TER;;;AEB;45.5437225, 6.3067175;AGI;45.9819438, 6.9264844
+Aiguebelle;Chamousset;TER;;;AEB;45.5437225, 6.3067175;CSK;45.5575744, 6.2067432
+Aiguebelle;�pierre - Saint-L�ger;TER;;;AEB;45.5437225, 6.3067175;MEE;45.457027, 6.292521
+Aiguebelle;Saint-Avre - La Chambre;TER;;;AEB;45.5437225, 6.3067175;SVB;45.3530978, 6.3028277
+Aigueblanche-Centre;La L�ch�re les Bains Petit Coeur;TER;;;AEB;45.5437225, 6.3067175;JOO;45.9657075, 6.910179
+Aigueblanche-Centre;Moutiers-Lyc�e;TER;;;AEB;45.5437225, 6.3067175;MOS;45.486344, 6.531425
+Aigueblanche-Centre;Mo�tiers-Salins-Brides-les-B.;TER;;;AEB;45.5437225, 6.3067175;MOS;45.486344, 6.531425
+Aigueperse;Aubiat;TER;;;AGE;46.0147884, 3.1982621;AUK;45.983812, 3.1605115
+Aigueperse;Gannat;TER;;;AGE;46.0147884, 3.1982621;GAN;46.0975964, 3.2047514
+Aigueperse;Gannat Lycee Eiffel;TER;;;AGE;46.0147884, 3.1982621;GAN;46.0975964, 3.2047514
+Aigueperse;Pontmort;TER;;;AGE;46.0147884, 3.1982621;PMT;45.939486, 3.1601248
+Aigueperse;Pontmort RN9-D17;TER;;;AGE;46.0147884, 3.1982621;PMT;45.939486, 3.1601248
+Aigueperse;Riom - Ch�tel-Guyon;TER;;;AGE;46.0147884, 3.1982621;RIO;45.889965, 3.120498
+Aigues-Mortes;Le Grau-du-Roi;TER;;;AIM;43.5709008, 4.1912102;LGR;43.5371273, 4.140338
+Aigues-Mortes;Saint-Laurent-d'Aigouze;TER;;;AIM;43.5709008, 4.1912102;XLZ;43.6392883, 4.1930703
+Aiguillon;Port-Sainte-Marie;TER;;;AIN;44.2987224, 0.3352388;PSM;44.2504383, 0.3905059
+Aiguillon;Tonneins;TER;;;AIN;44.2987224, 0.3352388;TON;44.392796, 0.314093
+Ailleville;Arsonval;AUTRE,TER;;;AIN;44.2987224, 0.3352388;AOU;48.0997945, 1.1285567
+Ailleville;Bar-sur-Aube Piscine;AUTRE,TER;;;AIN;44.2987224, 0.3352388;BRB;48.2385399, 4.7066708
+Aillevillers;Bains-les-Bains;TER;;;AIP;47.9138876, 6.3372988;BNS;47.9811282, 6.2952683
+Aillevillers;Luxeuil-les-Bains;TER;;;AIP;47.9138876, 6.3372988;LXL;47.8148606, 6.3726593
+Aillevillers;Saint-Loup-sur-Semouse;AUTRE,TER;;;AIP;47.9138876, 6.3372988;SLU;47.6094781, 7.5312095
+`;
+
+////////////////////////////////////////////////////////////////////////
+
+function parseCSV(text){
+
+    const lines=text.trim().split("\n");
+    const headers=lines[0].split(";");
+
+    return lines.slice(1).map(line=>{
+
+        const values=line.split(";");
+
+        const obj={};
+
+        headers.forEach((h,i)=>{
+            obj[h]=values[i]||"";
+        });
+
+        return obj;
+    });
+}
+
+function parseCoord(txt){
+
+    const p=txt.split(",");
+
+    if(p.length!==2) return null;
+
+    return [
+        parseFloat(p[0]),
+        parseFloat(p[1])
+    ];
+}
+
+const rows=parseCSV(csvData);
+
+////////////////////////////////////////////////////////////////////////
+// REMPLISSAGE DES FILTRES
+////////////////////////////////////////////////////////////////////////
+
+function fillFilters(){
+
+    const origines=[...new Set(rows.map(r=>r.origine))].sort();
+    const destinations=[...new Set(rows.map(r=>r.destination))].sort();
+    const types=[...new Set(rows.map(r=>r.type_reseau))].sort();
+
+    origines.forEach(v=>{
+        origineFilter.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+
+    destinations.forEach(v=>{
+        destinationFilter.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+
+    types.forEach(v=>{
+        typeFilter.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+}
+
+fillFilters();
+
+////////////////////////////////////////////////////////////////////////
+// AFFICHAGE
+////////////////////////////////////////////////////////////////////////
+
+function drawMap(){
+
+    segmentsLayer.clearLayers();
+
+    const displayedStations=new Set();
+
+    const origineSelected=origineFilter.value;
+    const destinationSelected=destinationFilter.value;
+    const typeSelected=typeFilter.value;
+
+    const filteredRows=rows.filter(r=>
+
+        (!origineSelected || r.origine===origineSelected) &&
+        (!destinationSelected || r.destination===destinationSelected) &&
+        (!typeSelected || r.type_reseau===typeSelected)
+
+    );
+
+    filteredRows.forEach((row,index)=>{
+
+        const p1=parseCoord(row.GPS1);
+        const p2=parseCoord(row.GPS2);
+
+        if(!p1 || !p2) return;
+
+        const color=colors[index % colors.length];
+
+        const line=L.polyline([p1,p2],{
+            color:color,
+            weight:5,
+            opacity:0.85
+        }).addTo(segmentsLayer);
+
+        line.bindPopup(
+            "<b>"+row.origine+" → "+row.destination+"</b><br>"+
+            "<b>Type :</b> "+row.type_reseau+"<br>"+
+            "<b>Région :</b> "+row.Region
+        );
+
+        L.circleMarker(p1,{
+            radius:5,
+            color:color,
+            fillColor:color,
+            fillOpacity:1
+        }).addTo(segmentsLayer);
+
+        L.circleMarker(p2,{
+            radius:5,
+            color:color,
+            fillColor:color,
+            fillOpacity:1
+        }).addTo(segmentsLayer);
+
+        if(!displayedStations.has(row.ORI)){
+            displayedStations.add(row.ORI);
+
+            L.marker(p1,{
+                icon:L.divIcon({
+                    className:"gare-label",
+                    html:row.ORI,
+                    iconSize:[40,20],
+                    iconAnchor:[-8,10]
+                })
+            }).addTo(segmentsLayer);
+        }
+
+        if(!displayedStations.has(row.DES)){
+            displayedStations.add(row.DES);
+
+            L.marker(p2,{
+                icon:L.divIcon({
+                    className:"gare-label",
+                    html:row.DES,
+                    iconSize:[40,20],
+                    iconAnchor:[-8,10]
+                })
+            }).addTo(segmentsLayer);
+        }
+
+    });
+
+    if(filteredRows.length>0){
+        map.fitBounds(
+            segmentsLayer.getBounds(),
+            {padding:[40,40]}
+        );
+    }
+}
+
+////////////////////////////////////////////////////////////////////////
+// EVENEMENTS
+////////////////////////////////////////////////////////////////////////
+
+origineFilter.addEventListener("change",drawMap);
+destinationFilter.addEventListener("change",drawMap);
+typeFilter.addEventListener("change",drawMap);
+
+function resetFilters(){
+
+    origineFilter.value="";
+    destinationFilter.value="";
+    typeFilter.value="";
+
+    drawMap();
+}
+
+drawMap();
+
+</script>
+
+</body>
+</html>

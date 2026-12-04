@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Renommage GPX en lot</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <h2>Renommer des fichiers GPX</h2>
+  <input type="file" id="fileInput" multiple accept=".gpx">
+  <br><br>
+  <button onclick="processFiles()">Générer ZIP</button>
+
+  <script>
+    async function processFiles() {
+      const input = document.getElementById('fileInput');
+      const files = input.files;
+
+      if (!files.length) {
+        alert("Aucun fichier sélectionné.");
+        return;
+      }
+
+      const zip = new JSZip();
+
+      for (let file of files) {
+        const text = await file.text();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(text, "application/xml");
+
+        // Cherche le premier point de trace avec timestamp
+        let timeNode = xml.querySelector("trkpt time");
+
+        if (!timeNode) {
+          console.warn(`Pas de date trouvée dans ${file.name}`);
+          continue;
+        }
+
+        let isoDate = timeNode.textContent;
+        let date = new Date(isoDate);
+
+        if (isNaN(date)) {
+          console.warn(`Date invalide dans ${file.name}`);
+          continue;
+        }
+
+        // Format AAAAMMJJ HHMM
+        const pad = n => n.toString().padStart(2, '0');
+
+        const formatted =
+          date.getFullYear().toString() +
+          pad(date.getMonth() + 1) +
+          pad(date.getDate()) + " " +
+          pad(date.getHours()) +
+          pad(date.getMinutes());
+
+        // Nom original sans extension
+        const originalName = file.name.replace(/\.gpx$/i, "");
+
+        const newName = `${formatted} ${originalName}.gpx`;
+
+        zip.file(newName, text);
+      }
+
+      // Génération du zip
+      const content = await zip.generateAsync({ type: "blob" });
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(content);
+      link.download = "gpx_renommes.zip";
+      link.click();
+    }
+  </script>
+</body>
+</html>

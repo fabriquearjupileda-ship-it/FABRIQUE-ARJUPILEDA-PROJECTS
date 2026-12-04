@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUB GPX V2 — Cahier des charges fonctionnel et technique</title>
+<meta name="description" content="HUB GPX : la mémoire personnelle, durable et indépendante de toutes les traces GPS réalisées. Cahier des charges V2.">
+<style>
+:root{--ink:#24313b;--muted:#62717c;--accent:#176b87;--accent2:#e8f3f6;--line:#d9e1e5;--paper:#fff;--soft:#f5f8fa;--warn:#fff5df;--green:#edf7f0}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f4;color:var(--ink);font:16px/1.68 Arial,Helvetica,sans-serif}
+.article{max-width:1100px;margin:24px auto;background:var(--paper);padding:clamp(20px,4vw,58px);box-shadow:0 3px 22px #182b3812}
+h1,h2,h3,h4{line-height:1.25;color:#173e50}
+h1{font-size:2.35rem;margin:.3em 0}
+h2{font-size:1.65rem;border-bottom:2px solid var(--line);padding-bottom:10px;margin-top:2.1em}
+h3{font-size:1.2rem;margin-top:1.6em}
+h4{font-size:1rem;margin-top:1.3em}
+p{margin:.75em 0}
+a{color:#096b91;text-decoration:none;overflow-wrap:anywhere}
+a:hover{text-decoration:underline}
+.hero{background:linear-gradient(135deg,#123e53,#176b87);color:#fff;padding:38px 34px;border-radius:14px;margin-bottom:28px}
+.hero h1,.hero h2,.hero p{color:#fff}
+.hero .kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;font-weight:bold;opacity:.85}
+.hero .subtitle{font-size:1.2rem;max-width:800px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pills span{border:1px solid #ffffff66;border-radius:30px;padding:5px 12px;font-size:.85rem}
+.callout{padding:17px 20px;border-left:4px solid var(--accent);background:var(--accent2);margin:20px 0;border-radius:4px}
+.warning{padding:16px 20px;background:var(--warn);border-left:4px solid #c58b20;margin:18px 0}
+.success{padding:16px 20px;background:var(--green);border-left:4px solid #42845b;margin:18px 0}
+.small{font-size:.9rem;color:var(--muted)}
+.toc{background:var(--soft);border:1px solid var(--line);padding:20px 25px;border-radius:10px}
+.toc ol{columns:2;column-gap:38px;padding-left:22px}
+.toc li{break-inside:avoid;margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top;text-align:left}
+th{background:#eaf1f4;color:#173e50}
+tr:nth-child(even) td{background:#fbfcfd}
+code,pre{font-family:Consolas,Monaco,monospace}
+pre{background:#172b36;color:#e9f2f5;padding:18px;border-radius:8px;overflow:auto;line-height:1.5;font-size:.88rem}
+.tag{display:inline-block;background:#e8f3f6;color:#14566d;border-radius:4px;padding:2px 7px;font-size:.78rem;font-weight:bold}
+.priority{font-weight:bold;color:#155b72}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+ul,ol{padding-left:25px}
+li{margin:.28em 0}
+.section-intro{font-size:1.05rem;color:#425762}
+.footer{border-top:2px solid var(--line);margin-top:42px;padding-top:20px;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.article{margin:0;padding:20px 16px}.hero{padding:26px 20px}.hero h1{font-size:1.8rem}.toc ol{columns:1}table{display:block;overflow-x:auto;white-space:normal}}
+</style>
+</head>
+<body>
+<main class="article">
+<header class="hero">
+<div class="kicker">Document de cadrage fonctionnel et technique · Version 2.0 · 17 novembre 2026</div>
+<h1>HUB GPX</h1>
+<p class="subtitle"><strong>La mémoire personnelle, durable et indépendante de toutes les traces GPS réalisées.</strong></p>
+<p>Un hub indépendant qui récupère les traces produites par les compteurs, montres, téléphones et applications, les conserve dans l’espace choisi par leur propriétaire, les analyse et permet de les retrouver longtemps après, quels que soient les appareils ou services utilisés entre-temps.</p>
+<div class="pills"><span>Autohébergement</span><span>Stockage au choix</span><span>Interface web</span><span>Catalogue universel</span><span>Couteau suisse GPS</span></div>
+</header>
+
+<div class="callout"><strong>Positionnement fondamental.</strong> HUB GPX n’est pas d’abord un planificateur d’itinéraires, un réseau social sportif ou une nouvelle plateforme de navigation. C’est l’archive personnelle de référence des activités GPS réellement effectuées. Il doit permettre à une personne de conserver toute sa mémoire GPS, indépendamment de Garmin, Strava, Komoot, Geovelo, Wahoo ou de tout autre fournisseur.</div>
+
+<h2>Sommaire</h2>
+<nav class="toc">
+<ol>
+<li><a href="#synthese">Synthèse et vision</a></li>
+<li><a href="#objectifs">Objectifs, périmètre et principes</a></li>
+<li><a href="#objets">Modèle de données : prévu et réalisé</a></li>
+<li><a href="#sources">Inventaire des sources GPS</a></li>
+<li><a href="#sync">Outils de synchronisation et d’échange</a></li>
+<li><a href="#stockage">Stockages personnels et autohébergement</a></li>
+<li><a href="#mvp">MVP : périmètre prioritaire</a></li>
+<li><a href="#couteau">Le couteau suisse : analyse et traitement</a></li>
+<li><a href="#interface">Interface web</a></li>
+<li><a href="#architecture">Architecture technique</a></li>
+<li><a href="#securite">Sécurité, confidentialité, réversibilité</a></li>
+<li><a href="#connecteurs">Stratégie des connecteurs</a></li>
+<li><a href="#roadmap">Fonctionnalités ultérieures et feuille de route</a></li>
+<li><a href="#tests">Critères d’acceptation et tests</a></li>
+<li><a href="#risques">Risques, décisions et questions ouvertes</a></li>
+<li><a href="#sources">Sources et références</a></li>
+</ol>
+</nav>
+
+<h2 id="synthese">1. Synthèse et vision du produit</h2>
+<p class="section-intro">Le problème à résoudre est simple : les activités GPS d’une personne sont aujourd’hui dispersées entre plusieurs appareils, applications, comptes et espaces de stockage. Changer de compteur, de téléphone, d’application ou d’abonnement ne devrait jamais faire perdre cet historique.</p>
+<h3>1.1 La promesse</h3>
+<p><strong>HUB GPX rassemble et conserve durablement les traces réellement effectuées par une personne, dans un espace de stockage qu’elle contrôle, et lui donne les outils pour les analyser, les classer, les retrouver et les réutiliser.</strong></p>
+<p>La mémoire appartient à l’utilisateur, pas à l’application qui a enregistré la sortie. Le HUB doit donc rester utile même si tous les connecteurs externes sont débranchés : l’archive et son catalogue doivent continuer à fonctionner.</p>
+<h3>1.2 Les quatre piliers</h3>
+<table><thead><tr><th>Pilier</th><th>Rôle</th><th>Résultat attendu</th></tr></thead><tbody>
+<tr><td><strong>1. Collecter</strong></td><td>Récupérer les traces depuis appareils, applications, exports, dossiers et clouds.</td><td>Ne plus dépendre d’une seule source.</td></tr>
+<tr><td><strong>2. Conserver</strong></td><td>Archiver les originaux dans le stockage choisi par l’utilisateur.</td><td>Une mémoire durable et portable.</td></tr>
+<tr><td><strong>3. Comprendre et traiter</strong></td><td>Lire les fichiers, extraire les données, détecter doublons et anomalies, renommer, classer.</td><td>Une archive propre, recherchable et exploitable.</td></tr>
+<tr><td><strong>4. Consulter et réutiliser</strong></td><td>Interface web, cartes, filtres, export et, plus tard, synchronisation sortante.</td><td>Retrouver et réutiliser ses données librement.</td></tr>
+</tbody></table>
+<h3>1.3 Ce que le HUB n’est pas au départ</h3>
+<ul>
+<li>Un concurrent de Komoot, Ride with GPS ou Geovelo pour préparer des itinéraires.</li>
+<li>Un réseau social ou un classement sportif comme Strava.</li>
+<li>Un service propriétaire dans lequel l’utilisateur serait obligé de stocker ses fichiers.</li>
+<li>Un outil qui efface, modifie ou fusionne silencieusement les fichiers originaux.</li>
+<li>Un agrégateur dépendant d’une API unique ou d’un accès non autorisé aux comptes.</li>
+</ul>
+<div class="success"><strong>Décision structurante :</strong> la première version doit déjà apporter une vraie valeur sans connexion à Garmin, Strava, Komoot ou Geovelo : import de fichiers, archivage dans Dropbox, catalogue, analyse, détection des doublons, renommage proposé et interface web. Les connecteurs automatiques viendront ensuite.</div>
+
+<h2 id="objectifs">2. Objectifs, périmètre et principes</h2>
+<h3>2.1 Utilisateurs visés</h3>
+<ul><li>Cyclistes sportifs et cyclotouristes utilisant un ou plusieurs compteurs.</li><li>Randonneurs, marcheurs, coureurs et voyageurs enregistrant leurs déplacements.</li><li>Utilisateurs de plusieurs applications qui souhaitent une archive indépendante.</li><li>Personnes qui veulent autohéberger leurs données et choisir leur fournisseur cloud.</li></ul>
+<p>Le vélo constitue le premier cas d’usage, mais le modèle doit rester générique pour les activités GPS : marche, randonnée, course, VTT, gravel, ski, voile ou autres activités compatibles.</p>
+<h3>2.2 Exigences non négociables</h3>
+<table><tr><th>Principe</th><th>Exigence</th></tr>
+<tr><td>Propriété</td><td>L’utilisateur garde la maîtrise de ses fichiers et choisit où ils sont stockés.</td></tr>
+<tr><td>Autohébergement</td><td>Le HUB doit pouvoir fonctionner sur l’ordinateur ou le serveur de l’utilisateur, sans service central obligatoire.</td></tr>
+<tr><td>Ouverture</td><td>Ne pas enfermer l’application dans Dropbox : prévoir des adaptateurs de stockage interchangeables.</td></tr>
+<tr><td>Préservation</td><td>Les fichiers originaux sont conservés sans modification.</td></tr>
+<tr><td>Réversibilité</td><td>Le catalogue doit pouvoir être reconstruit et toutes les données exportées.</td></tr>
+<tr><td>Modularité</td><td>Les connecteurs, moteurs d’analyse et fournisseurs cloud sont remplaçables.</td></tr>
+<tr><td>Traçabilité</td><td>Chaque donnée calculée, modifiée ou fusionnée garde sa provenance.</td></tr>
+<tr><td>Fonctionnement autonome</td><td>Les traitements et synchronisations ne dépendent pas d’un navigateur ouvert.</td></tr>
+<tr><td>Non-destruction</td><td>Aucune suppression automatique d’un original sur la seule base d’une suspicion de doublon.</td></tr></table>
+
+<h2 id="objets">3. Modèle de données : distinguer le prévu du réalisé</h2>
+<p>La distinction entre un projet de parcours et une activité réellement effectuée est fondamentale. Les deux peuvent avoir une géométrie très proche, mais ne représentent pas le même objet.</p>
+<table><tr><th>Objet</th><th>Définition</th><th>Exemple</th></tr>
+<tr><td><strong>Trace réalisée / activité</strong></td><td>Enregistrement d’un déplacement effectivement effectué.</td><td>Sortie vélo du 17 novembre, enregistrée en FIT.</td></tr>
+<tr><td><strong>Projet / parcours préparé</strong></td><td>Itinéraire envisagé, préparé ou importé pour une utilisation future.</td><td>Projet de boucle de 85 km dans Komoot.</td></tr>
+<tr><td>Fichier GPS</td><td>Fichier original ou dérivé associé à une activité ou à un projet.</td><td>sortie.fit, export.gpx.</td></tr>
+<tr><td>Segment</td><td>Partie d’une activité ou enregistrement complémentaire.</td><td>Début Garmin et fin enregistrée par téléphone.</td></tr>
+<tr><td>Voyage</td><td>Ensemble cohérent d’activités et de projets.</td><td>Voyage à vélo en Toscane.</td></tr>
+<tr><td>Étape</td><td>Partie d’un voyage, planifiée ou réalisée.</td><td>Florence–Sienne.</td></tr>
+<tr><td>Lieu / point d’intérêt</td><td>Lieu associé à une ou plusieurs traces.</td><td>Col, gare, hébergement, site touristique.</td></tr>
+</table>
+<h3>3.1 Une relation, pas une confusion</h3>
+<p>Un projet de parcours peut être associé à plusieurs réalisations. Une sortie réalisée peut être associée à un projet, mais le HUB ne doit jamais déduire qu’un itinéraire a été parcouru simplement parce qu’une trace préparée existe. L’association est proposée par le système et confirmée par l’utilisateur.</p>
+<h3>3.2 Exemple : panne de batterie</h3>
+<ul><li>Le compteur Garmin enregistre 52 km et s’arrête.</li><li>Le téléphone poursuit l’enregistrement avec Geovelo sur 33 km.</li><li>Une copie de la première activité peut aussi se retrouver sur Strava.</li></ul>
+<p>Le HUB doit pouvoir représenter une seule sortie logique de 85 km, conserver les deux fichiers originaux, identifier la copie éventuelle, proposer une fusion des deux segments et garder la provenance de chaque partie. Il faut distinguer le nombre de fichiers du nombre de sorties réelles.</p>
+
+<h2 id="sources">4. Inventaire des appareils, applications et plateformes qui produisent ou hébergent des traces</h2>
+<p class="section-intro">L’objectif est de dresser un catalogue large des sources potentielles. La présence d’un produit dans cette liste ne signifie pas qu’une API publique ou une synchronisation automatique est disponible. Le mode d’accès devra être vérifié connecteur par connecteur.</p>
+<h3>4.1 Compteurs vélo, montres et appareils GPS</h3>
+<table><tr><th>Fabricant / écosystème</th><th>Appareils ou services représentatifs</th><th>Formats / piste d’accès à étudier</th><th>Priorité indicative</th></tr>
+<tr><td>Garmin</td><td>Edge, Forerunner, Fenix, Instinct, Venu, Garmin Connect</td><td>FIT natif, export GPX/TCX/FIT depuis Connect ; programme développeur selon le niveau d’accès.</td><td><span class="priority">Très haute</span></td></tr>
+<tr><td>Wahoo</td><td>ELEMNT, BOLT, ROAM, RIVAL, KICKR</td><td>FIT ; partage/export depuis l’application ; API et accès partenaire à vérifier.</td><td>Haute</td></tr>
+<tr><td>Bryton</td><td>Rider, S500, S800, Gardia, Bryton Active</td><td>FIT/GPX selon appareils et services ; export et API à vérifier.</td><td>Haute</td></tr>
+<tr><td>Hammerhead</td><td>Karoo 2, Karoo 3</td><td>FIT ; écosystème cloud et intégrations à étudier.</td><td>Haute</td></tr>
+<tr><td>Polar</td><td>Vantage, Grit X, Pacer, Polar Flow</td><td>Export de séances GPX, TCX, CSV selon les données ; API Polar AccessLink à examiner.</td><td>Haute</td></tr>
+<tr><td>Suunto</td><td>Vertical, Race, 9, Suunto App</td><td>Export individuel FIT/GPX ; API partenaire et limites à vérifier.</td><td>Haute</td></tr>
+<tr><td>COROS</td><td>Pace, Apex, Vertix, Dura, COROS Training Hub</td><td>FIT/TCX ; export de données depuis Training Hub ; API à vérifier.</td><td>Haute</td></tr>
+<tr><td>Apple</td><td>Apple Watch, Apple Santé</td><td>HealthKit / export de données ; les activités et traces doivent être extraites selon les autorisations iOS.</td><td>Moyenne</td></tr>
+<tr><td>Samsung</td><td>Galaxy Watch, Samsung Health</td><td>Export de données et passerelles Health Connect ; format GPS selon activité et export.</td><td>Moyenne</td></tr>
+<tr><td>Fitbit / Google</td><td>Fitbit, Google Health / Health Connect</td><td>Exports personnels et API selon autorisations ; à vérifier pour les géométries GPS détaillées.</td><td>Moyenne</td></tr>
+<tr><td>Suivi GPS spécialisés</td><td>TwoNav, Sportiva, Magellan, Garmin BaseCamp, appareils outdoor</td><td>GPX, FIT, TCX, KML ou formats propres ; import de fichiers en priorité.</td><td>Moyenne</td></tr>
+<tr><td>Autres marques</td><td>Lezyne, Sigma ROX, iGPSPORT, Xplova, Mio, Bryton, Hammerhead</td><td>Répertoire extensible ; fichiers exportés ou dossiers synchronisés.</td><td>À qualifier</td></tr>
+</table>
+<h3>4.2 Applications sportives et plateformes d’activités</h3>
+<table><tr><th>Plateforme</th><th>Usage principal</th><th>Mode d’intégration envisagé</th></tr>
+<tr><td>Garmin Connect</td><td>Historique des activités et gestion des appareils Garmin.</td><td>API officielle selon accès ; export manuel ; fichier FIT/GPX/TCX.</td></tr>
+<tr><td>Strava</td><td>Journal sportif, partage et analyse des activités.</td><td>API sous conditions strictes ; export personnel ; import de fichiers. Ne pas présumer que l’API autorise une archive permanente.</td></tr>
+<tr><td>Komoot</td><td>Planification, navigation et activités terminées.</td><td>Import/export GPX/TCX/FIT manuel ; API publique générale non établie.</td></tr>
+<tr><td>Geovelo</td><td>Itinéraires cyclables et sorties vélo.</td><td>Import/export GPX ; API publique surtout orientée calcul d’itinéraires professionnels.</td></tr>
+<tr><td>Ride with GPS</td><td>Planification, bibliothèque de routes et enregistrement.</td><td>Export GPX, TCX, FIT, KML, CSV selon fonctions et compte ; API à examiner.</td></tr>
+<tr><td>Wikiloc</td><td>Bibliothèque communautaire de randonnées et parcours.</td><td>Import/export de traces selon offre et droits ; API à vérifier.</td></tr>
+<tr><td>AllTrails</td><td>Randonnée, itinéraires et enregistrement.</td><td>Import/export selon formule et fonctions ; à vérifier.</td></tr>
+<tr><td>Bikemap</td><td>Planification et navigation vélo.</td><td>Import/export GPX et synchronisation à qualifier.</td></tr>
+<tr><td>OpenRunner</td><td>Planification multi-activités, notamment en France.</td><td>Import/export GPX, TCX et autres formats selon fonctions.</td></tr>
+<tr><td>Outdooractive</td><td>Outdoor, randonnée, vélo et tourisme.</td><td>Import/export de fichiers ; API et conditions à vérifier.</td></tr>
+<tr><td>Naviki</td><td>Itinéraires vélo.</td><td>Import/export GPX et éventuelles intégrations.</td></tr>
+<tr><td>OsmAnd</td><td>Navigation GPS et gestion de traces sur mobile.</td><td>Import/export GPX, fichiers locaux et dossiers.</td></tr>
+<tr><td>Mapy.com / Mapy.cz</td><td>Cartographie, outdoor et itinéraires.</td><td>GPX et mécanismes d’export à qualifier.</td></tr>
+<tr><td>RouteYou</td><td>Planification et partage de routes.</td><td>Import/export multi-formats ; API à examiner.</td></tr>
+<tr><td>Cycle.travel</td><td>Planification vélo et itinéraires longue distance.</td><td>Import/export GPX.</td></tr>
+<tr><td>Naviki, Veloplanner, BRouter</td><td>Planification et calcul d’itinéraires.</td><td>Échanges de fichiers et services web selon chaque solution.</td></tr>
+<tr><td>Runkeeper, adidas Running, MapMyFitness, MapMyTracks</td><td>Course, marche, cyclisme et suivi sportif.</td><td>API, exports ou connecteurs tiers selon plateforme.</td></tr>
+<tr><td>Relive</td><td>Récits et visualisations d’activités.</td><td>Source secondaire ; export et API à qualifier.</td></tr>
+<tr><td>Intervals.icu, Runalyze, SportTracks, TrainingPeaks</td><td>Analyse et entraînement.</td><td>API ou export selon service ; souvent utiles comme sources secondaires ou destinations.</td></tr>
+<tr><td>Zwift, Rouvy, MyWhoosh</td><td>Activités indoor / virtuelles.</td><td>FIT ou formats d’activité ; les activités virtuelles peuvent ne pas comporter de véritable trace géographique.</td></tr>
+</table>
+<h3>4.3 Applications de navigation et enregistreurs mobiles</h3>
+<p>À examiner également : Locus Map, Guru Maps, Gaia GPS, Avenza Maps, MapOut, Organic Maps, GPS Logger, OpenTracks, GPX Viewer, Wikiloc, AllTrails, Strava mobile, Geovelo, Komoot, OsmAnd et les applications natives des fabricants. Pour le MVP, le principe le plus universel reste l’import de fichiers déposés dans un dossier surveillé ou sélectionnés dans l’interface.</p>
+<h3>4.4 Principe de qualification des sources</h3>
+<p>Chaque entrée du catalogue des connecteurs devra être caractérisée par :</p>
+<ul><li>formats produits (FIT, GPX, TCX, KML, CSV, JSON ou propriétaire) ;</li><li>nature des données : activité réalisée, parcours préparé, statistiques ou points de suivi ;</li><li>mode d’accès : API officielle, webhook, export de compte, export individuel, dossier local, cloud ou import manuel ;</li><li>sens possible : entrant, sortant ou bidirectionnel ;</li><li>possibilité d’historique complet ou seulement des nouvelles activités ;</li><li>conditions d’utilisation, quotas, coûts, restrictions de conservation et d’affichage ;</li><li>niveau de fiabilité et date de dernière vérification.</li></ul>
+<div class="warning"><strong>Important :</strong> une liste de services compatibles ne doit jamais être présentée comme une liste d’API disponibles. Certaines plateformes n’offrent que des exports manuels, d’autres réservent leurs API aux partenaires, et certaines imposent des restrictions contractuelles sur la conservation ou la redistribution des données.</div>
+
+<h2 id="sync">5. Outils de synchronisation et d’échange entre plateformes</h2>
+<p>Il existe déjà des services qui transfèrent les activités d’une plateforme sportive vers une autre. Ils sont intéressants pour identifier les intégrations existantes, mais ils ne répondent pas nécessairement au besoin central d’archive indépendante, autohébergée et non destructive.</p>
+<table><tr><th>Outil</th><th>Rôle et intérêt potentiel</th><th>Points de vigilance</th></tr>
+<tr><td><strong>tapiriik</strong></td><td>Synchronisation d’activités entre de nombreux services : Garmin Connect, Strava, Runkeeper, TrainingPeaks, RideWithGPS, TrainerRoad, Dropbox et autres.</td><td>Étudier le code, la maintenance, les méthodes d’authentification et les conditions de chaque plateforme. Ce n’est pas un catalogue d’archives complet.</td></tr>
+<tr><td><strong>RunGap</strong></td><td>Application iOS d’agrégation et d’échange ; liste de services annoncés très large : Garmin, COROS, Hammerhead, Komoot, Polar Flow, Strava, Suunto, Wahoo, TrainingPeaks, Zwift, Dropbox, iCloud Drive et autres.</td><td>Solution applicative tierce, pas le cœur d’un serveur autohébergé ; vérifier les flux réellement disponibles par service.</td></tr>
+<tr><td><strong>FitnessSyncer</strong></td><td>Synchronise activités et données entre services sportifs, santé et stockage ; propose aussi des imports de fichiers et des destinations cloud.</td><td>Service externe ; les données accessibles varient selon connecteur et autorisation.</td></tr>
+<tr><td><strong>SyncMyTracks</strong></td><td>Application Android historiquement orientée transfert d’activités entre plateformes sportives.</td><td>Vérifier l’état actuel, les services encore maintenus et les permissions requises.</td></tr>
+<tr><td><strong>Health Sync</strong></td><td>Passerelle Android entre services de santé et de sport, notamment écosystèmes Samsung, Google et autres.</td><td>Vérifier si les traces GPS complètes sont transmises ou si seules les données de séance le sont.</td></tr>
+<tr><td><strong>rclone</strong></td><td>Outil open source de copie/synchronisation entre clouds, disques, NAS et stockage objet.</td><td>Excellent moteur de transport et de sauvegarde, mais ne comprend pas le sens métier d’une activité GPS.</td></tr>
+<tr><td><strong>Syncthing</strong></td><td>Synchronisation directe de dossiers entre appareils et serveurs, sans cloud central.</td><td>Très utile pour un dossier d’import local ; ce n’est pas un connecteur sportif ni un gestionnaire de versions métier.</td></tr>
+<tr><td><strong>WebDAV / SFTP / SMB</strong></td><td>Protocoles d’accès aux dossiers et serveurs personnels.</td><td>À intégrer comme modes de stockage ou d’import génériques.</td></tr>
+</table>
+<h3>5.1 Place de ces outils dans HUB GPX</h3>
+<ul><li>Ne pas déléguer à tapiriik ou RunGap la fonction d’archive de référence.</li><li>Étudier leurs listes de connecteurs pour enrichir le catalogue et prioriser les plateformes utiles.</li><li>Utiliser rclone ou des protocoles standards pour certains transferts, sans leur confier la logique de déduplication.</li><li>Conserver dans HUB GPX un journal indépendant de ce qui a été importé, archivé, renommé ou exporté.</li><li>Éviter qu’une même activité circule en boucle entre services et soit réimportée indéfiniment.</li></ul>
+
+<h2 id="stockage">6. Stockages personnels, clouds et autohébergement</h2>
+<p class="section-intro">L’autohébergement est un choix d’architecture central, pas une option ajoutée après coup. L’utilisateur choisit le lieu de conservation de ses fichiers. Le HUB fournit une interface et des outils, mais ne doit pas devenir le propriétaire obligatoire de l’archive.</p>
+<h3>6.1 Fournisseurs cloud grand public à prendre en charge</h3>
+<table><tr><th>Solution</th><th>Type</th><th>Intérêt pour HUB GPX</th><th>Mode d’intégration à étudier</th></tr>
+<tr><td><strong>Dropbox</strong></td><td>Cloud grand public</td><td>Premier stockage du MVP ; API fichiers, dossiers et suivi des changements.</td><td>API officielle, OAuth, curseurs, list_folder/continue, longpoll et webhooks.</td></tr>
+<tr><td><strong>Google Drive</strong></td><td>Cloud grand public</td><td>Très répandu ; intégration Drive et gestion des changements.</td><td>Google Drive API, OAuth, Changes API ; examiner attentivement les scopes.</td></tr>
+<tr><td><strong>Microsoft OneDrive</strong></td><td>Cloud grand public / Microsoft 365</td><td>Très répandu ; stockage personnel et professionnel.</td><td>Microsoft Graph, driveItem, delta et notifications selon les ressources.</td></tr>
+<tr><td><strong>iCloud Drive</strong></td><td>Cloud Apple</td><td>Important pour les utilisateurs iPhone et Mac.</td><td>Accès direct serveur à qualifier ; envisager dossier local synchronisé comme première méthode.</td></tr>
+<tr><td><strong>Box</strong></td><td>Cloud personnel et professionnel</td><td>Alternative crédible, surtout comptes professionnels.</td><td>API Box et OAuth.</td></tr>
+<tr><td><strong>pCloud</strong></td><td>Cloud grand public</td><td>Alternative de stockage personnel.</td><td>API et conditions d’accès à vérifier.</td></tr>
+<tr><td><strong>MEGA</strong></td><td>Cloud chiffré</td><td>Alternative axée confidentialité.</td><td>API / SDK et modèle de chiffrement à étudier.</td></tr>
+<tr><td><strong>Proton Drive</strong></td><td>Cloud chiffré</td><td>Intéressant pour la confidentialité.</td><td>Capacités d’intégration serveur et API à confirmer ; ne pas promettre un connecteur avant validation.</td></tr>
+<tr><td><strong>Filen</strong></td><td>Cloud chiffré</td><td>Alternative orientée chiffrement.</td><td>API et stabilité à vérifier.</td></tr>
+<tr><td><strong>Koofr</strong></td><td>Cloud grand public</td><td>Alternative multi-cloud, WebDAV selon offre.</td><td>API/WebDAV à qualifier.</td></tr>
+<tr><td><strong>iDrive / OpenDrive / Sync.com</strong></td><td>Cloud de sauvegarde ou fichiers</td><td>Fournisseurs complémentaires.</td><td>API, WebDAV ou dossier synchronisé selon le produit.</td></tr>
+</table>
+<h3>6.2 NAS, serveurs personnels et stockage autohébergé</h3>
+<table><tr><th>Solution</th><th>Usage envisagé</th></tr>
+<tr><td>Synology NAS</td><td>Stockage principal ou sauvegarde ; dossier partagé, API et/ou WebDAV selon modèle.</td></tr>
+<tr><td>QNAP NAS</td><td>Stockage principal, partage de fichiers et exécution éventuelle du HUB en conteneur.</td></tr>
+<tr><td>ASUSTOR</td><td>NAS personnel et dossiers partagés.</td></tr>
+<tr><td>TrueNAS</td><td>Serveur de stockage autohébergé, partage réseau et snapshots.</td></tr>
+<tr><td>Unraid</td><td>Serveur domestique, Docker et volumes de stockage.</td></tr>
+<tr><td>OpenMediaVault</td><td>NAS logiciel sur matériel personnel.</td></tr>
+<tr><td>Nextcloud</td><td>Cloud personnel autohébergé avec fichiers et API.</td></tr>
+<tr><td>ownCloud / Seafile</td><td>Solutions de fichiers auto-hébergées à étudier.</td></tr>
+<tr><td>Serveur Linux / mini-PC / Raspberry Pi</td><td>Exécution locale ou sur réseau privé du HUB et stockage sur disque.</td></tr>
+<tr><td>Disque dur externe / SSD / clé USB</td><td>Stockage local, archive hors ligne et sauvegarde secondaire.</td></tr>
+</table>
+<h3>6.3 Stockage objet et fournisseurs compatibles S3</h3>
+<p>Pour des volumes importants ou une stratégie de sauvegarde, prévoir une couche de stockage objet compatible S3 : Amazon S3, Backblaze B2, Wasabi, Cloudflare R2, Scaleway Object Storage, OVHcloud Object Storage, DigitalOcean Spaces, MinIO, Ceph, Storj ou autres fournisseurs compatibles. Ces solutions ne sont pas toutes des clouds grand public synchronisés comme Dropbox ; elles sont souvent plus techniques, mais utiles pour les sauvegardes, les archives et les déploiements avancés.</p>
+<h3>6.4 Stratégie multi-stockage recommandée</h3>
+<ul><li>Un espace principal de référence, choisi par l’utilisateur.</li><li>Zéro obligation de stockage propriétaire HUB GPX.</li><li>Un ou plusieurs espaces secondaires pour les sauvegardes.</li><li>Réplication contrôlée et vérification d’intégrité.</li><li>Pas de modification simultanée multi-maître par défaut.</li><li>Détection des suppressions et conflits avant toute action destructive.</li></ul>
+<h3>6.5 Arborescence de départ</h3>
+<p>L’organisation annuelle est retenue pour les traces réalisées : elle est simple, durable et ne crée pas une profondeur de dossiers excessive. Les projets et parcours préparés sont rangés séparément.</p>
+<pre>HUB-GPX/
+├── 00_CATALOGUE/
+│   ├── hub-manifest.jsonl
+│   ├── catalogue.json
+│   └── snapshots/
+├── 01_TRACES_REALISEES/
+│   ├── 2025/
+│   ├── 2026/
+│   └── 2027/
+├── 02_PROJETS_ET_PARCOURS_PREPARES/
+│   ├── France/
+│   ├── Italie/
+│   └── Autres_pays/
+├── 03_VOYAGES_ET_ETAPES/
+├── 04_SEGMENTS_ET_FUSIONS/
+├── 05_EXPORTS/
+└── 99_QUARANTAINE_ET_A_VERIFIER/</pre>
+<p>Le rangement mensuel n’est pas imposé. Les métadonnées de date permettent les recherches par mois, semaine ou jour dans l’interface. L’utilisateur pourra éventuellement choisir une organisation plus fine.</p>
+
+<h2 id="mvp">7. Le MVP : ce que doit faire la première version</h2>
+<p class="section-intro">Le MVP doit être suffisamment petit pour être développé et testé rapidement, mais déjà utile comme archive. Les décisions actuellement retenues pour le premier prototype sont : hébergement local, Dropbox comme premier stockage distant, classement annuel et séparation des projets et des traces réalisées.</p>
+<table><tr><th>Décision</th><th>Choix de départ</th><th>Ouverture prévue</th></tr>
+<tr><td>Hébergement</td><td>Local sur l’ordinateur ou un serveur personnel.</td><td>NAS, mini-PC, serveur distant personnel.</td></tr>
+<tr><td>Stockage distant initial</td><td>Dropbox.</td><td>Google Drive, OneDrive, NAS, WebDAV, S3 et autres.</td></tr>
+<tr><td>Organisation</td><td>Dossiers annuels pour les activités réalisées.</td><td>Filtres temporels dans l’interface ; mois non imposé en sous-dossier.</td></tr>
+<tr><td>Types d’objets</td><td>Traces réalisées séparées des projets.</td><td>Voyages, étapes, variantes, segments et points d’intérêt.</td></tr>
+<tr><td>Interface</td><td>Interface web locale.</td><td>PWA et accès distant sécurisé ultérieurs.</td></tr>
+</table>
+<h3>7.1 Fonctionnalités incluses dans le MVP</h3>
+<ol>
+<li><strong>Import manuel :</strong> sélection de fichiers GPX, FIT et TCX, seul ou par lot.</li>
+<li><strong>Lecture et validation :</strong> contrôle du format, intégrité, date, coordonnées et présence de points.</li>
+<li><strong>Extraction :</strong> date/heure, départ, arrivée, durée, distance, dénivelé si calculable, appareil et informations disponibles.</li>
+<li><strong>Archivage Dropbox :</strong> dépôt dans le dossier HUB-GPX de l’utilisateur, avec vérification du transfert.</li>
+<li><strong>Catalogue :</strong> liste des traces, métadonnées, état du fichier, source et emplacement.</li>
+<li><strong>Détection exacte :</strong> empreinte SHA-256 pour reconnaître un fichier strictement identique.</li>
+<li><strong>Détection probable :</strong> comparaison temporelle et géographique pour repérer une même sortie sous plusieurs formats.</li>
+<li><strong>Renommage proposé :</strong> construire un nom normalisé à partir des informations lues dans la trace.</li>
+<li><strong>Interface web :</strong> consultation, recherche, filtres, carte simple, validation des propositions.</li>
+<li><strong>Journal :</strong> historique des imports, copies, doublons, renommages et erreurs.</li>
+</ol>
+<h3>7.2 Hors MVP mais à anticiper dans la conception</h3>
+<ul><li>Connecteurs API Garmin, Wahoo, COROS, Polar, Suunto, Strava et autres.</li><li>Surveillance automatique des dossiers Dropbox, Google Drive ou OneDrive.</li><li>Synchronisation avec des applications sportives et renvoi vers celles-ci.</li><li>Fusion avancée de segments, correction de traces, comparaison prévu/réalisé.</li><li>Cartographie avancée, statistiques multi-annuelles, photos géolocalisées.</li><li>Gestion multi-utilisateurs et hébergement public.</li></ul>
+<h3>7.3 Parcours utilisateur nominal</h3>
+<pre>1. L’utilisateur ouvre l’interface HUB GPX
+                 |
+2. Il choisit "Importer des traces réalisées"
+                 |
+3. Il sélectionne un ou plusieurs fichiers GPX / FIT / TCX
+                 |
+4. Le HUB contrôle les fichiers et extrait les métadonnées
+                 |
+5. Il calcule les empreintes et recherche les doublons
+                 |
+6. Il propose un nom normalisé et un classement annuel
+                 |
+7. L’utilisateur valide ou corrige les propositions
+                 |
+8. Le HUB copie les originaux dans Dropbox
+                 |
+9. Il vérifie l’intégrité et actualise le catalogue
+                 |
+10. Les traces deviennent consultables sur la carte et dans la liste</pre>
+
+<h2 id="couteau">8. Le couteau suisse : analyse, détection et renommage</h2>
+<h3>8.1 Renommage intelligent des fichiers</h3>
+<p>Le nom du fichier d’origine est souvent peu informatif : <code>20261117_081523.fit</code>, <code>activity_123456.gpx</code>, <code>track-final2.gpx</code>. Le HUB doit analyser le contenu pour proposer un nom explicite, homogène et triable.</p>
+<p><strong>Convention cible :</strong></p>
+<pre>AAAA-MM-JJ_Origine-Destination_Duree_Distance_NomOriginal.ext</pre>
+<p>Exemple illustratif :</p>
+<pre>2026-11-17_Cachan-Paris_01h42_38.6km_20261117_081523.fit</pre>
+<p>Le nom original doit être conservé intégralement dans les métadonnées et dans l’historique. Le nom final peut être ajusté si l’origine ou la destination ne peuvent pas être identifiées de façon fiable.</p>
+<table><tr><th>Élément</th><th>Source</th><th>Règle</th></tr>
+<tr><td>Date</td><td>Horodatage des points ou métadonnées du fichier.</td><td>Choisir l’heure de départ réelle ; conserver fuseau et valeur UTC si disponibles.</td></tr>
+<tr><td>Origine</td><td>Premier point GPS valide.</td><td>Géocodage inverse facultatif ; sinon coordonnées ou libellé générique.</td></tr>
+<tr><td>Destination</td><td>Dernier point GPS valide.</td><td>Ne pas inventer un nom de ville si le point est éloigné ou ambigu.</td></tr>
+<tr><td>Durée</td><td>Horodatages et événements du fichier.</td><td>Distinguer durée écoulée et durée en mouvement ; afficher celle retenue.</td></tr>
+<tr><td>Distance</td><td>Distance du fichier ou calcul géodésique.</td><td>Préciser la méthode et éviter les écarts dus aux points aberrants.</td></tr>
+<tr><td>Nom original</td><td>Nom fourni à l’import.</td><td>Le garder dans le catalogue et dans le nom final, en version nettoyée si nécessaire.</td></tr>
+<tr><td>Extension</td><td>Format source.</td><td>Ne pas convertir automatiquement le fichier original.</td></tr>
+</table>
+<div class="warning"><strong>Règle de prudence :</strong> le HUB propose le renommage, il ne le réalise pas silencieusement. Si la date, le départ, l’arrivée ou la durée sont incertains, l’interface doit le signaler et permettre une correction manuelle. Les noms de lieux ne doivent pas être inventés.</div>
+<h3>8.2 Détection des doublons : quatre niveaux</h3>
+<table><tr><th>Catégorie</th><th>Définition</th><th>Action</th></tr>
+<tr><td>Doublon exact</td><td>Empreinte SHA-256 identique.</td><td>Relier au fichier déjà archivé ; ne pas dupliquer inutilement le stockage.</td></tr>
+<tr><td>Copie d’une même activité</td><td>Même sortie exportée en GPX, FIT ou TCX, avec fichiers différents.</td><td>Signaler comme doublon probable et conserver les originaux.</td></tr>
+<tr><td>Segments complémentaires</td><td>Deux fichiers correspondent à des parties successives d’une même sortie.</td><td>Proposer une activité logique composée de segments et, plus tard, un fichier fusionné dérivé.</td></tr>
+<tr><td>Parcours répété</td><td>Géométrie proche, mais date ou contexte différents.</td><td>Conserver comme activités distinctes. Ce n’est pas un doublon.</td></tr>
+</table>
+<h3>8.3 Indicateurs de comparaison</h3>
+<ul><li>SHA-256 et taille du fichier.</li><li>Date et heure de départ, fuseau horaire, durée écoulée et durée en mouvement.</li><li>Distance, dénivelé et profil altimétrique.</li><li>Coordonnées de départ et d’arrivée.</li><li>Distance entre géométries, taux de recouvrement et proximité des points.</li><li>Durée de recouvrement temporel et continuité des segments.</li><li>Identifiants externes, appareil, plateforme et provenance.</li></ul>
+<p>Le moteur doit distinguer une copie quasi identique d’un parcours emprunté plusieurs fois. Une sortie du même itinéraire le lendemain est une nouvelle activité, pas un doublon.</p>
+<h3>8.4 Autres fonctions d’analyse à prévoir</h3>
+<table><tr><th>Fonction</th><th>Description</th><th>Priorité</th></tr>
+<tr><td>Contrôle qualité GPS</td><td>Points aberrants, sauts impossibles, horodatages incohérents, trace vide ou tronquée.</td><td>Haute</td></tr>
+<tr><td>Détection d’interruptions</td><td>Repérer coupures, arrêts anormaux et enregistrements interrompus.</td><td>Haute</td></tr>
+<tr><td>Comparaison de traces</td><td>Comparer deux sorties ou deux variantes sur carte et indicateurs.</td><td>Moyenne</td></tr>
+<tr><td>Fusion de segments</td><td>Créer un fichier dérivé à partir de plusieurs enregistrements complémentaires.</td><td>Après MVP</td></tr>
+<tr><td>Conversion</td><td>GPX, FIT, TCX, KML, GeoJSON selon capacités et pertes de données.</td><td>Moyenne</td></tr>
+<tr><td>Découpage</td><td>Découper une trace par date, distance, durée ou étape.</td><td>Après MVP</td></tr>
+<tr><td>Recherche géographique</td><td>Retrouver les sorties passant près d’une ville, d’un col ou d’un point.</td><td>Moyenne</td></tr>
+<tr><td>Statistiques</td><td>Distances par année, activité, région, durée et dénivelé.</td><td>Moyenne</td></tr>
+<tr><td>Comparaison projet/réalisé</td><td>Écart de distance, de géométrie et de dénivelé entre projet et activité.</td><td>Ultérieure</td></tr>
+<tr><td>Photos géolocalisées</td><td>Associer les photos prises pendant une sortie.</td><td>Ultérieure</td></tr>
+</table>
+
+<h2 id="interface">9. Interface web : écrans et expérience utilisateur</h2>
+<p>L’interface web est le point d’entrée du HUB. Elle doit être claire, utilisable sur ordinateur et tablette, et adaptée à une utilisation locale. Elle ne doit pas être confondue avec le moteur de synchronisation : fermer le navigateur ne doit pas interrompre un transfert ou une analyse déjà lancée.</p>
+<h3>9.1 Écrans du MVP</h3>
+<table><tr><th>Écran</th><th>Contenu</th></tr>
+<tr><td><strong>Tableau de bord</strong></td><td>Nombre de traces, dernières importations, volume archivé, doublons à examiner, erreurs et état du stockage.</td></tr>
+<tr><td><strong>Importer</strong></td><td>Glisser-déposer, sélection multiple, progression, validation et résultat de chaque fichier.</td></tr>
+<tr><td><strong>Mes traces réalisées</strong></td><td>Liste triée par date, filtres année, format, source, distance, durée et statut.</td></tr>
+<tr><td><strong>Carte</strong></td><td>Visualisation d’une trace et, à terme, de toutes les activités avec filtres.</td></tr>
+<tr><td><strong>Détail d’une trace</strong></td><td>Carte, profil altimétrique si disponible, métadonnées, fichier original, provenance, doublons liés.</td></tr>
+<tr><td><strong>Doublons à examiner</strong></td><td>Groupes de fichiers identiques ou probables, score et explication des rapprochements.</td></tr>
+<tr><td><strong>Renommage</strong></td><td>Nom original, nom proposé, champs détectés, possibilité de corriger et valider.</td></tr>
+<tr><td><strong>Projets et parcours</strong></td><td>Zone séparée pour les itinéraires préparés, sans les mélanger aux activités réalisées.</td></tr>
+<tr><td><strong>Stockage</strong></td><td>Connexion Dropbox, espace choisi, dossier racine, état des copies et espace utilisé si disponible.</td></tr>
+<tr><td><strong>Journal</strong></td><td>Historique des imports, synchronisations, erreurs, changements et opérations.</td></tr>
+</table>
+<h3>9.2 Filtres de recherche</h3>
+<ul><li>Année, date, plage de dates.</li><li>Ville de départ, ville d’arrivée, région, pays ou zone cartographique.</li><li>Distance, durée, dénivelé.</li><li>Type d’activité : vélo, randonnée, course, etc.</li><li>Source : Garmin, téléphone, Geovelo, import manuel, autre.</li><li>Format : FIT, GPX, TCX.</li><li>Statut : à vérifier, archivé, doublon exact, doublon probable, segment, dérivé.</li></ul>
+<h3>9.3 Ergonomie et règles d’affichage</h3>
+<ul><li>Afficher clairement la différence entre projet et activité réalisée.</li><li>Présenter les opérations proposées avant validation.</li><li>Afficher les erreurs avec une explication et une action de reprise.</li><li>Ne jamais masquer l’emplacement du fichier original.</li><li>Permettre l’export d’une trace et de ses métadonnées.</li><li>Prévoir une interface responsive, mais privilégier le confort de gestion sur ordinateur.</li></ul>
+
+<h2 id="architecture">10. Architecture technique proposée</h2>
+<h3>10.1 Principes d’architecture</h3>
+<ul><li>Application web locale, servie par un processus local ou un conteneur.</li><li>API interne pour séparer interface et traitements.</li><li>Moteur d’import et d’analyse asynchrone.</li><li>Adaptateurs indépendants pour chaque stockage et chaque source sportive.</li><li>Base de métadonnées reconstruisible ; les fichiers du cloud restent la référence.</li><li>Catalogue portable et documenté.</li></ul>
+<h3>10.2 Architecture logique</h3>
+<pre>                 NAVIGATEUR WEB
+                       |
+                       v
+               INTERFACE HUB GPX
+                       |
+                       v
+                  API LOCALE
+                       |
+          +------------+-------------+
+          |            |             |
+          v            v             v
+     CATALOGUE     MOTEUR GPS     GESTION DES
+     & METADONNEES  ET ANALYSE     CONNECTEURS
+          |            |             |
+          +------------+-------------+
+                       |
+                 FILE DE TACHES
+                       |
+          +------------+-------------+
+          |            |             |
+          v            v             v
+      IMPORT       DOUBLONS      ARCHIVAGE
+      GPX/FIT/TCX  RENOMMAGE     ET CONTROLE
+                       |
+                       v
+             ADAPTATEURS DE STOCKAGE
+          /       |       |       |       \
+      Dropbox  Drive  OneDrive  NAS   WebDAV/S3
+                       |
+                       v
+              FICHIERS DE L'UTILISATEUR</pre>
+<h3>10.3 Technologies envisageables</h3>
+<table><tr><th>Composant</th><th>Choix possible</th><th>Raison</th></tr>
+<tr><td>Interface</td><td>React / Next.js ou interface web légère</td><td>Expérience web moderne, composants réutilisables.</td></tr>
+<tr><td>API</td><td>Python / FastAPI</td><td>Écosystème riche pour fichiers et traitements GPS.</td></tr>
+<tr><td>Base</td><td>SQLite au MVP ; PostgreSQL/PostGIS si besoin</td><td>SQLite simplifie le déploiement local ; PostGIS facilite la montée en charge géographique.</td></tr>
+<tr><td>Tâches de fond</td><td>Processus worker simple au départ ; Redis/ARQ ou Celery ensuite</td><td>Import et synchronisation sans navigateur ouvert.</td></tr>
+<tr><td>GPX</td><td>gpxpy ou parsing XML validé</td><td>Lecture et génération GPX.</td></tr>
+<tr><td>FIT</td><td>Garmin FIT SDK ou bibliothèque compatible</td><td>Décodage des données sportives et GPS.</td></tr>
+<tr><td>TCX</td><td>Parsing XML</td><td>Lecture des activités et données associées.</td></tr>
+<tr><td>Cartographie</td><td>Leaflet</td><td>Affichage des traces sur carte.</td></tr>
+<tr><td>Stockage</td><td>Adaptateurs Dropbox, Google Drive, OneDrive, local, WebDAV, S3</td><td>Ne pas coupler le cœur du produit à un fournisseur.</td></tr>
+<tr><td>Déploiement</td><td>Docker Compose ou exécution locale documentée</td><td>Installation reproductible sur PC, mini-PC et NAS compatibles.</td></tr>
+</table>
+<h3>10.4 Le catalogue et le manifeste</h3>
+<p>La base locale accélère les recherches, mais ne doit pas être le seul endroit où se trouve l’inventaire. Un manifeste portable stocké dans l’espace de l’utilisateur doit décrire les fichiers, leurs empreintes, métadonnées essentielles, relations et versions. Il doit être possible de reconstruire le catalogue en relisant l’arborescence et le manifeste.</p>
+<p>Le manifeste peut être au format JSONL ou JSON documenté. Il ne doit pas contenir de secrets OAuth. Les jetons et paramètres sensibles restent dans un stockage local sécurisé distinct.</p>
+
+<h2 id="securite">11. Sécurité, confidentialité et réversibilité</h2>
+<p>Une trace GPS peut révéler le domicile, le lieu de travail, les habitudes et les déplacements d’une personne. L’autohébergement ne dispense pas d’une conception de sécurité rigoureuse.</p>
+<ul><li>OAuth 2.0 et PKCE lorsque le fournisseur le permet.</li><li>Permissions minimales, clairement expliquées.</li><li>Jetons d’accès et de renouvellement chiffrés localement.</li><li>Pas de conservation des mots de passe Garmin, Strava ou autres.</li><li>HTTPS dès que l’interface est accessible hors de la machine locale.</li><li>Protection de l’interface locale contre les accès non autorisés sur le réseau.</li><li>Possibilité de révoquer chaque connecteur indépendamment.</li><li>Journal des accès et des opérations de synchronisation.</li><li>Masquage facultatif des zones sensibles sur les cartes.</li><li>Export intégral des fichiers, métadonnées et relations.</li><li>Suppression explicite et contrôlée des données, sans effacement implicite des sauvegardes.</li></ul>
+<h3>11.1 Règle de sauvegarde</h3>
+<p>Le HUB ne doit jamais confondre synchronisation et sauvegarde. Une suppression répercutée automatiquement sur toutes les copies peut détruire l’archive. Les sauvegardes doivent pouvoir conserver des versions ou des instantanés et les suppressions doivent être signalées avant propagation selon la politique choisie.</p>
+
+<h2 id="connecteurs">12. Stratégie de connecteurs et faisabilité</h2>
+<h3>12.1 Niveaux d’intégration</h3>
+<table><tr><th>Niveau</th><th>Mode</th><th>Exemple</th></tr>
+<tr><td>A — Automatique officiel</td><td>API officielle, OAuth, webhook ou interrogation autorisée.</td><td>Connecteur cloud Dropbox ; API sportive quand les droits le permettent.</td></tr>
+<tr><td>B — Dossier surveillé</td><td>Le service ou l’appareil dépose un fichier dans un dossier local/cloud.</td><td>Export automatique vers un répertoire synchronisé.</td></tr>
+<tr><td>C — Import/export assisté</td><td>L’utilisateur télécharge ou sélectionne un fichier.</td><td>Komoot, Geovelo ou export ponctuel depuis Garmin Connect.</td></tr>
+<tr><td>D — Connecteur tiers</td><td>Passage par un service de synchronisation existant.</td><td>tapiriik, RunGap, FitnessSyncer, selon faisabilité et conditions.</td></tr>
+</table>
+<h3>12.2 Garmin</h3>
+<p>Garmin constitue une source prioritaire, mais l’accès automatique dépend du programme et du niveau d’autorisation. La documentation Garmin distingue plusieurs offres d’accès développeur. L’export manuel depuis Garmin Connect permet également de récupérer le fichier original, souvent FIT, ou un export GPX/TCX. Le MVP doit donc supporter l’import de fichiers avant de dépendre d’un accès API.</p>
+<h3>12.3 Strava</h3>
+<p>Strava dispose d’une API officielle, mais les règles d’utilisation, de conservation, de cache et de redistribution doivent être examinées avant tout développement. Le HUB ne doit pas supposer que les données obtenues par API peuvent être conservées comme archive permanente. L’export personnel fourni par Strava est un mécanisme distinct. Les règles applicables doivent être revérifiées au moment de l’implémentation.</p>
+<h3>12.4 Komoot et Geovelo</h3>
+<p>Les fichiers constituent une solution réaliste de départ. Komoot permet l’import/export GPX de parcours et d’activités, avec des limites sur l’export individuel et le contenu GPX. Geovelo permet également des échanges GPX, avec des conditions sur l’import des sorties. Les API professionnelles ou partenaires ne doivent pas être assimilées à une API personnelle ouverte.</p>
+<h3>12.5 Connecteurs de stockage</h3>
+<p>Dropbox est le premier connecteur à réaliser. Son API propose notamment l’énumération de dossiers, des curseurs de changement et des mécanismes de notification. Google Drive et OneDrive seront ajoutés ensuite via leurs API officielles. WebDAV, SFTP, dossier local et stockage S3 permettront de couvrir les environnements personnels et autohébergés.</p>
+<h3>12.6 Prévenir les boucles de synchronisation</h3>
+<p>Chaque import et chaque export doit être journalisé avec source, destination, identifiant externe, empreinte, date, statut et identifiant d’opération. Les opérations sortantes doivent être idempotentes : relancer une opération ne doit pas créer une nouvelle copie de l’activité.</p>
+
+<h2 id="roadmap">13. Fonctionnalités ultérieures et feuille de route</h2>
+<table><tr><th>Phase</th><th>Objectif</th><th>Fonctions</th></tr>
+<tr><td><strong>0 — Socle</strong></td><td>Valider le modèle et les choix techniques.</td><td>Formats, arborescence annuelle, modèle activité/projet, manifeste, sécurité locale.</td></tr>
+<tr><td><strong>1 — MVP archive</strong></td><td>Première version réellement utilisable.</td><td>Import GPX/FIT/TCX, Dropbox, extraction, SHA-256, doublons simples, renommage proposé, catalogue et interface web.</td></tr>
+<tr><td><strong>2 — Automatisation du stockage</strong></td><td>Réduire les manipulations.</td><td>Surveillance Dropbox, reprise des transferts, journal, reconstruction du catalogue, dossiers locaux surveillés.</td></tr>
+<tr><td><strong>3 — Connecteurs sportifs</strong></td><td>Récupérer automatiquement les activités.</td><td>Étude puis intégration Garmin, Wahoo, COROS, Polar, Suunto ; connecteurs fichiers pour Komoot et Geovelo ; Strava selon conditions.</td></tr>
+<tr><td><strong>4 — Moteur intelligent</strong></td><td>Améliorer la qualité de l’archive.</td><td>Doublons probables, segments, fusion, anomalies, comparaison, géocodage optionnel.</td></tr>
+<tr><td><strong>5 — Multi-stockage</strong></td><td>Libérer l’utilisateur du premier fournisseur.</td><td>Google Drive, OneDrive, NAS, WebDAV, S3, réplication et politiques de sauvegarde.</td></tr>
+<tr><td><strong>6 — Réutilisation</strong></td><td>Faire circuler les données lorsque c’est autorisé.</td><td>Exports, connecteurs sortants, règles, prévention des boucles et historique des envois.</td></tr>
+<tr><td><strong>7 — Exploitation avancée</strong></td><td>Transformer l’archive en mémoire géographique.</td><td>Statistiques, cartes multi-annuelles, voyages/étapes, photos, recherche par zone et comparaison prévu/réalisé.</td></tr>
+</table>
+<h3>13.1 Fonctions à forte valeur ajoutée à moyen terme</h3>
+<ul><li>Carte de toutes les activités réalisées, filtrable par année et activité.</li><li>Statistiques de distance et de dénivelé cumulés.</li><li>Détection de routes parcourues plusieurs fois, sans les confondre avec des doublons.</li><li>Comparaison d’une même montée ou boucle à différentes dates.</li><li>Reconstitution de voyages et d’étapes à partir des dates et des lieux.</li><li>Association des photos prises pendant une sortie.</li><li>Recherche « toutes les traces qui passent près de… ».</li><li>Export complet d’une année ou d’un voyage.</li><li>Détection des périodes sans archive et contrôle de complétude des imports.</li></ul>
+
+<h2 id="tests">14. Critères d’acceptation et tests du prototype</h2>
+<table><tr><th>Test</th><th>Résultat attendu</th></tr>
+<tr><td>Importer un GPX valide</td><td>Fichier lu, date et géométrie extraites, original archivé.</td></tr>
+<tr><td>Importer un FIT</td><td>Fichier original préservé ; données sportives disponibles selon le fichier.</td></tr>
+<tr><td>Importer un TCX</td><td>Activité et points GPS extraits.</td></tr>
+<tr><td>Importer deux fois le même fichier</td><td>SHA-256 identique ; doublon exact reconnu.</td></tr>
+<tr><td>Importer la même sortie en FIT et GPX</td><td>Doublon probable proposé, sans suppression.</td></tr>
+<tr><td>Importer deux sorties sur le même parcours à des dates différentes</td><td>Deux activités distinctes conservées.</td></tr>
+<tr><td>Renommer un fichier</td><td>Nom proposé à partir du contenu ; nom original conservé dans les métadonnées.</td></tr>
+<tr><td>Origine ou destination inconnue</td><td>Champ marqué incertain ; aucune ville inventée.</td></tr>
+<tr><td>Dropbox indisponible pendant un import</td><td>Fichier en attente ; reprise possible ; pas de perte silencieuse.</td></tr>
+<tr><td>Fermer le navigateur</td><td>Les traitements déjà lancés continuent côté serveur local.</td></tr>
+<tr><td>Perdre la base locale</td><td>Catalogue reconstructible depuis les fichiers et le manifeste.</td></tr>
+<tr><td>Rencontrer deux versions différentes</td><td>Les deux sont conservées ; conflit signalé.</td></tr>
+</table>
+<h3>14.1 Scénario de référence</h3>
+<p>Une sortie de 85 km est enregistrée en deux parties : 52 km par le compteur Garmin en FIT puis 33 km par le téléphone en GPX après panne de batterie. Une copie de la première partie peut exister sur Strava. Le HUB doit conserver les deux originaux, identifier la copie, proposer une seule activité logique de 85 km, puis éventuellement générer un fichier fusionné dérivé. Chaque segment doit garder sa provenance.</p>
+
+<h2 id="risques">15. Risques, décisions et questions ouvertes</h2>
+<h3>15.1 Principaux risques</h3>
+<table><tr><th>Risque</th><th>Impact</th><th>Réponse prévue</th></tr>
+<tr><td>API sportive fermée ou modifiée</td><td>Élevé</td><td>Connecteurs indépendants et import de fichiers en solution de repli.</td></tr>
+<tr><td>Restrictions contractuelles de conservation</td><td>Très élevé</td><td>Étude juridique et technique avant chaque connecteur ; ne pas bâtir l’archive sur une API incompatible.</td></tr>
+<tr><td>Formats incomplets ou propriétaires</td><td>Moyen</td><td>Conserver le fichier natif et ne pas assimiler GPX à FIT.</td></tr>
+<tr><td>Faux positifs de doublons</td><td>Élevé</td><td>Score explicable, confirmation humaine, originaux préservés.</td></tr>
+<tr><td>Conflits cloud</td><td>Élevé</td><td>Un espace principal, copies secondaires et gestion des versions.</td></tr>
+<tr><td>Perte du catalogue</td><td>Élevé</td><td>Manifeste portable et reconstruction.</td></tr>
+<tr><td>Exposition des déplacements</td><td>Élevé</td><td>Autohébergement, contrôle d’accès, chiffrement et masquage des zones sensibles.</td></tr>
+<tr><td>Complexité excessive du MVP</td><td>Élevé</td><td>Commencer par les fichiers, Dropbox, catalogue et interface web ; repousser les API sportives.</td></tr>
+</table>
+<h3>15.2 Décisions retenues pour la V2</h3>
+<ul><li>Le produit est d’abord une mémoire des traces réellement réalisées.</li><li>L’autohébergement et la propriété des données sont des exigences structurantes.</li><li>L’utilisateur choisit son stockage ; Dropbox est le premier fournisseur du prototype, pas un choix exclusif.</li><li>Le premier hébergement est local.</li><li>Les traces réalisées sont rangées par année.</li><li>Les projets et parcours préparés sont séparés des traces réalisées.</li><li>Le renommage intelligent utilise date, origine, destination, durée, distance et nom original.</li><li>Le renommage est proposé et validé ; les originaux ne sont jamais altérés.</li><li>Le premier périmètre couvre import, analyse, doublons, catalogue et interface web.</li><li>La synchronisation bidirectionnelle et les connecteurs sportifs automatiques sont des évolutions.</li></ul>
+<h3>15.3 Questions à arbitrer avant ou pendant le développement</h3>
+<ul><li>Le MVP doit-il fonctionner exclusivement sur Windows au départ, ou être immédiatement multiplateforme ?</li><li>Le premier déploiement local sera-t-il un exécutable Python, une application desktop ou Docker ?</li><li>Le renommage doit-il être appliqué au fichier stocké dans Dropbox après validation, ou seulement proposé dans un premier temps ?</li><li>Faut-il permettre plusieurs comptes Dropbox ou plusieurs espaces de stockage dès la première version ?</li><li>Quel niveau de géocodage inverse retenir : aucun, service externe optionnel ou base locale ?</li><li>La carte du MVP doit-elle afficher chaque trace individuellement ou déjà l’ensemble de l’archive ?</li></ul>
+
+<h2>16. Conclusion — construire d’abord une mémoire, puis un écosystème</h2>
+<p>HUB GPX doit résoudre un problème durable : préserver la mémoire GPS d’une personne malgré la multiplication des appareils, des applications et des plateformes. La première richesse du projet n’est pas le nombre de connecteurs, mais la fiabilité de l’archive, la qualité de son catalogue et la liberté laissée à son propriétaire.</p>
+<p>Le produit doit donc être construit autour de quatre éléments séparés :</p>
+<ol><li><strong>Le fichier :</strong> original GPS, conservé dans le stockage de l’utilisateur.</li><li><strong>L’activité :</strong> la sortie réellement effectuée, qui peut être associée à plusieurs fichiers.</li><li><strong>Le projet :</strong> le parcours préparé, qui ne doit jamais être confondu avec une réalisation.</li><li><strong>Le connecteur :</strong> le moyen, potentiellement remplaçable, de récupérer ou transmettre des données.</li></ol>
+<div class="success"><strong>La bonne première version :</strong> un gestionnaire universel de traces GPS, auto-hébergé, avec Dropbox comme premier stockage distant, une interface web locale, un classement annuel, l’import GPX/FIT/TCX, l’analyse des fichiers, la détection des doublons et un renommage intelligent validé par l’utilisateur. C’est un socle concret, utile immédiatement et suffisamment ouvert pour accueillir ensuite les autres clouds et les applications sportives.</div>
+
+<h2 id="sources">17. Sources et références documentaires</h2>
+<p class="small">Les listes de produits et services ci-dessus constituent un inventaire de travail, pas une certification d’intégration. Les capacités exactes, les offres et les conditions d’accès peuvent évoluer. Les liens ci-dessous servent de points de départ à la vérification avant développement.</p>
+<h3>Appareils et plateformes sportives</h3>
+<ul>
+<li><a href="https://developer.garmin.com/gc-developer-program/overview/" target="_blank" rel="noopener">Garmin Connect Developer Program</a></li>
+<li><a href="https://support.garmin.com/fr-FR/?faq=W1TvTPW8JZ6LfJSfK512Q8" target="_blank" rel="noopener">Garmin Support — exporter les données de Garmin Connect</a></li>
+<li><a href="https://developers.strava.com/" target="_blank" rel="noopener">Strava API Documentation</a> et <a href="https://www.strava.com/legal/api" target="_blank" rel="noopener">Strava API Agreement / Policy</a></li>
+<li><a href="https://support.komoot.com/hc/en-us/articles/10115477099674-Export-and-import-Routes-and-Activities" target="_blank" rel="noopener">Komoot — export et import de routes et activités</a></li>
+<li><a href="https://www.geovelo.fr/" target="_blank" rel="noopener">Geovelo</a> et <a href="https://www.geovelo.fr/" target="_blank" rel="noopener">documentation / API à qualifier</a></li>
+<li><a href="https://support.ridewithgps.com/hc/en-us/articles/4419007646235-Export-File-Formats" target="_blank" rel="noopener">Ride with GPS — formats d’export</a></li>
+<li><a href="https://rungap.zendesk.com/hc/en-us/articles/25622936522130-Supported-Services" target="_blank" rel="noopener">RunGap — liste des services pris en charge</a></li>
+<li><a href="https://tapiriik.com/" target="_blank" rel="noopener">tapiriik</a> et <a href="https://support.strava.com/en-us/articles/15401926-tapiriik-and-strava" target="_blank" rel="noopener">Strava — tapiriik et Strava</a></li>
+<li><a href="https://www.fitnesssyncer.com/support/supported-apps-and-services" target="_blank" rel="noopener">FitnessSyncer — applications et services pris en charge</a></li>
+<li><a href="https://fr.eurovelo.com/news/2026-01-12_plan-download-ride-using-eurovelo-gpx-tracks-on-navigation-apps" target="_blank" rel="noopener">EuroVelo — applications acceptant des traces GPX</a></li>
+</ul>
+<h3>Stockage et synchronisation</h3>
+<ul>
+<li><a href="https://www.dropbox.com/developers/documentation/http/documentation" target="_blank" rel="noopener">Dropbox API Documentation</a> ; <a href="https://docs.dropboxapi.com/dropbox-api/docs/detecting-changes" target="_blank" rel="noopener">détection des changements Dropbox</a></li>
+<li><a href="https://developers.google.com/drive/api/guides/about-sdk" target="_blank" rel="noopener">Google Drive API</a> et <a href="https://developers.google.com/drive/api/guides/manage-changes" target="_blank" rel="noopener">Drive API — suivi des changements</a></li>
+<li><a href="https://learn.microsoft.com/graph/onedrive-concept-overview" target="_blank" rel="noopener">Microsoft Graph — OneDrive</a> et <a href="https://learn.microsoft.com/graph/api/driveitem-delta" target="_blank" rel="noopener">DriveItem delta</a></li>
+<li><a href="https://rclone.org/" target="_blank" rel="noopener">rclone — synchronisation et transfert entre stockages</a></li>
+<li><a href="https://syncthing.net/" target="_blank" rel="noopener">Syncthing</a></li>
+<li><a href="https://nextcloud.com/" target="_blank" rel="noopener">Nextcloud</a> ; <a href="https://www.openmediavault.org/" target="_blank" rel="noopener">OpenMediaVault</a> ; <a href="https://www.truenas.com/" target="_blank" rel="noopener">TrueNAS</a></li>
+<li><a href="https://docs.raidrive.com/gui/storage/" target="_blank" rel="noopener">RaiDrive — panorama de services de stockage compatibles</a></li>
+</ul>
+<h3>Formats GPS et projets à étudier</h3>
+<ul>
+<li><a href="https://www.topografix.com/gpx.asp" target="_blank" rel="noopener">Spécification GPX 1.1</a></li>
+<li><a href="https://developer.garmin.com/fit/overview/" target="_blank" rel="noopener">Garmin FIT SDK</a></li>
+<li><a href="https://mtl-explorer.com/" target="_blank" rel="noopener">MTL Explorer</a> — archive GPS auto-hébergée</li>
+<li><a href="https://openwanderer.com/" target="_blank" rel="noopener">Wanderer</a> — base de traces auto-hébergée</li>
+<li><a href="https://github.com/DaniilHarik/gpx-self-hosted" target="_blank" rel="noopener">GPX Self-Hosted</a> — visualisation locale de fichiers GPX</li>
+</ul>
+<h3>Référence du projet</h3>
+<p>Cette V2 enrichit et réorganise le document « Cahier des charges initial — HUB GPX V1 » du 16 novembre 2026. Les décisions récentes relatives au MVP (hébergement local, Dropbox en premier stockage distant, organisation annuelle, séparation projets/traces réalisées et renommage à partir du contenu) sont intégrées dans le présent document.</p>
+<div class="footer">
+<p><strong>HUB GPX — Cahier des charges V2.0</strong><br>Document de travail évolutif · 17 novembre 2026</p>
+<p>Les intégrations indiquées comme « à vérifier » ne doivent pas être considérées comme acquises. Avant toute mise en production, vérifier les documentations officielles, les droits d’accès, les quotas, les licences et les conditions de conservation des données de chaque fournisseur.</p>
+</div>
+</main>
+</body>
+</html>
