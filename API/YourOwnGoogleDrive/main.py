@@ -1,7 +1,5 @@
-import logging
-
-logger = logging.getLogger(__name__)
 import io
+import logging
 from datetime import datetime, timezone
 import requests
 from urllib.parse import urlencode
@@ -23,6 +21,8 @@ from security import (
     require_user, require_app_access, create_oauth_state,
     consume_oauth_state, encrypt_secret,
 )
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title=SERVICE_NAME, version=API_VERSION)
 app.add_middleware(
@@ -164,6 +164,12 @@ def storage_status(request: Request, user=Depends(require_user)):
         return drive_service.get_account_status(str(user.id), app_id)
     except ValueError as exc:
         return {"connected": False, "app_id": app_id, "message": str(exc)}
+    except Exception as exc:
+        logger.exception(
+            "Erreur vérification Google Drive : user_id=%s app_id=%s",
+            str(user.id),
+            app_id
+        )
     except Exception as exc:
         logger.exception(
             "Erreur vérification Google Drive : user_id=%s app_id=%s",
