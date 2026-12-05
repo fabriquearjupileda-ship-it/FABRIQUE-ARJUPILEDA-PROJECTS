@@ -43,13 +43,21 @@ def _escape_query(value: str) -> str:
     return value.replace("\\", "\\\\").replace("'", "\\'")
 
 
+
 def _find_folder(drive, name: str, parent_id: str):
     q = (
         "mimeType = 'application/vnd.google-apps.folder' and trashed = false "
         f"and name = '{_escape_query(name)}' and '{parent_id}' in parents"
     )
-    response = drive.files().list(q=q, pageSize=100, fields="files(id,name,mimeType,modifiedTime)").execute()
-    return response.get("files", [None])[0]
+    response = drive.files().list(
+        q=q,
+        pageSize=100,
+        fields="files(id,name,mimeType,modifiedTime)"
+    ).execute()
+
+    files = response.get("files", [])
+    return files[0] if files else None
+
 
 
 def _create_folder(drive, name: str, parent_id: str):
