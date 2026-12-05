@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger(__name__)
 import io
 from datetime import datetime, timezone
 import requests
@@ -148,8 +151,10 @@ def google_oauth_callback(code: str = "", state: str = "", error: str = ""):
         })
         return RedirectResponse(FRONTEND_SETTINGS_URL + "?google_connected=1&app_id=" + payload["app_id"])
     except Exception:
-        # Ne pas renvoyer les détails internes OAuth ou les jetons au navigateur.
-        return RedirectResponse(FRONTEND_SETTINGS_URL + "?google_error=callback_failed")
+        logger.exception("Erreur pendant le callback OAuth Google")
+        return RedirectResponse(
+            FRONTEND_SETTINGS_URL + "?google_error=callback_failed"
+        )
 
 
 @app.get("/api/storage/status")
@@ -160,7 +165,15 @@ def storage_status(request: Request, user=Depends(require_user)):
     except ValueError as exc:
         return {"connected": False, "app_id": app_id, "message": str(exc)}
     except Exception as exc:
-        raise HTTPException(502, "Impossible de vérifier le compte Google Drive") from exc
+        logger.exception(
+            "Erreur vérification Google Drive : user_id=%s app_id=%s",
+            str(user.id),
+            app_id
+        )
+        raise HTTPException(
+            502,
+            "Impossible de vérifier le compte Google Drive"
+        ) from exc
 
 
 @app.post("/api/google/disconnect")
