@@ -5,9 +5,21 @@ from urllib.parse import urlencode
 
 import requests
 from fastapi import FastAPI, Depends, HTTPException, Request, UploadFile, File, Query
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
+
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 import database
 import dropbox_service as storage_service
