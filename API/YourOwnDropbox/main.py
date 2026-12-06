@@ -1,3 +1,4 @@
+
 import io
 import logging
 from datetime import datetime, timezone
@@ -7,9 +8,30 @@ import requests
 from fastapi import FastAPI, Depends, HTTPException, Request, UploadFile, File, Query
 from fastapi.responses import RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
-
 from fastapi.middleware.cors import CORSMiddleware
 
+import database
+import dropbox_service as storage_service
+
+from config import (
+    SERVICE_NAME, API_VERSION, CORS_ORIGINS,
+    DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REDIRECT_URI,
+    DROPBOX_AUTH_URL, DROPBOX_TOKEN_URL, DROPBOX_SCOPES,
+    FRONTEND_SETTINGS_URL, MAX_UPLOAD_SIZE,
+)
+
+from security import (
+    require_user, require_app_access, create_oauth_state,
+    consume_oauth_state, encrypt_secret,
+)
+
+# Création de l'application FastAPI
+app = FastAPI(
+    title=SERVICE_NAME,
+    version=API_VERSION
+)
+
+# Configuration CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -21,18 +43,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-import database
-import dropbox_service as storage_service
-from config import (
-    SERVICE_NAME, API_VERSION, CORS_ORIGINS,
-    DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REDIRECT_URI,
-    DROPBOX_AUTH_URL, DROPBOX_TOKEN_URL, DROPBOX_SCOPES,
-    FRONTEND_SETTINGS_URL, MAX_UPLOAD_SIZE,
-)
-from security import (
-    require_user, require_app_access, create_oauth_state,
-    consume_oauth_state, encrypt_secret,
-)
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title=SERVICE_NAME, version=API_VERSION)
