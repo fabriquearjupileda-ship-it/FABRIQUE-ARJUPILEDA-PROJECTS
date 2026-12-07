@@ -240,7 +240,7 @@ const SUPABASE_URL = "https://rvymcbltpinppmtpvfvc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6imw3lU5bW4NlZ7rOzRlhQ_SK3FHBWO";
 const APP_ID = "cloudhub-test";
 // En production, remplacer cette URL locale par l'URL Render du service YourOwnStorageTransfer.
-const TRANSFER_API_URL = window.YOS_TRANSFER_API_URL || "http://localhost:8001";
+const TRANSFER_API_URL = window.YOS_TRANSFER_API_URL || "https://yourownstoragetransfer.onrender.com";
 const configured = [SUPABASE_URL,SUPABASE_ANON_KEY].every(v => v && !v.includes("VOTRE-"));
 const supabaseClient = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const $ = id => document.getElementById(id);
