@@ -61,6 +61,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .notice{padding:10px 16px;color:#667386;font-size:12px;background:#fbfcfe;border-top:1px solid #edf0f4}
 #dropbox-filePicker,#google-filePicker{display:none}
 footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
+.auth-form{max-width:560px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.auth-form label{font-size:12px;color:#5d6b7d;font-weight:600;display:block;margin-bottom:5px}.auth-form input{width:100%;padding:10px;border:1px solid #d5deea;border-radius:7px;font:14px Segoe UI,Arial}.auth-form .wide{grid-column:1/-1}.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:16px}.provider-card{border:1px solid #e1e7ef;border-radius:10px;padding:13px;background:#fbfcfe}.provider-card strong{display:block;color:#2b405b;margin-bottom:5px}.provider-card p{font-size:12px;color:#718096;line-height:1.45;margin:0 0 9px}.provider-card .soon{font-size:11px;color:#8a641c;background:#fff5d9;border-radius:5px;padding:3px 6px;display:inline-block}.account-note,.admin-note{padding:16px 19px;color:#637186;font-size:13px;line-height:1.55}#workspace[hidden]{display:none}@media(max-width:600px){.auth-form{grid-template-columns:1fr}.auth-form .wide{grid-column:auto}}
 @media(max-width:700px){
  body{padding:15px 9px}h1{font-size:23px}
  .identity{grid-template-columns:1fr;gap:13px}
@@ -81,7 +82,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
 
 <section class="panel">
   <div class="section-heading">
-    <div><h2>1. Identité YourOwnStorage</h2><p>Le compte utilisateur commun aux services YourOwnDropbox et YourOwnGoogleDrive</p></div>
+    <div><h2>1. Identité YourOwnStorage</h2><p>Le compte utilisateur commun aux fournisseurs de stockage associés à YourOwnStorage</p></div>
     <button id="identityRefresh" class="secondary" type="button">↻ Vérifier l'identité</button>
   </div>
   <div class="identity">
@@ -96,18 +97,19 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
       <div class="identity-meta">Identifiant : <span class="app-id">cloudhub-test</span></div>
     </div>
   </div>
-  <div id="identityGate" class="gate" hidden>
-    <h3>Connexion à YourOwnStorage requise</h3>
-    <p>Connecte-toi à ton identité YourOwnStorage depuis une page de paramétrage. La même session sera utilisée pour les deux espaces de stockage.</p>
-    <a class="button" href="dropbox_parametrage.html">Ouvrir le paramétrage YourOwnDropbox</a>
-    <a class="button" href="googledrive_parametrage.html">Ouvrir le paramétrage YourOwnGoogleDrive</a>
+  <div id="identityGate" class="gate">
+    <h3>Créer ou retrouver ton identité YourOwnStorage</h3><p>Cette identité est commune à CloudHub et à tes différents comptes de stockage. Connecte-toi ou crée ton compte pour accéder à ton espace.</p>
+    <div class="auth-form"><div class="wide"><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="username" placeholder="ton adresse e-mail"></div>
+    <div class="wide"><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
+    <div class="wide auth-actions"><button id="signInButton" type="button">Se connecter</button><button id="signUpButton" class="secondary" type="button">Créer mon compte</button></div><div id="authMessage" class="wide status-details" aria-live="polite"></div></div>
   </div>
 </section>
 
+<div id="workspace" hidden>
 <section class="panel" id="dropbox-panel">
   <div class="section-heading">
     <div><h2>3. Stockage associé — Dropbox</h2><p>Compte Dropbox associé à ton identité YourOwnStorage</p></div>
-    <a href="dropbox_parametrage.html" class="button secondary">Paramétrer Dropbox</a>
+    <div class="auth-actions"><a href="dropbox_parametrage.html" class="button secondary">Diagnostic Dropbox</a><button id="dropbox-disconnect" class="danger" type="button" hidden>Dissocier</button></div>
   </div>
   <div class="status" aria-live="polite">
     <span id="dropbox-dot" class="dot wait"></span>
@@ -132,14 +134,14 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
     <div id="dropbox-breadcrumbs" class="pathbar" aria-label="Chemin Dropbox"></div>
     <div class="list-head"><span>Nom</span><span>Taille</span><span style="text-align:right">Actions</span></div>
     <div id="dropbox-fileList"><div class="loading">Chargement du contenu…</div></div>
-    <div class="notice">Espace autorisé à l'application CloudHub : <strong>MyData/cloudhub-test</strong>. Les chemins sont gérés automatiquement.</div>
+    <div class="notice">Racine logique de l’application : <strong>MyData/cloudhub-test</strong>. Les chemins sont gérés automatiquement.</div>
   </div>
 </section>
 
 <section class="panel" id="google-panel">
   <div class="section-heading">
     <div><h2>4. Stockage associé — Google Drive</h2><p>Compte Google Drive associé à ton identité YourOwnStorage</p></div>
-    <a href="googledrive_parametrage.html" class="button secondary">Paramétrer Google Drive</a>
+    <div class="auth-actions"><a href="googledrive_parametrage.html" class="button secondary">Diagnostic Google</a><button id="google-disconnect" class="danger" type="button" hidden>Dissocier</button></div>
   </div>
   <div class="status" aria-live="polite">
     <span id="google-dot" class="dot wait"></span>
@@ -152,7 +154,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
   <div id="google-gate" class="gate" hidden>
     <h3 id="google-gateTitle">Connexion Google Drive requise</h3>
     <p id="google-gateText">Associe ton compte Google Drive à ton identité YourOwnStorage depuis le paramétrage.</p>
-    <a id="google-gateLink" class="button" href="googledrive_parametrage.html">Ouvrir le paramétrage Google Drive</a>
+    <button id="google-gateButton" type="button">Connecter mon Google Drive</button>
   </div>
   <div id="google-explorer" hidden>
     <div class="toolbar">
@@ -164,10 +166,38 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
     <div id="google-breadcrumbs" class="pathbar" aria-label="Chemin Google Drive"></div>
     <div class="list-head"><span>Nom</span><span>Taille</span><span style="text-align:right">Actions</span></div>
     <div id="google-fileList"><div class="loading">Chargement du contenu…</div></div>
-    <div class="notice">Espace autorisé à l'application CloudHub : <strong>MyData/cloudhub-test</strong>. Les chemins sont relatifs à ce dossier.</div>
+    <div class="notice">Racine logique de l’application : <strong>MyData/cloudhub-test</strong>. Les chemins sont relatifs à ce dossier.</div>
   </div>
 </section>
 
+<section class="panel" id="onedrive-panel">
+  <div class="section-heading">
+    <div><h2>5. Stockage associé — Microsoft OneDrive</h2><p>Compte Microsoft associé à ton identité YourOwnStorage</p></div>
+    <div class="auth-actions"><a href="onedrive_parametrage.html" class="button secondary">Paramétrage / Diagnostic OneDrive</a><button id="onedrive-disconnect" class="danger" type="button" hidden>Dissocier</button></div>
+  </div>
+  <div class="status" aria-live="polite">
+    <span id="onedrive-dot" class="dot wait"></span>
+    <div class="status-main"><div id="onedrive-statusTitle" class="status-title">Vérification de la connexion OneDrive…</div>
+      <div id="onedrive-statusDetails" class="status-details">Connexion au service YourOwnOneDrive en cours.</div></div>
+    <button id="onedrive-refresh" class="secondary" type="button">↻ Actualiser</button>
+  </div>
+  <div id="onedrive-gate" class="gate" hidden>
+    <h3 id="onedrive-gateTitle">Connexion OneDrive requise</h3>
+    <p id="onedrive-gateText">Associe ton compte Microsoft OneDrive à ton identité YourOwnStorage.</p>
+    <button id="onedrive-gateButton" type="button">Connecter mon OneDrive</button>
+  </div>
+  <div id="onedrive-explorer" hidden>
+    <div class="toolbar"><button id="onedrive-newFolder" type="button">＋ Nouveau dossier</button>
+      <button id="onedrive-upload" type="button">↑ Ajouter un fichier</button><input id="onedrive-filePicker" type="file">
+      <span class="spacer"></span><span id="onedrive-itemCount" class="meta"></span></div>
+    <div id="onedrive-breadcrumbs" class="pathbar" aria-label="Chemin OneDrive"></div>
+    <div class="list-head"><span>Nom</span><span>Taille</span><span style="text-align:right">Actions</span></div>
+    <div id="onedrive-fileList"><div class="loading">Chargement du contenu…</div></div>
+    <div class="notice">Racine logique de l’application : <strong>MyData/cloudhub-test</strong>. Les chemins sont relatifs à ce dossier.</div>
+  </div>
+</section>
+
+<section class="panel"><div class="section-heading"><div><h2>6. Autres fournisseurs de stockage</h2><p>Catalogue préparé pour de futurs connecteurs YourOwnStorage</p></div></div><div class="provider-grid"><div class="provider-card"><strong>Microsoft OneDrive</strong><p>Connecteur Microsoft Graph · MyData/cloudhub-test</p><span class="soon">Connecteur V1 — paramétrage disponible</span></div><div class="provider-card"><strong>Apple iCloud Drive</strong><p>Stockage personnel Apple</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Infomaniak kDrive</strong><p>Stockage cloud Infomaniak</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Proton Drive</strong><p>Stockage cloud chiffré Proton</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Drime</strong><p>Stockage et partage de fichiers</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Internxt</strong><p>Stockage cloud chiffré</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>MEGA</strong><p>Stockage et synchronisation cloud</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>pCloud</strong><p>Stockage cloud personnel</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Icedrive</strong><p>Stockage cloud personnel</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Sync.com</strong><p>Stockage cloud sécurisé</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Box</strong><p>Stockage et collaboration</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>NordLocker</strong><p>Stockage chiffré</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Hivenet</strong><p>Stockage cloud distribué</p><span class="soon">À intégrer</span></div></div></section><section class="panel"><div class="section-heading"><div><h2>7. Administration YourOwnStorage</h2><p>Fonctionnalité à construire et à sécuriser côté serveur</p></div><span class="app-id">Administrateur</span></div><div class="admin-note">La future console permettra au propriétaire de gérer le catalogue des applications (CloudHub, GPX-HUB, etc.) et de consulter la liste des utilisateurs. Elle ne donnera aucun accès au contenu des espaces de stockage des utilisateurs. Aucun écran d'administration n'est activé tant que les rôles et contrôles d'accès serveur ne sont pas implémentés.</div></section><section class="panel"><div class="section-heading"><div><h2>8. Compte YourOwnStorage</h2><p>Déconnexion de la session et principes de conservation</p></div><button id="signOutButton" class="secondary" type="button">Se déconnecter</button></div><div class="account-note">La déconnexion ferme uniquement ta session YourOwnStorage. La suppression future d'un compte devra être réalisée par une procédure serveur dédiée et ne devra jamais supprimer les fichiers distants. Cette suppression n'est pas encore disponible.</div></section></div>
 <footer>YourOwnStorage · Identité commune · Application CloudHub · Stockages indépendants</footer>
 </main>
 
@@ -193,6 +223,12 @@ const providers = {
     label:"Google Drive",
     api:"https://yourowngoogledrive.onrender.com",
     settings:"googledrive_parametrage.html",
+    path:""
+  },
+  onedrive: {
+    label:"Microsoft OneDrive",
+    api:"https://yourownonedrive.onrender.com",
+    settings:"",
     path:""
   }
 };
@@ -242,7 +278,7 @@ function formatSize(bytes){
 function renderBreadcrumbs(key){
   const provider=providers[key],root=document.createElement("button");
   root.className="crumb"+(provider.path?"":" current");
-  root.textContent=key==="google"?"📁 Mon espace Google Drive":"📁 Mon espace";
+  root.textContent=key==="google"?"📁 Mon espace Google Drive":key==="onedrive"?"📁 Mon espace OneDrive":"📁 Mon espace";
   root.disabled=!provider.path;
   root.onclick=()=>loadFolder(key,"");
   const bar=$(key+"-breadcrumbs");bar.replaceChildren(root);
@@ -306,15 +342,14 @@ async function refreshProvider(key){
   try{
     const session=await getSession();
     if(!session)throw new Error("SESSION_REQUIRED");
-    const response=await apiCall(provider,"/api/storage/status");
+    let response;
+    try{response=await apiCall(provider,"/api/storage/status");}
+    catch(statusError){if(/403|autorisation|permission|forbidden/i.test(statusError.message)){setProviderStatus(key,"wait",provider.label+" à associer","CloudHub doit d'abord recevoir ton autorisation pour accéder à ce compte.");showProviderGate(key,"Associer un compte "+provider.label,"Autorise CloudHub puis connecte le compte "+provider.label+". Les fichiers existants ne sont pas déplacés.");$(key+"-gateButton").textContent="Associer mon "+provider.label;return;}throw statusError;}
     const data=await response.json();
     if(!data.connected){
       setProviderStatus(key,"bad",provider.label+" non connecté",data.message||"Ton identité YourOwnStorage est connectée, mais aucun compte "+provider.label+" n'est associé.");
       showProviderGate(key,"Associer un compte "+provider.label,"Ton identité YourOwnStorage et l'application CloudHub sont reconnues. Il reste à associer ton compte "+provider.label+".");
-      if(key==="dropbox"){
-        $("dropbox-gateButton").textContent="Connecter mon Dropbox";
-        $("dropbox-gateButton").onclick=connectDropbox;
-      }
+      $(key+"-gateButton").textContent="Connecter mon "+provider.label;
       return;
     }
     hideProviderGate(key);
@@ -325,14 +360,22 @@ async function refreshProvider(key){
         "E-mail associé : "+(data.email||"non communiqué"),
         "Dossier CloudHub : /"+String(data.app_path||("MyData/"+APP_ID)).replace(/^\/+/,"")
       ].join("\n");
-    }else{
+    }else if(key==="google"){
       details=[
         "Compte Google : "+(data.email||"non communiqué"),
         "Dossier racine : "+(data.root||"non communiqué"),
         "Dossier CloudHub : "+(data.app_folder||APP_ID)
-      ].join("\n");
+      ].join("\\n");
+    }else{
+      details=[
+        "Compte Microsoft : "+(data.display_name||"non communiqué"),
+        "E-mail associé : "+(data.email||"non communiqué"),
+        "Type de OneDrive : "+(data.drive_type||"non communiqué"),
+        "Dossier CloudHub : "+(data.root||"MyData")+"/"+(data.app_folder||APP_ID)
+      ].join("\\n");
     }
     setProviderStatus(key,"ok",provider.label+" connecté",details);
+    $(key+"-disconnect").hidden=false;
     $(key+"-explorer").hidden=false;
     await loadFolder(key,provider.path);
   }catch(error){
@@ -346,16 +389,16 @@ async function refreshProvider(key){
   }finally{button.disabled=false;}
 }
 
-async function connectDropbox(){
-  const button=$("dropbox-gateButton");button.disabled=true;
-  try{
-    const response=await apiCall(providers.dropbox,"/api/dropbox/connect?app_id="+encodeURIComponent(APP_ID));
-    const result=await response.json();
-    if(!result.url)throw new Error("URL de connexion Dropbox absente.");
-    location.href=result.url;
-  }catch(error){setProviderStatus("dropbox","bad","Connexion Dropbox impossible",error.message);}
-  finally{button.disabled=false;}
+async function associateProvider(key){
+  const provider=providers[key],button=$(key+"-gateButton");button.disabled=true;
+  try{await apiCall(provider,"/api/applications/authorize",{method:"POST",body:JSON.stringify({app_id:APP_ID,can_read:true,can_write:true})});
+    const endpoint=key==="dropbox"?"/api/dropbox/connect":key==="google"?"/api/google/connect":"/api/onedrive/connect";
+    const response=await apiCall(provider,endpoint+"?app_id="+encodeURIComponent(APP_ID));const result=await response.json();if(!result.url)throw new Error("URL de connexion "+provider.label+" absente.");location.href=result.url;
+  }catch(error){setProviderStatus(key,"bad","Association "+provider.label+" impossible",error.message);}finally{button.disabled=false;}
 }
+async function disconnectProvider(key){const provider=providers[key];if(!confirm("Dissocier "+provider.label+" de ton identité YourOwnStorage ?\n\nLes fichiers distants ne seront PAS supprimés."))return;
+  try{const endpoint=key==="dropbox"?"/api/dropbox/disconnect":key==="google"?"/api/google/disconnect":"/api/onedrive/disconnect";await apiCall(provider,endpoint,{method:"POST"});providers[key].path="";$(key+"-disconnect").hidden=true;$(key+"-explorer").hidden=true;showProviderGate(key,"Compte "+provider.label+" dissocié","Les identifiants locaux ont été supprimés. Les fichiers restent présents chez le fournisseur.");setProviderStatus(key,"wait",provider.label+" non associé","La dissociation n'a supprimé aucun fichier distant.");$(key+"-gateButton").textContent="Associer mon "+provider.label;
+  }catch(error){alert("Dissociation impossible : "+error.message);}}
 
 async function createFolder(key){
   const name=prompt("Nom du nouveau dossier dans "+providers[key].label+" :");
@@ -392,44 +435,19 @@ async function deleteFile(key,path){
   }catch(error){alert("Suppression impossible : "+error.message);}
 }
 
-async function refreshIdentity(){
-  $("identityRefresh").disabled=true;
-  try{
-    const session=await getSession();
-    if(!session){
-      $("identityTitle").textContent="Non connecté";
-      $("identityDetails").textContent="Aucune session YourOwnStorage active.";
-      $("identityGate").hidden=false;
-      return;
-    }
-    $("identityTitle").textContent="Connecté";
-    $("identityDetails").textContent="Utilisateur : "+(session.user.email||session.user.id);
-    $("identityGate").hidden=true;
-  }catch(error){
-    $("identityTitle").textContent="Vérification impossible";
-    $("identityDetails").textContent=error.message;
-    $("identityGate").hidden=false;
-  }finally{$("identityRefresh").disabled=false;}
-}
+async function refreshIdentity(){ $("identityRefresh").disabled=true;try{const session=await getSession();if(!session){$("identityTitle").textContent="Non connecté";$("identityDetails").textContent="Crée ton identité ou connecte-toi pour continuer.";$("identityGate").hidden=false;$("workspace").hidden=true;return false;}
+  $("identityTitle").textContent="Connecté";$("identityDetails").textContent="Utilisateur : "+(session.user.email||session.user.id);$("identityGate").hidden=true;$("workspace").hidden=false;return true;
+ }catch(error){$("identityTitle").textContent="Vérification impossible";$("identityDetails").textContent=error.message;$("identityGate").hidden=false;$("workspace").hidden=true;return false;}finally{$("identityRefresh").disabled=false;}}
+async function refreshAll(){if(await refreshIdentity())await Promise.all([refreshProvider("dropbox"),refreshProvider("google"),refreshProvider("onedrive")]);}
+async function authenticate(mode){const email=$("authEmail").value.trim(),password=$("authPassword").value;$("authMessage").textContent="";if(!email||!password){$("authMessage").textContent="Renseigne ton adresse e-mail et ton mot de passe.";return;}
+  $("signInButton").disabled=true;$("signUpButton").disabled=true;try{const result=mode==="signup"?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==="signup"&&!result.data.session){$("authMessage").textContent="Compte créé. Vérifie ta boîte e-mail si une confirmation est demandée, puis connecte-toi.";return;}$("authMessage").textContent="Identité connectée.";await refreshAll();}catch(error){$("authMessage").textContent=error.message||"Authentification impossible.";}finally{$("signInButton").disabled=false;$("signUpButton").disabled=false;}}
+$("identityRefresh").addEventListener("click",refreshAll);$("signInButton").addEventListener("click",()=>authenticate("signin"));$("signUpButton").addEventListener("click",()=>authenticate("signup"));
+$("signOutButton").addEventListener("click",async()=>{if(!confirm("Te déconnecter de YourOwnStorage ?"))return;const {error}=await supabaseClient.auth.signOut();if(error)alert(error.message);await refreshAll();});
+$("dropbox-refresh").addEventListener("click",()=>refreshProvider("dropbox"));$("google-refresh").addEventListener("click",()=>refreshProvider("google"));$("onedrive-refresh").addEventListener("click",()=>refreshProvider("onedrive"));$("dropbox-newFolder").addEventListener("click",()=>createFolder("dropbox"));$("google-newFolder").addEventListener("click",()=>createFolder("google"));$("onedrive-newFolder").addEventListener("click",()=>createFolder("onedrive"));
+$("dropbox-upload").addEventListener("click",()=>$("dropbox-filePicker").click());$("google-upload").addEventListener("click",()=>$("google-filePicker").click());$("onedrive-upload").addEventListener("click",()=>$("onedrive-filePicker").click());$("dropbox-filePicker").addEventListener("change",e=>uploadSelectedFile("dropbox",e.target.files[0]));$("google-filePicker").addEventListener("change",e=>uploadSelectedFile("google",e.target.files[0]));$("onedrive-filePicker").addEventListener("change",e=>uploadSelectedFile("onedrive",e.target.files[0]));
+$("dropbox-gateButton").addEventListener("click",()=>associateProvider("dropbox"));$("google-gateButton").addEventListener("click",()=>associateProvider("google"));$("onedrive-gateButton").addEventListener("click",()=>associateProvider("onedrive"));$("dropbox-disconnect").addEventListener("click",()=>disconnectProvider("dropbox"));$("google-disconnect").addEventListener("click",()=>disconnectProvider("google"));$("onedrive-disconnect").addEventListener("click",()=>disconnectProvider("onedrive"));
+supabaseClient?.auth.onAuthStateChange(()=>{refreshAll();});(async()=>{await refreshAll();})();
 
-$("identityRefresh").addEventListener("click",async()=>{
-  await refreshIdentity();
-  await Promise.all([refreshProvider("dropbox"),refreshProvider("google")]);
-});
-$("dropbox-refresh").addEventListener("click",()=>refreshProvider("dropbox"));
-$("google-refresh").addEventListener("click",()=>refreshProvider("google"));
-$("dropbox-newFolder").addEventListener("click",()=>createFolder("dropbox"));
-$("google-newFolder").addEventListener("click",()=>createFolder("google"));
-$("dropbox-upload").addEventListener("click",()=>$("dropbox-filePicker").click());
-$("google-upload").addEventListener("click",()=>$("google-filePicker").click());
-$("dropbox-filePicker").addEventListener("change",event=>uploadSelectedFile("dropbox",event.target.files[0]));
-$("google-filePicker").addEventListener("change",event=>uploadSelectedFile("google",event.target.files[0]));
-$("google-gateLink").href="googledrive_parametrage.html";
-
-(async()=>{
-  await refreshIdentity();
-  await Promise.all([refreshProvider("dropbox"),refreshProvider("google")]);
-})();
 </script>
 </body>
 </html>
