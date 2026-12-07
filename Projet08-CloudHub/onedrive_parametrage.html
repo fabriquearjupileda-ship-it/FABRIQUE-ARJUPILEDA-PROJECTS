@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YourOwnOneDrive — Paramétrage</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#202938;background:#f4f6f9}
+body{max-width:850px;margin:32px auto;padding:0 18px}
+.card{background:white;border:1px solid #dfe4ea;border-radius:12px;padding:20px;margin:16px 0;box-shadow:0 2px 8px #1720330b}
+h1{font-size:26px}h2{font-size:18px;margin-top:0}.muted{color:#667085}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{padding:11px;border:1px solid #cbd2dc;border-radius:7px;min-width:220px;flex:1}
+button{padding:11px 16px;border:0;border-radius:7px;background:#2457a6;color:white;cursor:pointer;font-weight:600}
+button.secondary{background:#e8edf5;color:#233247}button.danger{background:#a83232}
+button:disabled{opacity:.5;cursor:not-allowed}
+#message{padding:12px;border-radius:8px;background:#eef3f8;white-space:pre-wrap}
+.ok{color:#137547}.err{color:#b42318}.hidden{display:none}
+.status{font-size:16px;padding:12px;background:#f7f9fc;border-radius:8px;line-height:1.55}
+code{background:#f0f2f5;padding:2px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>YourOwnOneDrive</h1>
+<p><a href="YourOwnStorage_explorateur.html">← Retour à YourOwnStorage</a></p>
+<p class="muted">Paramétrage de ton espace Microsoft OneDrive personnel pour les applications que tu autorises.</p>
+
+<div class="card">
+<h2>1. Identité YourOwnOneDrive</h2>
+<p class="muted">Connecte-toi ou crée ton compte. Cette identité Supabase est commune aux services YourOwnGoogleDrive et YourOwnOneDrive.</p>
+<div class="row"><input id="email" type="email" autocomplete="email" placeholder="Adresse e-mail"><input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
+<div class="row" style="margin-top:10px"><button id="signIn">Se connecter</button><button id="signUp" class="secondary">Créer un compte</button><button id="signOut" class="secondary hidden">Se déconnecter</button></div>
+<p id="identity" class="muted">Non connecté</p>
+</div>
+
+<div class="card">
+<h2>2. Autoriser les applications</h2>
+<p>Chaque application reçoit son propre accès à son dossier. L'autorisation est indépendante de la connexion Microsoft OneDrive.</p>
+<p><strong>Application :</strong> CloudHub — <code>cloudhub-test</code></p>
+<div class="row"><button id="grant" disabled>Autoriser CloudHub (lecture / écriture)</button><button id="revoke" class="secondary" disabled>Révoquer CloudHub</button></div>
+<p id="permission" class="status">État de l'autorisation non vérifié.</p>
+</div>
+
+<div class="card">
+<h2>3. Connecter mon compte Microsoft OneDrive</h2>
+<p class="muted">Tu autorises YourOwnOneDrive à accéder à ton propre compte Microsoft OneDrive. Les fichiers de CloudHub seront rangés dans <strong>MyData/cloudhub-test</strong>, dans l'espace Microsoft OneDrive accessible à l'application.</p>
+<div class="row"><button id="connectOneDrive" disabled>Connecter mon compte Microsoft OneDrive</button><button id="refresh" class="secondary" disabled>Actualiser le statut</button><button id="disconnectOneDrive" class="danger" disabled>Déconnecter Microsoft OneDrive</button></div>
+<div id="status" class="status" style="margin-top:12px">Statut indisponible</div>
+<p class="muted">Déconnecter Microsoft OneDrive supprime les identifiants de connexion conservés par YourOwnOneDrive, mais ne supprime aucun fichier de ton espace Microsoft OneDrive. La révocation de CloudHub ne supprime pas non plus ses fichiers.</p>
+</div>
+
+<div class="card">
+<h2>4. Tester le stockage</h2>
+<p class="muted">Une fois l'identité, l'autorisation et Microsoft OneDrive configurés, tu peux tester la création de dossiers, l'envoi et le téléchargement de fichiers.</p>
+<a href="onedrive_test.html">Ouvrir les tests fonctionnels YourOwnOneDrive →</a>
+</div>
+
+<div id="message" role="status">Configure l'URL de l'API YourOwnOneDrive dans le code de cette page avant utilisation.</div>
+
+<script>
+// Valeurs publiques uniquement. Ne jamais placer ici la clé Supabase service_role,
+// le secret Microsoft OneDrive ou la clé de chiffrement Fernet.
+const API_BASE_URL = "https://yourownonedrive.onrender.com";
+const SUPABASE_URL = "https://rvymcbltpinppmtpvfvc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_6imw3lU5bW4NlZ7rOzRlhQ_SK3FHBWO";
+const APP_ID = "cloudhub-test";
+
+const configured = ![API_BASE_URL,SUPABASE_URL,SUPABASE_ANON_KEY].some(v=>v.includes("VOTRE-"));
+const sb = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const $ = id => document.getElementById(id);
+function message(text,error=false){$("message").textContent=text;$("message").className=error?"err":""}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function session(){if(!sb)throw new Error("URL API YourOwnOneDrive à configurer.");const {data,error}=await sb.auth.getSession();if(error)throw error;return data.session}
+async function api(path,options={}){
+ const s=await session();if(!s)throw new Error("Connecte-toi d’abord à ton identité YourOwnOneDrive.");
+ const headers={...(options.headers||{}),Authorization:`Bearer ${s.access_token}`};
+ if(options.body && !(options.body instanceof FormData))headers["Content-Type"]="application/json";
+ const r=await fetch(API_BASE_URL+path,{...options,headers});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(data.detail||data.message||`Erreur API ${r.status}`);
+ return data;
+}
+async function refreshUI(){
+ if(!configured){message("Configuration à compléter : API_BASE_URL, SUPABASE_URL et SUPABASE_ANON_KEY.",true);return}
+ let s;
+ try{s=await session()}catch(e){message(e.message,true);return}
+ $("identity").textContent=s?`Connecté : ${s.user.email||s.user.id}`:"Non connecté";
+ $("signOut").classList.toggle("hidden",!s);
+ ["grant","revoke","connectOneDrive","refresh","disconnectOneDrive"].forEach(id=>$(id).disabled=!s);
+ if(!s){$("status").textContent="Connecte-toi pour consulter ton statut."; $("permission").textContent="Connexion requise.";return}
+ try{
+   const [apps,st]=await Promise.all([
+     api("/api/applications"),
+     api("/api/storage/status",{headers:{"X-App-ID":APP_ID}})
+   ]);
+   const granted=(apps.applications||[]).some(a=>a.app_id===APP_ID);
+   $("permission").textContent=granted
+     ?"Application enregistrée dans le catalogue. Le consentement individuel sera contrôlé lors des opérations."
+     :"Application non trouvée dans le catalogue YourOwnOneDrive.";
+   $("status").innerHTML=st.connected
+     ?`<span class="ok">Microsoft OneDrive connecté</span><br>Compte : ${escapeHtml(st.email||"Compte Microsoft")}<br>E-mail : ${escapeHtml(st.email||"non communiqué")}<br>Dossier applicatif : <strong>${escapeHtml(st.app_folder||st.app_path||st.root||("MyData/"+APP_ID))}</strong>`
+     :`<span class="err">Microsoft OneDrive non connecté</span><br>${escapeHtml(st.message||"Connecte ton compte Microsoft OneDrive.")}`;
+ }catch(e){$("status").textContent=e.message}
+}
+$("signIn").onclick=async()=>{try{if(!sb)throw Error("Configuration manquante.");const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)throw error;message("Connexion réussie.");await refreshUI()}catch(e){message(e.message,true)}};
+$("signUp").onclick=async()=>{try{if(!sb)throw Error("Configuration manquante.");const {data,error}=await sb.auth.signUp({email:$("email").value,password:$("password").value});if(error)throw error;message(data.session?"Compte créé et connecté.":"Compte créé. Vérifie ton e-mail si la confirmation est activée.");await refreshUI()}catch(e){message(e.message,true)}};
+$("signOut").onclick=async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;message("Déconnexion effectuée.");await refreshUI()}catch(e){message(e.message,true)}};
+$("grant").onclick=async()=>{try{await api("/api/applications/authorize",{method:"POST",body:JSON.stringify({app_id:APP_ID,can_read:true,can_write:true})});message("CloudHub est autorisé à lire et écrire dans son dossier Microsoft OneDrive.");await refreshUI()}catch(e){message(e.message,true)}};
+$("revoke").onclick=async()=>{if(!confirm("Révoquer l'accès de CloudHub ? Les fichiers resteront dans Microsoft OneDrive."))return;try{await api("/api/applications/revoke",{method:"POST",body:JSON.stringify({app_id:APP_ID})});message("Autorisation CloudHub révoquée. Les fichiers sont conservés.");$("status").textContent="Autorisation révoquée."; }catch(e){message(e.message,true)}};
+$("connectOneDrive").onclick=async()=>{try{const result=await api("/api/onedrive/connect?app_id="+encodeURIComponent(APP_ID),{headers:{"X-App-ID":APP_ID}});if(!result.url)throw Error("URL OAuth Microsoft OneDrive absente.");location.href=result.url}catch(e){message(e.message,true)}};
+$("refresh").onclick=async()=>{await refreshUI();message("Statut actualisé.")};
+$("disconnectOneDrive").onclick=async()=>{if(!confirm("Déconnecter Microsoft OneDrive de YourOwnOneDrive ? Les fichiers resteront dans ton espace Microsoft OneDrive."))return;try{await api("/api/onedrive/disconnect",{method:"POST"});message("Compte Microsoft OneDrive déconnecté. Aucun fichier n'a été supprimé.");await refreshUI()}catch(e){message(e.message,true)}};
+(async()=>{
+ const p=new URLSearchParams(location.search);
+ if(p.has("onedrive_connected"))message("Compte Microsoft OneDrive connecté avec succès.");
+ else if(p.has("onedrive_error"))message("La connexion Microsoft OneDrive a échoué ou a été annulée. Réessaie.",true);
+ if(p.has("onedrive_connected")||p.has("onedrive_error"))history.replaceState({},"",location.pathname);
+ await refreshUI();
+})();
+</script>
+</body></html>
