@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YourOwnStorage V1 — Explorateur multi-cloud</title>
+<title>YourOwnStorage V2 — Gestionnaire multi-cloud</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{font-family:Segoe UI,Arial,sans-serif;color:#202b3c;background:#f3f6fa}
@@ -60,9 +60,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .error{color:#b42318}
 .notice{padding:10px 16px;color:#667386;font-size:12px;background:#fbfcfe;border-top:1px solid #edf0f4}
 #dropbox-filePicker,#google-filePicker,#onedrive-filePicker{display:none}
+.advanced-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid #edf0f4;background:#fcfdff}
+.advanced-controls input,.advanced-controls select,.transfer-form input,.transfer-form select{padding:8px 9px;border:1px solid #d5deea;border-radius:7px;background:#fff;color:#34445a;font:13px Segoe UI,Arial;min-width:145px}
+.advanced-controls input{flex:1;min-width:150px}.selection-checkbox{width:16px;height:16px;accent-color:#245fa8;cursor:pointer}.transfer-form{padding:14px 16px;display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:9px;align-items:end}.transfer-form label{display:grid;gap:5px;font-size:12px;color:#637186;font-weight:600}.transfer-form button{height:36px;justify-content:center}.transfer-summary{padding:0 16px 12px;color:#637186;font-size:12px}.transfer-list{padding:0 16px 14px}.transfer-row{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(100px,.8fr) minmax(120px,1fr) 90px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #edf0f4;font-size:12px}.transfer-progress{height:7px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:5px}.transfer-progress>span{display:block;height:100%;background:#3985c8;width:0}.transfer-status{font-weight:700}.transfer-error{color:#b42318;grid-column:1/-1}.selection-count{font-size:12px;color:#667386}
 footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
 .auth-form{max-width:560px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.auth-form label{font-size:12px;color:#5d6b7d;font-weight:600;display:block;margin-bottom:5px}.auth-form input{width:100%;padding:10px;border:1px solid #d5deea;border-radius:7px;font:14px Segoe UI,Arial}.auth-form .wide{grid-column:1/-1}.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:16px}.provider-card{border:1px solid #e1e7ef;border-radius:10px;padding:13px;background:#fbfcfe}.provider-card strong{display:block;color:#2b405b;margin-bottom:5px}.provider-card p{font-size:12px;color:#718096;line-height:1.45;margin:0 0 9px}.provider-card .soon{font-size:11px;color:#8a641c;background:#fff5d9;border-radius:5px;padding:3px 6px;display:inline-block}.account-note,.admin-note{padding:16px 19px;color:#637186;font-size:13px;line-height:1.55}
-.quota-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:14px 16px}.quota-card{border:1px solid #e1e7ef;border-radius:10px;padding:12px;background:#fbfcfe}.quota-card strong{display:block;color:#2b405b;font-size:13px}.quota-values{font-size:12px;color:#657286;margin:6px 0}.quota-track{height:8px;background:#e8edf4;border-radius:99px;overflow:hidden}.quota-fill{height:100%;width:0;background:#3985c8;border-radius:99px}.quota-total{padding:0 16px 13px;color:#657286;font-size:12px}.dropzone{margin:12px 16px;padding:16px;border:2px dashed #b8c8dc;border-radius:10px;background:#f8fbff;text-align:center;color:#5e7189;font-size:13px;transition:.15s}.dropzone.dragover{border-color:#245fa8;background:#edf5ff;color:#194b88}.upload-progress{margin-top:7px;font-size:12px;color:#53657c}.upload-progress progress{width:min(360px,90%);height:10px;vertical-align:middle;margin-left:7px}#workspace[hidden]{display:none}@media(max-width:600px){.auth-form{grid-template-columns:1fr}.auth-form .wide{grid-column:auto}}
+.quota-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:14px 16px}.quota-card{border:1px solid #e1e7ef;border-radius:10px;padding:12px;background:#fbfcfe}.quota-card strong{display:block;color:#2b405b;font-size:13px}.quota-values{font-size:12px;color:#657286;margin:6px 0}.quota-track{height:8px;background:#e8edf4;border-radius:99px;overflow:hidden}.quota-fill{height:100%;width:0;background:#3985c8;border-radius:99px}.quota-total{padding:0 16px 13px;color:#657286;font-size:12px}.dropzone{margin:12px 16px;padding:16px;border:2px dashed #b8c8dc;border-radius:10px;background:#f8fbff;text-align:center;color:#5e7189;font-size:13px;transition:.15s}.dropzone.dragover{border-color:#245fa8;background:#edf5ff;color:#194b88}.upload-progress{margin-top:7px;font-size:12px;color:#53657c}.upload-progress progress{width:min(360px,90%);height:10px;vertical-align:middle;margin-left:7px}#workspace[hidden]{display:none}@media(max-width:600px){.auth-form{grid-template-columns:1fr}.auth-form .wide{grid-column:auto}.transfer-form{grid-template-columns:1fr 1fr}.transfer-row{grid-template-columns:1fr 1fr}.transfer-error{grid-column:1/-1}}
 @media(max-width:700px){
  body{padding:15px 9px}h1{font-size:23px}
  .identity{grid-template-columns:1fr;gap:13px}
@@ -77,8 +80,8 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
 <body>
 <main>
 <header>
-  <h1>YourOwnStorage <span class="app-id">V1</span></h1>
-  <p class="subtitle">Explorateur de fichiers multi-cloud — un compte YourOwnStorage, une application CloudHub, plusieurs stockages associés</p>
+  <h1>YourOwnStorage <span class="app-id">V2</span></h1>
+  <p class="subtitle">Gestionnaire multi-cloud — transferts inter-clouds, sélection multiple, recherche, tri et historique</p>
 </header>
 
 <section class="panel">
@@ -115,6 +118,19 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
     <div class="quota-card"><strong>Microsoft OneDrive</strong><div id="onedrive-quota" class="quota-values">En attente des données…</div><div class="quota-track"><div id="onedrive-quota-fill" class="quota-fill"></div></div></div>
   </div><div id="quota-total" class="quota-total">Total cumulé : calcul en attente.</div>
 </section>
+<section class="panel" id="transfer-manager">
+  <div class="section-heading"><div><h2>Gestionnaire de transferts inter-clouds</h2><p>Transfert côté serveur : les fichiers ne passent pas par ton ordinateur</p></div><button id="transfer-refresh" class="secondary" type="button">↻ Actualiser l'historique</button></div>
+  <div class="transfer-form">
+    <label>Stockage source<select id="transfer-source"><option value="dropbox">Dropbox</option><option value="google">Google Drive</option><option value="onedrive">Microsoft OneDrive</option></select></label>
+    <label>Stockage destination<select id="transfer-destination"><option value="google">Google Drive</option><option value="onedrive">Microsoft OneDrive</option><option value="dropbox">Dropbox</option></select></label>
+    <label>Dossier de destination<input id="transfer-folder" type="text" placeholder="Ex. Archives/2026"></label>
+    <button id="transfer-start" type="button">⇢ Transférer la sélection</button>
+  </div>
+  <div id="transfer-selection-summary" class="transfer-summary">Sélectionne des fichiers dans l'explorateur d'un fournisseur. Le dossier cible doit déjà exister ; les doublons sont refusés.</div>
+  <div id="transfer-message" class="notice" aria-live="polite">Le service de transfert doit être démarré localement sur le port 8001 ou déployé sur Render.</div>
+  <div class="section-heading"><div><h2>Historique des transferts</h2><p>État et progression des transferts de ton identité YourOwnStorage</p></div></div>
+  <div id="transfer-history" class="transfer-list"><div class="empty">Chargement de l'historique…</div></div>
+</section>
 <section class="panel" id="dropbox-panel">
   <div class="section-heading">
     <div><h2>3. Stockage associé — Dropbox</h2><p>Compte Dropbox associé à ton identité YourOwnStorage</p></div>
@@ -140,6 +156,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
       <input id="dropbox-filePicker" type="file" multiple>
       <span class="spacer"></span><span id="dropbox-itemCount" class="meta"></span>
     </div>
+    <div class="advanced-controls"><input id="dropbox-search" type="search" placeholder="Rechercher dans ce dossier…" aria-label="Rechercher dans dropbox"><select id="dropbox-sort" aria-label="Trier les fichiers"><option value="name_asc">Nom A → Z</option><option value="name_desc">Nom Z → A</option><option value="size_asc">Taille croissante</option><option value="size_desc">Taille décroissante</option><option value="type">Dossiers d'abord</option></select><span id="dropbox-selectionCount" class="selection-count">0 sélectionné</span></div>
     <div id="dropbox-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Déposer des fichiers pour les envoyer vers dropbox">Dépose ici un ou plusieurs fichiers depuis ton ordinateur — ou clique pour parcourir.<div id="dropbox-uploadProgress" class="upload-progress" aria-live="polite"></div></div>
     <div id="dropbox-breadcrumbs" class="pathbar" aria-label="Chemin Dropbox"></div>
     <div class="list-head"><span>Nom</span><span>Taille</span><span style="text-align:right">Actions</span></div>
@@ -173,6 +190,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
       <input id="google-filePicker" type="file" multiple>
       <span class="spacer"></span><span id="google-itemCount" class="meta"></span>
     </div>
+    <div class="advanced-controls"><input id="google-search" type="search" placeholder="Rechercher dans ce dossier…" aria-label="Rechercher dans google"><select id="google-sort" aria-label="Trier les fichiers"><option value="name_asc">Nom A → Z</option><option value="name_desc">Nom Z → A</option><option value="size_asc">Taille croissante</option><option value="size_desc">Taille décroissante</option><option value="type">Dossiers d'abord</option></select><span id="google-selectionCount" class="selection-count">0 sélectionné</span></div>
     <div id="google-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Déposer des fichiers pour les envoyer vers google">Dépose ici un ou plusieurs fichiers depuis ton ordinateur — ou clique pour parcourir.<div id="google-uploadProgress" class="upload-progress" aria-live="polite"></div></div>
     <div id="google-breadcrumbs" class="pathbar" aria-label="Chemin Google Drive"></div>
     <div class="list-head"><span>Nom</span><span>Taille</span><span style="text-align:right">Actions</span></div>
@@ -201,6 +219,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
     <div class="toolbar"><button id="onedrive-newFolder" type="button">＋ Nouveau dossier</button>
       <button id="onedrive-upload" type="button">↑ Ajouter un fichier</button><input id="onedrive-filePicker" type="file" multiple>
       <span class="spacer"></span><span id="onedrive-itemCount" class="meta"></span></div>
+    <div class="advanced-controls"><input id="onedrive-search" type="search" placeholder="Rechercher dans ce dossier…" aria-label="Rechercher dans onedrive"><select id="onedrive-sort" aria-label="Trier les fichiers"><option value="name_asc">Nom A → Z</option><option value="name_desc">Nom Z → A</option><option value="size_asc">Taille croissante</option><option value="size_desc">Taille décroissante</option><option value="type">Dossiers d'abord</option></select><span id="onedrive-selectionCount" class="selection-count">0 sélectionné</span></div>
     <div id="onedrive-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Déposer des fichiers pour les envoyer vers onedrive">Dépose ici un ou plusieurs fichiers depuis ton ordinateur — ou clique pour parcourir.<div id="onedrive-uploadProgress" class="upload-progress" aria-live="polite"></div></div>
     <div id="onedrive-breadcrumbs" class="pathbar" aria-label="Chemin OneDrive"></div>
     <div class="list-head"><span>Nom</span><span>Taille</span><span style="text-align:right">Actions</span></div>
@@ -210,7 +229,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
 </section>
 
 <section class="panel"><div class="section-heading"><div><h2>6. Autres fournisseurs de stockage</h2><p>Catalogue préparé pour de futurs connecteurs YourOwnStorage</p></div></div><div class="provider-grid"><div class="provider-card"><strong>Microsoft OneDrive</strong><p>Connecteur Microsoft Graph · MyData/cloudhub-test</p><span class="soon">Connecteur V1 — paramétrage disponible</span></div><div class="provider-card"><strong>Apple iCloud Drive</strong><p>Stockage personnel Apple</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Infomaniak kDrive</strong><p>Stockage cloud Infomaniak</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Proton Drive</strong><p>Stockage cloud chiffré Proton</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Drime</strong><p>Stockage et partage de fichiers</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Internxt</strong><p>Stockage cloud chiffré</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>MEGA</strong><p>Stockage et synchronisation cloud</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>pCloud</strong><p>Stockage cloud personnel</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Icedrive</strong><p>Stockage cloud personnel</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Sync.com</strong><p>Stockage cloud sécurisé</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Box</strong><p>Stockage et collaboration</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>NordLocker</strong><p>Stockage chiffré</p><span class="soon">À intégrer</span></div><div class="provider-card"><strong>Hivenet</strong><p>Stockage cloud distribué</p><span class="soon">À intégrer</span></div></div></section><section class="panel"><div class="section-heading"><div><h2>7. Administration YourOwnStorage</h2><p>Fonctionnalité à construire et à sécuriser côté serveur</p></div><span class="app-id">Administrateur</span></div><div class="admin-note">La future console permettra au propriétaire de gérer le catalogue des applications (CloudHub, GPX-HUB, etc.) et de consulter la liste des utilisateurs. Elle ne donnera aucun accès au contenu des espaces de stockage des utilisateurs. Aucun écran d'administration n'est activé tant que les rôles et contrôles d'accès serveur ne sont pas implémentés.</div></section><section class="panel"><div class="section-heading"><div><h2>8. Compte YourOwnStorage</h2><p>Déconnexion de la session et principes de conservation</p></div><button id="signOutButton" class="secondary" type="button">Se déconnecter</button></div><div class="account-note">La déconnexion ferme uniquement ta session YourOwnStorage. La suppression future d'un compte devra être réalisée par une procédure serveur dédiée et ne devra jamais supprimer les fichiers distants. Cette suppression n'est pas encore disponible.</div></section></div>
-<footer>YourOwnStorage · Identité commune · Application CloudHub · Stockages indépendants</footer>
+<footer>YourOwnStorage V2 · Identité commune · Transferts inter-clouds · Stockages indépendants</footer>
 </main>
 
 <script>
@@ -220,6 +239,8 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
 const SUPABASE_URL = "https://rvymcbltpinppmtpvfvc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6imw3lU5bW4NlZ7rOzRlhQ_SK3FHBWO";
 const APP_ID = "cloudhub-test";
+// En production, remplacer cette URL locale par l'URL Render du service YourOwnStorageTransfer.
+const TRANSFER_API_URL = window.YOS_TRANSFER_API_URL || "http://localhost:8001";
 const configured = [SUPABASE_URL,SUPABASE_ANON_KEY].every(v => v && !v.includes("VOTRE-"));
 const supabaseClient = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const $ = id => document.getElementById(id);
@@ -229,21 +250,23 @@ const providers = {
     label:"Dropbox",
     api:"https://yourowndropbox.onrender.com",
     settings:"dropbox_parametrage.html",
-    path:""
+    path:"", search:"", sort:"name_asc", entries:[]
   },
   google: {
     label:"Google Drive",
     api:"https://yourowngoogledrive.onrender.com",
     settings:"googledrive_parametrage.html",
-    path:""
+    path:"", search:"", sort:"name_asc", entries:[]
   },
   onedrive: {
     label:"Microsoft OneDrive",
     api:"https://yourownonedrive.onrender.com",
     settings:"",
-    path:""
+    path:"", search:"", sort:"name_asc", entries:[]
   }
 };
+const selectedFiles = {dropbox:new Set(),google:new Set(),onedrive:new Set()};
+let hasActiveTransfers = false;
 
 async function getSession(){
   if(!configured) throw new Error("La configuration Supabase publique est incomplète.");
@@ -304,33 +327,53 @@ function renderBreadcrumbs(key){
   });
 }
 
+function selectionChanged(key,focusSource=false){
+  const count=selectedFiles[key].size;
+  $(key+"-selectionCount").textContent=count+" sélectionné"+(count>1?"s":"");
+  if(focusSource)$("transfer-source").value=key;
+  $("transfer-selection-summary").textContent=count+" fichier(s) sélectionné(s) dans "+providers[key].label+". Les dossiers ne sont pas inclus dans les transferts V2.";
+}
+
 function renderEntries(key,entries){
   const list=$(key+"-fileList");list.replaceChildren();
-  const sorted=[...(entries||[])].sort((a,b)=>{
+  const provider=providers[key],query=(provider.search||"").trim().toLocaleLowerCase("fr");
+  let sorted=[...(entries||[])].filter(entry=>!query||String(entry.name||"").toLocaleLowerCase("fr").includes(query));
+  sorted.sort((a,b)=>{
     const af=a.type==="folder"?0:1,bf=b.type==="folder"?0:1;
+    if(provider.sort==="name_desc")return String(b.name||"").localeCompare(String(a.name||""),"fr",{sensitivity:"base"});
+    if(provider.sort==="size_asc")return af-bf||Number(a.size||0)-Number(b.size||0);
+    if(provider.sort==="size_desc")return af-bf||Number(b.size||0)-Number(a.size||0);
+    if(provider.sort==="type")return af-bf||String(a.name||"").localeCompare(String(b.name||""),"fr",{sensitivity:"base"});
     return af-bf||String(a.name||"").localeCompare(String(b.name||""),"fr",{sensitivity:"base"});
   });
-  $(key+"-itemCount").textContent=sorted.length+" élément"+(sorted.length>1?"s":"");
-  if(!sorted.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Ce dossier est vide.";list.append(empty);return;}
+  $(key+"-itemCount").textContent=sorted.length+" élément"+(sorted.length>1?"s":"")+(query?" trouvé(s)":"");
+  if(!sorted.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=query?"Aucun résultat pour cette recherche.":"Ce dossier est vide.";list.append(empty);selectionChanged(key);return;}
   sorted.forEach(entry=>{
     const isFolder=entry.type==="folder",row=document.createElement("div");row.className="file-row";
     const nameCell=document.createElement("div");nameCell.className="name-cell";
+    const fullPath=joinPath(provider.path,entry.name||"");
+    if(!isFolder){
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.className="selection-checkbox";checkbox.checked=selectedFiles[key].has(fullPath);checkbox.setAttribute("aria-label","Sélectionner "+(entry.name||"fichier"));
+      checkbox.onchange=()=>{if(checkbox.checked)selectedFiles[key].add(fullPath);else selectedFiles[key].delete(fullPath);selectionChanged(key,true);};
+      nameCell.append(checkbox);
+    }
     const icon=document.createElement("span");icon.className="file-icon";icon.textContent=isFolder?"📁":"📄";
     const name=document.createElement("button");name.className="item-name"+(isFolder?" folder":"");
     name.textContent=entry.name||"(sans nom)";
-    if(isFolder)name.onclick=()=>loadFolder(key,joinPath(providers[key].path,entry.name));
+    if(isFolder)name.onclick=()=>loadFolder(key,fullPath);
     nameCell.append(icon,name);
     const size=document.createElement("div");size.className="meta";size.textContent=isFolder?"—":formatSize(entry.size);
     const actions=document.createElement("div");actions.className="actions";
     if(!isFolder){
       const download=document.createElement("button");download.className="icon-btn";download.type="button";download.textContent="↓ Télécharger";
-      download.onclick=()=>downloadFile(key,joinPath(providers[key].path,entry.name));
+      download.onclick=()=>downloadFile(key,fullPath);
       const remove=document.createElement("button");remove.className="icon-btn danger";remove.type="button";remove.textContent="Supprimer";
-      remove.onclick=()=>deleteFile(key,joinPath(providers[key].path,entry.name));
+      remove.onclick=()=>deleteFile(key,fullPath);
       actions.append(download,remove);
     }
     row.append(nameCell,size,actions);list.append(row);
   });
+  selectionChanged(key);
 }
 
 async function loadFolder(key,path=providers[key].path){
@@ -340,8 +383,10 @@ async function loadFolder(key,path=providers[key].path){
   try{
     const response=await apiCall(providers[key],"/api/storage/files?path="+encodeURIComponent(path));
     const data=await response.json();
-    renderEntries(key,data.entries||[]);
+    providers[key].entries=data.entries||[];
+    renderEntries(key,providers[key].entries);
   }catch(error){
+    providers[key].entries=[];
     $(key+"-fileList").replaceChildren();
     const message=document.createElement("div");message.className="error";message.textContent="Impossible de lire ce dossier : "+error.message;
     $(key+"-fileList").append(message);
@@ -482,13 +527,66 @@ async function deleteFile(key,path){
   }catch(error){alert("Suppression impossible : "+error.message);}
 }
 
+function transferProviderLabel(key){return providers[key]?.label||key;}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));}
+function transferDate(value){if(!value)return "—";const date=new Date(value);return Number.isNaN(date.getTime())?"—":date.toLocaleString("fr-FR");}
+
+async function startSelectedTransfers(){
+  const source=$("transfer-source").value,destination=$("transfer-destination").value;
+  const paths=Array.from(selectedFiles[source]||[]);
+  const folder=$("transfer-folder").value.trim().replace(/^\/+|\/+$/g,"");
+  if(!paths.length){alert("Sélectionne au moins un fichier dans l'espace source.");return;}
+  if(source===destination){alert("La source et la destination doivent être différentes.");return;}
+  if(!confirm("Transférer "+paths.length+" fichier(s) de "+transferProviderLabel(source)+" vers "+transferProviderLabel(destination)+" ?"))return;
+  const button=$("transfer-start");button.disabled=true;$("transfer-message").textContent="Préparation des transferts…";
+  try{
+    const session=await getSession();if(!session)throw new Error("SESSION_REQUIRED");
+    const response=await fetch(TRANSFER_API_URL+"/api/transfers",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({app_id:APP_ID,source_provider:source,destination_provider:destination,source_paths:paths,destination_folder:folder})});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||data.message||("Erreur du service de transfert "+response.status));
+    selectedFiles[source].clear();selectionChanged(source);
+    $("transfer-message").textContent=(data.transfers||[]).length+" transfert(s) ajouté(s) à la file. Le traitement continue côté serveur.";
+    await refreshTransferHistory();
+    await loadFolder(source,providers[source].path);
+  }catch(error){$("transfer-message").textContent="Impossible de lancer le transfert : "+error.message;alert("Transfert impossible : "+error.message);}
+  finally{button.disabled=false;}
+}
+
+async function refreshTransferHistory(){
+  const list=$("transfer-history");
+  try{
+    const session=await getSession();if(!session){list.innerHTML='<div class="empty">Connecte-toi pour consulter ton historique.</div>';return;}
+    const response=await fetch(TRANSFER_API_URL+"/api/transfers?limit=50",{headers:{Authorization:"Bearer "+session.access_token}});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||("Erreur API "+response.status));
+    const rows=data.transfers||[];hasActiveTransfers=rows.some(item=>item.status==="queued"||item.status==="running");list.replaceChildren();
+    if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Aucun transfert pour le moment.";list.append(empty);return;}
+    rows.forEach(item=>{
+      const row=document.createElement("div");row.className="transfer-row";
+      const name=document.createElement("div");name.innerHTML="<strong>"+escapeHtml(item.file_name||"Fichier")+"</strong><div class=\"meta\">"+escapeHtml(item.file_size==null?"Taille inconnue":formatSize(Number(item.file_size)))+" · "+escapeHtml(transferDate(item.created_at))+"</div>";
+      const route=document.createElement("div");route.textContent=transferProviderLabel(item.source_provider)+" → "+transferProviderLabel(item.destination_provider);
+      const progress=document.createElement("div");const status=document.createElement("div");status.className="transfer-status";status.textContent=({queued:"En attente",running:"En cours",completed:"Terminé",failed:"Échec"})[item.status]||item.status;
+      const track=document.createElement("div");track.className="transfer-progress";const fill=document.createElement("span");fill.style.width=Math.max(0,Math.min(100,Number(item.progress||0)))+"%";track.append(fill);progress.append(status,track);
+      const percent=document.createElement("div");percent.className="meta";percent.textContent=(item.progress??0)+" %";
+      row.append(name,route,progress,percent);
+      if(item.error_message){const error=document.createElement("div");error.className="transfer-error";error.textContent=item.error_message;row.append(error);}
+      list.append(row);
+    });
+  }catch(error){hasActiveTransfers=false;list.innerHTML='<div class="error">Historique indisponible : '+escapeHtml(error.message)+'. Vérifie que le service YourOwnStorageTransfer est démarré et que son URL est configurée.</div>';}
+}
+
 async function refreshIdentity(){ $("identityRefresh").disabled=true;try{const session=await getSession();if(!session){$("identityTitle").textContent="Non connecté";$("identityDetails").textContent="Crée ton identité ou connecte-toi pour continuer.";$("identityGate").hidden=false;$("workspace").hidden=true;return false;}
   $("identityTitle").textContent="Connecté";$("identityDetails").textContent="Utilisateur : "+(session.user.email||session.user.id);$("identityGate").hidden=true;$("workspace").hidden=false;return true;
  }catch(error){$("identityTitle").textContent="Vérification impossible";$("identityDetails").textContent=error.message;$("identityGate").hidden=false;$("workspace").hidden=true;return false;}finally{$("identityRefresh").disabled=false;}}
-async function refreshAll(){if(await refreshIdentity())await Promise.all([refreshProvider("dropbox"),refreshProvider("google"),refreshProvider("onedrive")]);}
+async function refreshAll(){if(await refreshIdentity()){await Promise.all([refreshProvider("dropbox"),refreshProvider("google"),refreshProvider("onedrive")]);await refreshTransferHistory();}}
 async function authenticate(mode){const email=$("authEmail").value.trim(),password=$("authPassword").value;$("authMessage").textContent="";if(!email||!password){$("authMessage").textContent="Renseigne ton adresse e-mail et ton mot de passe.";return;}
   $("signInButton").disabled=true;$("signUpButton").disabled=true;try{const result=mode==="signup"?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==="signup"&&!result.data.session){$("authMessage").textContent="Compte créé. Vérifie ta boîte e-mail si une confirmation est demandée, puis connecte-toi.";return;}$("authMessage").textContent="Identité connectée.";await refreshAll();}catch(error){$("authMessage").textContent=error.message||"Authentification impossible.";}finally{$("signInButton").disabled=false;$("signUpButton").disabled=false;}}
-$("identityRefresh").addEventListener("click",refreshAll);$("signInButton").addEventListener("click",()=>authenticate("signin"));$("signUpButton").addEventListener("click",()=>authenticate("signup"));
+$("identityRefresh").addEventListener("click",refreshAll);
+$("transfer-start").addEventListener("click",startSelectedTransfers);
+$("transfer-refresh").addEventListener("click",refreshTransferHistory);
+$("transfer-source").addEventListener("change",()=>selectionChanged($("transfer-source").value));
+for(const key of Object.keys(providers)){
+  $(key+"-search").addEventListener("input",event=>{providers[key].search=event.target.value;renderEntries(key,providers[key].entries);});
+  $(key+"-sort").addEventListener("change",event=>{providers[key].sort=event.target.value;renderEntries(key,providers[key].entries);});
+}$("signInButton").addEventListener("click",()=>authenticate("signin"));$("signUpButton").addEventListener("click",()=>authenticate("signup"));
 $("signOutButton").addEventListener("click",async()=>{if(!confirm("Te déconnecter de YourOwnStorage ?"))return;const {error}=await supabaseClient.auth.signOut();if(error)alert(error.message);await refreshAll();});
 $("dropbox-refresh").addEventListener("click",()=>refreshProvider("dropbox"));$("google-refresh").addEventListener("click",()=>refreshProvider("google"));$("onedrive-refresh").addEventListener("click",()=>refreshProvider("onedrive"));$("dropbox-newFolder").addEventListener("click",()=>createFolder("dropbox"));$("google-newFolder").addEventListener("click",()=>createFolder("google"));$("onedrive-newFolder").addEventListener("click",()=>createFolder("onedrive"));
 $("dropbox-upload").addEventListener("click",()=>$("dropbox-filePicker").click());$("google-upload").addEventListener("click",()=>$("google-filePicker").click());$("onedrive-upload").addEventListener("click",()=>$("onedrive-filePicker").click());$("dropbox-filePicker").addEventListener("change",e=>uploadSelectedFile("dropbox",e.target.files));$("google-filePicker").addEventListener("change",e=>uploadSelectedFile("google",e.target.files));$("onedrive-filePicker").addEventListener("change",e=>uploadSelectedFile("onedrive",e.target.files));
