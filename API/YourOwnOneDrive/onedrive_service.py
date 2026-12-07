@@ -192,11 +192,17 @@ def get_account_status(user_id, app_id):
     row = database.get_connection(user_id)
     if not row:
         return {"connected": False, "app_id": app_id, "root": ONEDRIVE_ROOT_NAME}
-    drive = _request(user_id, "GET", "/me/drive?$select=id,driveType,webUrl").json()
+    drive = _request(user_id, "GET", "/me/drive?$select=id,driveType,webUrl,quota").json()
     folder = get_app_root(user_id, app_id)
+    raw_quota = drive.get("quota") or {}
+    total, used = raw_quota.get("total"), raw_quota.get("used")
+    quota = None
+    if total is not None and used is not None:
+        total, used = int(total), int(used)
+        quota = {"total": total, "used": used, "available": max(0, total - used)}
     return {"connected": True, "email": row.get("email"), "display_name": row.get("display_name"),
         "app_id": app_id, "root": ONEDRIVE_ROOT_NAME, "app_folder": folder.get("name"),
-        "drive_type": drive.get("driveType"), "connected_at": row.get("updated_at")}
+        "drive_type": drive.get("driveType"), "connected_at": row.get("updated_at"), "quota": quota}
 
 
 def clear_access_token_cache(user_id):

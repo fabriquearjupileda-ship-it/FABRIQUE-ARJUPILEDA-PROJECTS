@@ -160,6 +160,18 @@ def get_account_status(user_id: str, app_id: str):
         root = _app_root(dbx, app_id)
     except (ApiError, AuthError) as exc:
         raise ValueError("Impossible de vérifier le compte Dropbox") from exc
+    quota = None
+    try:
+        usage = dbx.users_get_space_usage()
+        allocation = usage.allocation.get_allocated() if hasattr(usage.allocation, "get_allocated") else usage.allocation
+        total = getattr(allocation, "allocated", None)
+        used = getattr(usage, "used", None)
+        if total is not None and used is not None:
+            quota = {"total": int(total), "used": int(used), "available": max(0, int(total) - int(used))}
+    except Exception as exc:
+        # Le quota est facultatif : une indisponibilité ne doit pas bloquer l'explorateur.
+        import logging
+        logging.getLogger(__name__).warning("Quota Dropbox indisponible: %s", exc)
     return {
         "connected": True,
         "email": connection.get("email") or account.email,
@@ -170,4 +182,5 @@ def get_account_status(user_id: str, app_id: str):
         "app_folder": app_id,
         "app_path": root,
         "connected_at": connection.get("updated_at"),
+        "quota": quota,
     }

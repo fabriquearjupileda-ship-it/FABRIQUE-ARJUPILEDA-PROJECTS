@@ -204,6 +204,18 @@ def get_account_status(user_id: str, app_id: str):
         return {"connected": False, "app_id": app_id, "root": GOOGLE_DRIVE_ROOT_NAME}
     drive = get_drive(user_id)
     folder = find_app_root(drive, app_id)
+    quota = None
+    try:
+        about = drive.about().get(fields="storageQuota(user,limit,usage,usageInDrive,usageInDriveTrash)").execute()
+        storage = about.get("storageQuota") or {}
+        total = storage.get("limit")
+        used = storage.get("usage")
+        if total is not None and used is not None:
+            total, used = int(total), int(used)
+            quota = {"total": total, "used": used, "available": max(0, total - used)}
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).warning("Quota Google Drive indisponible: %s", exc)
     return {
         "connected": True,
         "email": connection.get("email"),
@@ -212,4 +224,5 @@ def get_account_status(user_id: str, app_id: str):
         "root": GOOGLE_DRIVE_ROOT_NAME,
         "app_folder": folder.get("name") if folder else None,
         "connected_at": connection.get("updated_at"),
+        "quota": quota,
     }
