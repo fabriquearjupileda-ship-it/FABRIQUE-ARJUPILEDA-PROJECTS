@@ -18,7 +18,7 @@ DROPBOX_FERNET_KEY = os.getenv("DROPBOX_FERNET_KEY", "")
 
 FRONTEND_SETTINGS_URL = os.getenv(
     "FRONTEND_SETTINGS_URL",
-    "http://localhost:8000/Projet08-CloudHub/dropbox_parametrage.html",
+    "http://localhost:8000/Projet08-CloudHub/YourOwnStorage_explorateur.html",
 )
 FRONTEND_TEST_URL = os.getenv(
     "FRONTEND_TEST_URL",

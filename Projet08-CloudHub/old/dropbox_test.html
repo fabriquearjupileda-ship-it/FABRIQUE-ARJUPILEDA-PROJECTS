@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YourOwnDropbox — Tests fonctionnels</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#f2f5f8;padding:25px;margin:0;color:#253247}
+main{max-width:950px;margin:auto;padding:25px;background:white;border-radius:10px}
+h1{color:#1267c5}input{padding:10px;margin:6px;max-width:95%;box-sizing:border-box;border:1px solid #cbd2dc;border-radius:6px}
+button{padding:10px 15px;margin:5px;background:#1267c5;color:white;border:0;border-radius:5px;cursor:pointer}
+button.secondary{background:#657386}button.danger{background:#a83232}button:disabled{opacity:.55;cursor:not-allowed}
+pre,.status{background:#eef3f8;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
+.status{margin:15px 0}a{color:#1267c5}.note{color:#657386;font-size:.92em}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}hr{border:0;border-top:1px solid #e3e7ed;margin:22px 0}
+</style>
+</head>
+<body><main>
+<h1>Tests fonctionnels YourOwnDropbox</h1>
+<p><a href="dropbox_parametrage.html">← Retour au paramétrage YourOwnDropbox</a></p>
+<div id="identity" class="status">Vérification de l'identité…</div>
+
+<h2>1. Vérifier la connexion Dropbox</h2>
+<button onclick="checkStatus()">Vérifier</button>
+<div id="dropboxStatus" class="status">Statut Dropbox non vérifié.</div>
+<hr>
+
+<h2>2. Explorer les dossiers</h2>
+<p class="note">Le chemin est relatif au dossier de l'application. Laisser vide pour afficher son contenu.</p>
+<div class="row"><input id="folderPath" value="" placeholder="Exemple : voyages/2026"><button onclick="listFiles()">Lister</button></div>
+<div id="listing" class="status">Aucun dossier listé.</div>
+<hr>
+
+<h2>3. Créer un dossier</h2>
+<div class="row"><input id="newFolder" placeholder="Exemple : tests ou voyages/2026"><button onclick="createFolder()">Créer</button></div>
+<hr>
+
+<h2>4. Envoyer un fichier</h2>
+<div class="row"><input id="uploadFile" type="file"><input id="uploadPath" value="tests/test-yourowndropbox.txt" placeholder="Chemin relatif de destination"><button onclick="uploadFile()">Envoyer</button></div>
+<hr>
+
+<h2>5. Télécharger un fichier</h2>
+<div class="row"><input id="downloadPath" value="tests/test-yourowndropbox.txt" placeholder="Chemin relatif du fichier"><button onclick="downloadFile()">Télécharger</button></div>
+<hr>
+
+<h2>6. Supprimer un fichier</h2>
+<div class="row"><input id="deletePath" value="tests/test-yourowndropbox.txt" placeholder="Chemin relatif du fichier"><button class="danger" onclick="deleteFile()">Supprimer</button></div>
+<hr>
+
+<h2>Résultat des opérations</h2>
+<pre id="result">En attente d'une opération.</pre>
+<p class="note">Les opérations sont limitées au dossier <strong>MyData/cloudhub-test/</strong> dans le compte Dropbox personnel connecté. Les chemins saisis sont relatifs à ce dossier. Ne saisis pas <code>/MyData</code> dans les champs.</p>
+</main>
+<script>
+// Valeurs publiques uniquement. Aucun secret serveur ou Dropbox dans le navigateur.
+const API_BASE_URL = "https://yourowndropbox.onrender.com";
+const SUPABASE_URL = "https://rvymcbltpinppmtpvfvc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_6imw3lU5bW4NlZ7rOzRlhQ_SK3FHBWO";
+const APP_ID = "cloudhub-test";
+const configured = ![API_BASE_URL,SUPABASE_URL,SUPABASE_ANON_KEY].some(v=>v.includes("VOTRE-"));
+const supabaseClient = configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const $=id=>document.getElementById(id);
+function show(value){$("result").textContent=typeof value==="string"?value:JSON.stringify(value,null,2)}
+async function getSession(){
+ if(!configured)throw new Error("Configurer API_BASE_URL, SUPABASE_URL et SUPABASE_ANON_KEY dans cette page.");
+ const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
+ if(!data.session)throw new Error("Aucune session. Connecte-toi dans la page de paramétrage YourOwnDropbox.");
+ return data.session;
+}
+async function apiCall(path,options={}){
+ const s=await getSession();
+ const headers={...(options.headers||{}),Authorization:"Bearer "+s.access_token,"X-App-ID":APP_ID};
+ if(options.body&&!(options.body instanceof FormData))headers["Content-Type"]="application/json";
+ const response=await fetch(API_BASE_URL+path,{...options,headers});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.detail||data.message||response.statusText||"Erreur API");
+ return {response,data};
+}
+async function refreshIdentity(){try{const s=await getSession();$("identity").textContent="Identité connectée : "+(s.user.email||s.user.id)}catch(e){$("identity").textContent="Non connecté : "+e.message}}
+async function checkStatus(){
+ try{const {data}=await apiCall("/api/storage/status");$("dropboxStatus").textContent=data.connected
+ ?"Dropbox connecté\nCompte : "+(data.display_name||"non communiqué")+"\nE-mail : "+(data.email||"non communiqué")+"\nDossier : "+(data.app_path||("MyData/"+APP_ID))
+ :"Dropbox non connecté.\n"+(data.message||"");show(data)}
+ catch(e){$("dropboxStatus").textContent="Erreur : "+e.message;show("Erreur : "+e.message)}
+}
+async function listFiles(){
+ try{const path=$("folderPath").value.trim();const {data}=await apiCall("/api/storage/files?path="+encodeURIComponent(path));
+ $("listing").textContent=(data.entries||[]).length?data.entries.map(x=>`${x.type==="folder"?"📁":"📄"} ${x.name}${x.type==="file"&&x.size!=null?" ("+x.size+" octets)":""}`).join("\n"):"Dossier vide.";
+ show(data)}
+ catch(e){$("listing").textContent="Erreur : "+e.message;show("Erreur : "+e.message)}
+}
+async function createFolder(){
+ try{const path=$("newFolder").value.trim();if(!path)throw Error("Nom de dossier obligatoire.");
+ const {data}=await apiCall("/api/storage/folder",{method:"POST",body:JSON.stringify({path})});show(data);await listFiles()}
+ catch(e){show("Erreur : "+e.message)}
+}
+async function uploadFile(){
+ try{const file=$("uploadFile").files[0];if(!file)throw Error("Sélectionner un fichier.");
+ const path=$("uploadPath").value.trim();if(!path)throw Error("Chemin de destination obligatoire.");
+ const form=new FormData();form.append("file",file,file.name);
+ const {data}=await apiCall("/api/storage/upload?path="+encodeURIComponent(path),{method:"POST",body:form});show(data);await listFiles()}
+ catch(e){show("Erreur : "+e.message)}
+}
+async function downloadFile(){
+ try{const path=$("downloadPath").value.trim();if(!path)throw Error("Chemin du fichier obligatoire.");
+ const {response}=await apiCall("/api/storage/download?path="+encodeURIComponent(path));
+ const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.createElement("a");
+ link.href=url;link.download=path.split("/").pop()||"download";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ show("Téléchargement terminé : "+path)}
+ catch(e){show("Erreur : "+e.message)}
+}
+async function deleteFile(){
+ const path=$("deletePath").value.trim();if(!path){show("Erreur : chemin obligatoire.");return}
+ if(!confirm("Confirmer la suppression de "+path+" dans ton Dropbox ?"))return;
+ try{const {data}=await apiCall("/api/storage/file?path="+encodeURIComponent(path),{method:"DELETE"});show(data);await listFiles()}
+ catch(e){show("Erreur : "+e.message)}
+}
+refreshIdentity();
+if(!configured)show("Configuration à compléter dans le code de cette page.");
+</script></body></html>
