@@ -267,6 +267,8 @@ const providers = {
 };
 const selectedFiles = {dropbox:new Set(),google:new Set(),onedrive:new Set()};
 let hasActiveTransfers = false;
+let transferPollTimer = null;
+const knownTransferStatuses = new Map();
 
 async function getSession(){
   if(!configured) throw new Error("La configuration Supabase publique est incomplète.");
@@ -557,7 +559,18 @@ async function refreshTransferHistory(){
     const session=await getSession();if(!session){list.innerHTML='<div class="empty">Connecte-toi pour consulter ton historique.</div>';return;}
     const response=await fetch(TRANSFER_API_URL+"/api/transfers?limit=50",{headers:{Authorization:"Bearer "+session.access_token}});
     const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||("Erreur API "+response.status));
-    const rows=data.transfers||[];hasActiveTransfers=rows.some(item=>item.status==="queued"||item.status==="running");list.replaceChildren();
+    const rows=data.transfers||[];
+    hasActiveTransfers=rows.some(item=>item.status==="queued"||item.status==="running");
+    // Lorsqu'un transfert vient de se terminer, recharge le dossier de destination concerné.
+    for(const item of rows){
+      const previous=knownTransferStatuses.get(item.id);
+      if(previous!=="completed" && item.status==="completed"){
+        const folder=(item.destination_path||"").split("/").slice(0,-1).join("/");
+        if(providers[item.destination_provider]) await loadFolder(item.destination_provider,folder);
+      }
+      knownTransferStatuses.set(item.id,item.status);
+    }
+    list.replaceChildren();
     if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Aucun transfert pour le moment.";list.append(empty);return;}
     rows.forEach(item=>{
       const row=document.createElement("div");row.className="transfer-row";
@@ -566,11 +579,18 @@ async function refreshTransferHistory(){
       const progress=document.createElement("div");const status=document.createElement("div");status.className="transfer-status";status.textContent=({queued:"En attente",running:"En cours",completed:"Terminé",failed:"Échec"})[item.status]||item.status;
       const track=document.createElement("div");track.className="transfer-progress";const fill=document.createElement("span");fill.style.width=Math.max(0,Math.min(100,Number(item.progress||0)))+"%";track.append(fill);progress.append(status,track);
       const percent=document.createElement("div");percent.className="meta";percent.textContent=(item.progress??0)+" %";
-      row.append(name,route,progress,percent);
+      const detail=document.createElement("div");detail.className="meta";
+      const transferred=Number(item.bytes_transferred||0);
+      detail.textContent=(item.stage||status.textContent)+(transferred?" · "+formatSize(transferred)+" traités":"");
+      row.append(name,route,progress,percent,detail);
       if(item.error_message){const error=document.createElement("div");error.className="transfer-error";error.textContent=item.error_message;row.append(error);}
       list.append(row);
     });
   }catch(error){hasActiveTransfers=false;list.innerHTML='<div class="error">Historique indisponible : '+escapeHtml(error.message)+'. Vérifie que le service YourOwnStorageTransfer est démarré et que son URL est configurée.</div>';}
+  finally{
+    if(transferPollTimer){clearTimeout(transferPollTimer);transferPollTimer=null;}
+    if(hasActiveTransfers){transferPollTimer=setTimeout(async()=>{await refreshTransferHistory();},3000);}
+  }
 }
 
 async function refreshIdentity(){ $("identityRefresh").disabled=true;try{const session=await getSession();if(!session){$("identityTitle").textContent="Non connecté";$("identityDetails").textContent="Crée ton identité ou connecte-toi pour continuer.";$("identityGate").hidden=false;$("workspace").hidden=true;return false;}

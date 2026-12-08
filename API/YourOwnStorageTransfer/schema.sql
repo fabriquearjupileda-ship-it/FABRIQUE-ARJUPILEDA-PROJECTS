@@ -22,6 +22,11 @@ create table if not exists public.yourownstorage_transfers (
     constraint different_transfer_providers check (source_provider <> destination_provider)
 );
 
+-- Colonnes de suivi détaillé (compatibles avec une table V2 déjà créée).
+alter table public.yourownstorage_transfers
+    add column if not exists stage text not null default 'En attente',
+    add column if not exists bytes_transferred bigint not null default 0;
+
 create index if not exists yourownstorage_transfers_user_created_idx
     on public.yourownstorage_transfers (user_id, created_at desc);
 

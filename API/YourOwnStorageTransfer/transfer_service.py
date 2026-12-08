@@ -2,6 +2,7 @@ import logging
 import os
 import tempfile
 import secrets
+import time
 from datetime import datetime, timezone
 
 import requests
@@ -78,8 +79,46 @@ def _update(transfer_id, user_id, **values):
     database.update_transfer(transfer_id, user_id, values)
 
 
-def _set_progress(transfer_id, user_id, progress):
-    _update(transfer_id, user_id, progress=max(0, min(99, int(progress))))
+def _set_progress(transfer_id, user_id, progress, *, stage=None, bytes_transferred=None):
+    values = {"progress": max(0, min(99, int(progress)))}
+    if stage is not None:
+        values["stage"] = stage
+    if bytes_transferred is not None:
+        values["bytes_transferred"] = int(bytes_transferred)
+    _update(transfer_id, user_id, **values)
+
+
+def _verify_destination(destination_provider, destination_path, filename, expected_size, headers):
+    """Confirme la présence du fichier dans le dossier cible avant de déclarer le succès."""
+    folder = destination_path.rsplit("/", 1)[0] if "/" in destination_path else ""
+    url = PROVIDER_APIS[destination_provider] + "/api/storage/files"
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = requests.get(
+                url, params={"path": folder}, headers=headers,
+                timeout=(HTTP_CONNECT_TIMEOUT, HTTP_READ_TIMEOUT),
+            )
+            if not response.ok:
+                raise RuntimeError(f"Vérification de destination refusée ({response.status_code})")
+            entries = response.json().get("entries", [])
+            match = next((item for item in entries
+                          if item.get("type") == "file"
+                          and str(item.get("name", "")).casefold() == filename.casefold()), None)
+            if match is not None:
+                actual_size = match.get("size")
+                if actual_size is not None and int(actual_size) != int(expected_size):
+                    raise RuntimeError(
+                        f"Le fichier existe à destination mais sa taille est différente "
+                        f"({actual_size} octets au lieu de {expected_size})."
+                    )
+                return match
+            last_error = RuntimeError("Le fichier envoyé n'apparaît pas encore dans le dossier de destination")
+        except Exception as exc:
+            last_error = exc
+        if attempt < 2:
+            time.sleep(1.5)
+    raise RuntimeError(f"Écriture envoyée mais présence à destination non confirmée : {last_error}")
 
 
 def execute_transfer(
@@ -101,9 +140,10 @@ def execute_transfer(
     temp = None
 
     try:
-        _update(transfer_id, user_id, status="running", progress=1, started_at=started, error_message=None)
+        _update(transfer_id, user_id, status="running", progress=1, stage="Vérification de la destination",
+                bytes_transferred=0, started_at=started, error_message=None)
 
-        # Vérification préalable : V2 refuse les doublons afin d'éviter tout écrasement silencieux.
+        # Refuse les doublons afin d'éviter tout écrasement silencieux.
         destination_folder = destination_path.rsplit("/", 1)[0] if "/" in destination_path else ""
         folder_check = requests.get(
             PROVIDER_APIS[destination_provider] + "/api/storage/files",
@@ -138,11 +178,12 @@ def execute_transfer(
                 raise RuntimeError(
                     f"Fichier trop volumineux ({total} octets). Limite V2 : {MAX_TRANSFER_SIZE} octets."
                 )
-            _update(transfer_id, user_id, file_size=total)
+            _update(transfer_id, user_id, file_size=total, stage="Téléchargement depuis la source")
 
-            # Tampon temporaire serveur : évite le passage par le PC et permet un multipart lisible.
+            # Tampon temporaire serveur : le contenu ne passe jamais par le navigateur.
             temp = tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode="w+b")
             copied = 0
+            last_saved = 0
             for chunk in source_response.iter_content(chunk_size=1024 * 1024):
                 if not chunk:
                     continue
@@ -150,18 +191,32 @@ def execute_transfer(
                 if copied > MAX_TRANSFER_SIZE:
                     raise RuntimeError(f"Fichier supérieur à la limite V2 de {MAX_TRANSFER_SIZE} octets.")
                 temp.write(chunk)
-                if total:
-                    _set_progress(transfer_id, user_id, min(40, int(copied / total * 40)))
+                if copied - last_saved >= 2 * 1024 * 1024 or (total and copied >= total):
+                    last_saved = copied
+                    # Sans Content-Length, le pourcentage global est inconnu : on affiche
+                    # une progression de phase bornée et le volume réel téléchargé.
+                    phase_progress = min(38, 2 + int(copied / total * 36)) if total else 5
+                    _set_progress(transfer_id, user_id, phase_progress,
+                                  stage="Téléchargement depuis la source", bytes_transferred=copied)
+            if total is not None and copied != total:
+                raise RuntimeError(f"Téléchargement incomplet : {copied} octets reçus sur {total} annoncés.")
+            _set_progress(transfer_id, user_id, 39, stage="Préparation de l'envoi vers la destination",
+                          bytes_transferred=copied)
+            _update(transfer_id, user_id, file_size=copied)
             temp.seek(0)
 
             mime = source_response.headers.get("Content-Type", "application/octet-stream").split(";", 1)[0]
             last_saved = {"bytes": 0}
+            _set_progress(transfer_id, user_id, 40, stage="Envoi vers la destination", bytes_transferred=0)
 
             def on_upload(sent, file_total):
                 if sent - last_saved["bytes"] >= 2 * 1024 * 1024 or sent >= file_total:
                     last_saved["bytes"] = sent
-                    ratio = sent / max(1, file_total)
-                    _set_progress(transfer_id, user_id, 40 + int(ratio * 59))
+                    # Le compteur d'octets est celui du fichier multipart, hors en-têtes.
+                    file_bytes = min(sent, file_total)
+                    ratio = file_bytes / max(1, file_total)
+                    _set_progress(transfer_id, user_id, 40 + int(ratio * 54),
+                                  stage="Envoi vers la destination", bytes_transferred=file_bytes)
 
             body = MultipartFileStream(filename, temp, mime, on_upload)
             upload_headers = {**headers, "Content-Type": body.content_type, "Content-Length": str(len(body))}
@@ -178,12 +233,18 @@ def execute_transfer(
                         f"Écriture destination refusée ({destination_response.status_code}) : {detail}"
                     )
 
+        _set_progress(transfer_id, user_id, 96, stage="Vérification du fichier dans la destination",
+                      bytes_transferred=copied)
+        _verify_destination(destination_provider, destination_path, filename, copied, headers)
+
         completed = datetime.now(timezone.utc).isoformat()
         _update(
             transfer_id,
             user_id,
             status="completed",
             progress=100,
+            stage="Terminé — fichier confirmé à destination",
+            bytes_transferred=copied,
             file_size=copied,
             completed_at=completed,
             error_message=None,
@@ -194,6 +255,7 @@ def execute_transfer(
             transfer_id,
             user_id,
             status="failed",
+            stage="Échec",
             completed_at=datetime.now(timezone.utc).isoformat(),
             error_message=str(exc)[:1000],
         )

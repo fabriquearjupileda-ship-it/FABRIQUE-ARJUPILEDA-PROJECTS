@@ -30,7 +30,7 @@ def update_transfer(transfer_id: str, user_id: str, values: dict):
 def list_transfers(user_id: str, limit: int = 100):
     result = (
         db().table("yourownstorage_transfers")
-        .select("id,app_id,source_provider,destination_provider,source_path,destination_path,file_name,file_size,status,progress,error_message,created_at,started_at,completed_at")
+        .select("id,app_id,source_provider,destination_provider,source_path,destination_path,file_name,file_size,status,progress,stage,bytes_transferred,error_message,created_at,started_at,completed_at")
         .eq("user_id", user_id)
         .order("created_at", desc=True)
         .limit(limit)
@@ -42,7 +42,7 @@ def list_transfers(user_id: str, limit: int = 100):
 def get_transfer(transfer_id: str, user_id: str):
     result = (
         db().table("yourownstorage_transfers")
-        .select("id,app_id,source_provider,destination_provider,source_path,destination_path,file_name,file_size,status,progress,error_message,created_at,started_at,completed_at")
+        .select("id,app_id,source_provider,destination_provider,source_path,destination_path,file_name,file_size,status,progress,stage,bytes_transferred,error_message,created_at,started_at,completed_at")
         .eq("id", transfer_id)
         .eq("user_id", user_id)
         .limit(1)

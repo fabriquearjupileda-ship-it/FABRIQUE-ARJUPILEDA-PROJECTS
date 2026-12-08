@@ -15,7 +15,8 @@ Service FastAPI séparé qui orchestre les transferts entre les API Dropbox, Goo
 
 - Limite par défaut : 150 MiB par fichier, alignée sur les limites d'upload V1 des connecteurs. Réglable par `MAX_TRANSFER_SIZE`, sans dépasser les limites des API destinataires.
 - Le fichier est temporairement tamponné côté serveur (mémoire/disque temporaire) avant l'envoi multipart en flux à l'API destination.
-- Le transfert est asynchrone du point de vue du navigateur et son état est consultable dans l'historique. Il n'y a pas encore de reprise après interruption ni d'upload résumable multi-gigaoctets.
+- Le transfert est asynchrone du point de vue du navigateur ; CloudHub interroge automatiquement l'historique toutes les 3 secondes tant qu'un transfert est actif.
+- La progression distingue les phases, comptabilise les octets traités et vérifie la présence du fichier dans le dossier cible avant le statut « Terminé ». Il n'y a pas encore de reprise après interruption ni d'upload résumable multi-gigaoctets.
 - Le nom de fichier est conservé. La destination est le dossier choisi + ce nom.
 - Avant l'envoi, le service vérifie que le dossier de destination existe et refuse le transfert si un fichier du même nom est déjà présent : aucun écrasement silencieux n'est effectué.
 - Les dossiers ne sont pas transférés dans cette première itération : la sélection porte sur les fichiers.
@@ -44,7 +45,7 @@ uvicorn main:app --reload --host 127.0.0.1 --port 8001
 
 ## Supabase
 
-Exécuter `schema.sql` une fois dans le SQL Editor du projet Supabase déjà utilisé par YourOwnStorage. La table est protégée par RLS et n'expose aucune policy directe aux clients ; le service l'utilise avec `service_role` côté serveur.
+Exécuter la version mise à jour de `schema.sql` dans le SQL Editor (elle ajoute aussi les colonnes `stage` et `bytes_transferred` aux installations déjà créées) du projet Supabase déjà utilisé par YourOwnStorage. La table est protégée par RLS et n'expose aucune policy directe aux clients ; le service l'utilise avec `service_role` côté serveur.
 
 ## Déploiement Render
 
