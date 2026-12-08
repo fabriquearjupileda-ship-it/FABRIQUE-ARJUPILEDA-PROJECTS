@@ -12,7 +12,6 @@ from config import (
     SERVICE_NAME,
     API_VERSION,
     CORS_ORIGINS,
-    MAX_FILES_PER_BATCH,
     validate_settings,
 )
 from security import require_user
@@ -65,7 +64,7 @@ class TransferRequest(BaseModel):
     destination_provider: Literal["dropbox", "google", "onedrive"]
     source_paths: list[str] = Field(
         min_length=1,
-        max_length=MAX_FILES_PER_BATCH,
+        max_length=1,
     )
     destination_folder: str = ""
 
@@ -88,19 +87,14 @@ def create_transfers(
     created = []
 
     try:
-        prepared = [
-            prepare_transfer(
-                data.app_id,
-                data.source_provider,
-                data.destination_provider,
-                raw_path,
-                data.destination_folder,
-            )
-            for raw_path in data.source_paths
-        ]
-
-        for source_path, destination_path, filename in prepared:
-            row = database.create_transfer({
+        source_path, destination_path, filename = prepare_transfer(
+            data.app_id,
+            data.source_provider,
+            data.destination_provider,
+            data.source_paths[0],
+            data.destination_folder,
+        )
+        row = database.create_transfer({
                 "user_id": str(user.id),
                 "app_id": data.app_id,
                 "source_provider": data.source_provider,
@@ -111,31 +105,30 @@ def create_transfers(
                 "status": "queued",
                 "progress": 0,
                 "created_at": datetime.now(timezone.utc).isoformat(),
-            })
+        })
+        created.append(row)
 
-            created.append(row)
-
-            background_tasks.add_task(
-                execute_transfer,
-                str(row["id"]),
-                str(user.id),
-                access_token,
-                data.app_id,
-                data.source_provider,
-                data.destination_provider,
-                source_path,
-                destination_path,
-            )
+        background_tasks.add_task(
+            execute_transfer,
+            str(row["id"]),
+            str(user.id),
+            access_token,
+            data.app_id,
+            data.source_provider,
+            data.destination_provider,
+            source_path,
+            destination_path,
+        )
 
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
     except Exception as exc:
-        logger.exception("Unable to queue transfer batch")
-        raise HTTPException(
-            500,
-            "Impossible de préparer le transfert",
-        ) from exc
+        message = str(exc).lower()
+        if "duplicate key" in message or "unique constraint" in message or "23505" in message:
+            raise HTTPException(409, "Un déplacement est déjà en cours. Attends sa fin avant d'en lancer un autre.") from exc
+        logger.exception("Unable to queue transfer")
+        raise HTTPException(500, "Impossible de préparer le déplacement") from exc
 
     return {"ok": True, "transfers": created}
 

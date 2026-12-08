@@ -2,7 +2,7 @@
 import os
 
 SERVICE_NAME = "YourOwnStorageTransfer"
-API_VERSION = "2.0.0"
+API_VERSION = "2.1.0"
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
 SUPABASE_SERVICE_ROLE_KEY = os.getenv(
