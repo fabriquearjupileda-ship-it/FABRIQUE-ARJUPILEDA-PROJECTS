@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestion des congés</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">GESTION PERSONNELLE</p><h1>Gestion des congés</h1><p class="subtitle">Calendrier annuel et suivi des droits</p></div>
+    <div class="top-actions">
+      <label class="button secondary" for="workbookInput">Importer Excel</label>
+      <input id="workbookInput" type="file" accept=".xlsx,.xlsm" hidden>
+      <button id="exportExcel" class="button primary">Exporter Excel</button>
+    </div>
+  </header>
+  <main>
+    <section class="toolbar panel">
+      <div class="field"><label for="yearSelect">Année</label><input id="yearSelect" type="number" min="2025" max="2100" value="2026"></div>
+      <div class="field grow"><label for="sourceName">Classeur chargé</label><input id="sourceName" type="text" value="Aucun fichier importé" readonly></div>
+      <div class="toolbar-actions">
+        <button id="newYear" class="button secondary">Nouvelle année</button>
+        <button id="exportIcs" class="button secondary">Exporter agenda (.ics)</button>
+        <button id="printCalendar" class="button secondary">Imprimer</button>
+      </div>
+    </section>
+    <nav class="tabs" aria-label="Navigation principale">
+      <button class="tab active" data-tab="calendar">Calendrier & soldes</button>
+      <button class="tab" data-tab="settings">Paramètres</button>
+    </nav>
+    <section id="tab-calendar" class="tab-panel active">
+      <div class="section-heading">
+        <div><h2>Vue d'ensemble – <span id="overviewYear">2026</span></h2><p>Les jours posés sont comptabilisés automatiquement à partir des codes du calendrier.</p></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="panel overview-panel">
+        <div class="table-wrap"><table class="balance-table">
+          <thead><tr><th>Type</th><th>Droits</th><th>Posés</th><th>Solde</th></tr></thead>
+          <tbody id="rightsTable"></tbody>
+        </table></div>
+        <p class="muted small table-help">Modifie directement les droits dans la colonne « Droits ». Les jours posés et le solde sont recalculés automatiquement.</p>
+      </div>
+      <div class="section-heading calendar-heading"><div><h2>Calendrier annuel</h2><p>Cliquer sur une journée pour modifier son statut.</p></div></div>
+      <div id="calendar" class="calendar-grid"></div>
+      <div class="panel note">
+        <strong>Édition d'une journée</strong>
+        <div class="edit-row">
+          <span id="selectedDate">Aucune journée sélectionnée</span>
+          <select id="dayCode">
+            <option value="">Aucun code</option><option value="CA">CA – Congé annuel</option><option value="RQ">RQ – Récupération</option><option value="VT">VT – Vacances</option><option value="WE">WE – Week-end</option><option value="F">F – Jour férié</option><option value="NV">NV – Non travaillé / à préciser</option>
+          </select>
+          <input id="dayComment" type="text" placeholder="Commentaire (facultatif)">
+          <button id="applyDay" class="button primary">Appliquer</button><button id="clearDay" class="button secondary">Effacer</button>
+        </div>
+      </div>
+    </section>
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-heading"><div><h2>Paramètres et formats</h2><p>Informations sur les codes et le classeur.</p></div></div>
+      <div class="panel settings">
+        <h3>Codes du calendrier</h3><div id="codeSettings"></div>
+        <h3>Import Excel</h3><p>Le format multi-années utilise A = type, B = année, C = mois ou catégorie, D = droits ou jour 1, jusqu’à AH = jour 31. Les données de 2024 et des années antérieures sont ignorées.</p>
+        <h3>Jours fériés</h3><p>La récupération depuis l'API publique est facultative. En cas d'échec réseau, les jours fériés peuvent être codés manuellement.</p>
+        <button id="loadHolidays" class="button secondary">Charger les jours fériés français</button><span id="holidayStatus" class="muted small"></span>
+      </div>
+    </section>
+    <footer class="footer"><span id="status">Prêt.</span><span>Application locale – les données restent dans le navigateur jusqu'à export.</span></footer>
+  </main>
+  <dialog id="importDialog"><form method="dialog" class="dialog-content"><h2>Résultat de l'import</h2><p id="importSummary"></p><p class="muted small">Les années à partir de 2025 sont importées. Les données 2024 et antérieures sont ignorées.</p><button class="button primary">Compris</button></form></dialog>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
