@@ -6,6 +6,37 @@
   <title>Gestion des congés</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/print.css" media="print">
+  <style>
+    /* Disposition compacte : bandeau latéral + calendrier 4 colonnes conservé */
+    #tab-calendar .calendar-layout {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    #tab-calendar .calendar-sidebar { min-width: 0; }
+    #tab-calendar .calendar-sidebar .section-heading { margin: 0 0 8px; }
+    #tab-calendar .calendar-sidebar .section-heading h2 { font-size: .95rem; }
+    #tab-calendar .overview-panel { padding: 10px 8px; }
+    #tab-calendar .balance-table { width: 100%; table-layout: fixed; font-size: 10px; }
+    #tab-calendar .balance-table th,
+    #tab-calendar .balance-table td { padding: 5px 2px; white-space: nowrap; }
+    #tab-calendar .balance-table input { width: 32px; min-width: 0; box-sizing: border-box; padding: 5px 3px; }
+    #tab-calendar .table-wrap { overflow-x: hidden; }
+    #tab-calendar .table-help { font-size: 10px; line-height: 1.35; margin: 8px 0 0; }
+    #tab-calendar .calendar-sidebar .legend { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 8px; }
+    #tab-calendar .calendar-main { min-width: 0; }
+    #tab-calendar .calendar-main .calendar-heading { margin-top: 0; }
+    @media (max-width: 760px) {
+      #tab-calendar .calendar-layout { grid-template-columns: 1fr; }
+      #tab-calendar .calendar-sidebar { max-width: none; }
+      #tab-calendar .calendar-sidebar .legend { flex-direction: row; flex-wrap: wrap; }
+      #tab-calendar .table-wrap { overflow-x: auto; }
+    }
+    @media print {
+      #tab-calendar .calendar-layout { grid-template-columns: 145px minmax(0, 1fr); gap: 8px; }
+    }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
@@ -32,19 +63,25 @@
       <button class="tab" data-tab="settings">Paramètres</button>
     </nav>
     <section id="tab-calendar" class="tab-panel active">
-      <div class="section-heading">
-        <div><h2>Vue d'ensemble – <span id="overviewYear">2026</span></h2><p>Les jours posés sont comptabilisés automatiquement à partir des codes du calendrier.</p></div>
-        <div class="legend" id="legend"></div>
-      </div>
-      <div class="panel overview-panel">
+      <div class="calendar-layout">
+        <aside class="calendar-sidebar" aria-label="Droits, soldes et légende">
+          <div class="section-heading">
+            <div><h2>Soldes – <span id="overviewYear">2026</span></h2></div>
+          </div>
+          <div class="panel overview-panel">
         <div class="table-wrap"><table class="balance-table">
           <thead><tr><th>Type</th><th>Droits</th><th>Posés</th><th>Solde</th></tr></thead>
           <tbody id="rightsTable"></tbody>
         </table></div>
-        <p class="muted small table-help">Modifie directement les droits dans la colonne « Droits ». Les jours posés et le solde sont recalculés automatiquement.</p>
+            <p class="muted small table-help">Modifie les droits dans la colonne « Droits » ; les posés et soldes sont recalculés automatiquement.</p>
+          </div>
+          <div class="legend" id="legend" aria-label="Légende des catégories"></div>
+        </aside>
+        <div class="calendar-main">
+          <div class="section-heading calendar-heading"><div><h2>Calendrier annuel</h2><p>Cliquer sur une journée pour modifier son statut.</p></div></div>
+          <div id="calendar" class="calendar-grid"></div>
+        </div>
       </div>
-      <div class="section-heading calendar-heading"><div><h2>Calendrier annuel</h2><p>Cliquer sur une journée pour modifier son statut.</p></div></div>
-      <div id="calendar" class="calendar-grid"></div>
       <div class="panel note">
         <strong>Édition d'une journée</strong>
         <div class="edit-row">

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YourOwnStorage V2 — Gestionnaire multi-cloud</title>
+<!-- Build de cohérence : 2026-12-08.2 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{font-family:Segoe UI,Arial,sans-serif;color:#202b3c;background:#f3f6fa}
@@ -103,9 +104,9 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
   </div>
   <div id="identityGate" class="gate">
     <h3>Créer ou retrouver ton identité YourOwnStorage</h3><p>Cette identité est commune à CloudHub et à tes différents comptes de stockage. Connecte-toi ou crée ton compte pour accéder à ton espace.</p>
-    <div class="auth-form"><div class="wide"><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="username" placeholder="ton adresse e-mail"></div>
+    <form id="authForm" class="auth-form"><div class="wide"><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="username" placeholder="ton adresse e-mail"></div>
     <div class="wide"><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
-    <div class="wide auth-actions"><button id="signInButton" type="button">Se connecter</button><button id="signUpButton" class="secondary" type="button">Créer mon compte</button></div><div id="authMessage" class="wide status-details" aria-live="polite"></div></div>
+    <div class="wide auth-actions"><button id="signInButton" type="button">Se connecter</button><button id="signUpButton" class="secondary" type="button">Créer mon compte</button></div><div id="authMessage" class="wide status-details" aria-live="polite"></div></form>
   </div>
 </section>
 
@@ -234,6 +235,7 @@ footer{font-size:12px;color:#7a8698;text-align:center;margin:14px 0 4px}
 
 <script>
 "use strict";
+console.info("YourOwnStorage_explorateur build 2026-12-08.2");
 
 // Configuration publique : aucune clé service_role ni aucun secret OAuth dans cette page.
 const SUPABASE_URL = "https://rvymcbltpinppmtpvfvc.supabase.co";
@@ -267,12 +269,44 @@ const providers = {
 };
 const selectedFiles = {dropbox:new Set(),google:new Set(),onedrive:new Set()};
 let hasActiveTransfers = false;
+let refreshAllInProgress = null;
+let authenticationBusy = false;
 
 async function getSession(){
   if(!configured) throw new Error("La configuration Supabase publique est incomplète.");
   const {data,error}=await supabaseClient.auth.getSession();
   if(error) throw error;
   return data.session;
+}
+
+// Vérifie l'identité commune YourOwnStorage et pilote l'accès à l'espace CloudHub.
+async function refreshIdentity(){
+  const title=$("identityTitle"),details=$("identityDetails"),gate=$("identityGate"),workspace=$("workspace");
+  if(!configured||!supabaseClient){
+    title.textContent="Configuration Supabase indisponible";
+    details.textContent="Vérifie l'URL et la clé publique Supabase dans cette page.";
+    gate.hidden=false;workspace.hidden=true;return false;
+  }
+  title.textContent="Vérification en cours…";
+  details.textContent="Lecture de la session utilisateur Supabase.";
+  try{
+    const session=await getSession();
+    if(!session||!session.user){
+      title.textContent="Non connecté";
+      details.textContent="Connecte-toi à ton identité YourOwnStorage pour accéder à tes espaces.";
+      gate.hidden=false;workspace.hidden=true;
+      return false;
+    }
+    title.textContent=session.user.email||"Identité connectée";
+    details.textContent="Identité YourOwnStorage vérifiée · ID : "+session.user.id;
+    gate.hidden=true;workspace.hidden=false;
+    return true;
+  }catch(error){
+    title.textContent="Vérification impossible";
+    details.textContent=error.message||"Impossible de lire la session Supabase.";
+    gate.hidden=false;workspace.hidden=true;
+    return false;
+  }
 }
 
 async function apiCall(provider,path,options={}){
@@ -640,9 +674,56 @@ async function refreshTransferHistory(){
   finally{transferRefreshBusy=false;}
 }
 
-async function refreshAll(){if(await refreshIdentity()){await Promise.all([refreshProvider("dropbox"),refreshProvider("google"),refreshProvider("onedrive")]);await refreshTransferHistory();}}
-async function authenticate(mode){const email=$("authEmail").value.trim(),password=$("authPassword").value;$("authMessage").textContent="";if(!email||!password){$("authMessage").textContent="Renseigne ton adresse e-mail et ton mot de passe.";return;}
-  $("signInButton").disabled=true;$("signUpButton").disabled=true;try{const result=mode==="signup"?await supabaseClient.auth.signUp({email,password}):await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==="signup"&&!result.data.session){$("authMessage").textContent="Compte créé. Vérifie ta boîte e-mail si une confirmation est demandée, puis connecte-toi.";return;}$("authMessage").textContent="Identité connectée.";await refreshAll();}catch(error){$("authMessage").textContent=error.message||"Authentification impossible.";}finally{$("signInButton").disabled=false;$("signUpButton").disabled=false;}}
+// Une seule actualisation globale à la fois : évite les appels concurrents
+// provoqués par l'initialisation Supabase et ses notifications de session.
+async function refreshAll(){
+  if(refreshAllInProgress) return refreshAllInProgress;
+  refreshAllInProgress=(async()=>{
+    const authenticated=await refreshIdentity();
+    if(!authenticated) return false;
+    await Promise.all([
+      refreshProvider("dropbox"),
+      refreshProvider("google"),
+      refreshProvider("onedrive")
+    ]);
+    await refreshTransferHistory();
+    return true;
+  })();
+  try{return await refreshAllInProgress;}
+  finally{refreshAllInProgress=null;}
+}
+
+async function authenticate(mode){
+  if(authenticationBusy) return;
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+  const message=$("authMessage");
+  message.textContent="";
+  if(!email||!password){message.textContent="Renseigne ton adresse e-mail et ton mot de passe.";return;}
+  if(!supabaseClient){message.textContent="La configuration Supabase publique est indisponible.";return;}
+  authenticationBusy=true;
+  $("signInButton").disabled=true;
+  $("signUpButton").disabled=true;
+  try{
+    const result=mode==="signup"
+      ? await supabaseClient.auth.signUp({email,password})
+      : await supabaseClient.auth.signInWithPassword({email,password});
+    if(result.error) throw result.error;
+    if(mode==="signup"&&!result.data.session){
+      message.textContent="Demande de création de compte traitée. Si la confirmation par e-mail est activée dans Supabase, consulte ta boîte de réception et tes courriers indésirables. Si aucun message n'arrive, vérifie les journaux Authentication > Logs et la configuration SMTP du projet. Tu pourras te connecter après confirmation.";
+      return;
+    }
+    message.textContent="Identité connectée.";
+    await refreshAll();
+  }catch(error){
+    message.textContent=error.message||"Authentification impossible.";
+  }finally{
+    authenticationBusy=false;
+    $("signInButton").disabled=false;
+    $("signUpButton").disabled=false;
+  }
+}
+$("authForm").addEventListener("submit",event=>{event.preventDefault();authenticate("signin");});
 $("identityRefresh").addEventListener("click",refreshAll);
 $("transfer-start").addEventListener("click",startSelectedTransfers);
 $("transfer-refresh").addEventListener("click",refreshTransferHistory);
@@ -664,8 +745,8 @@ for(const key of ["dropbox","google","onedrive"]){
 }
 $("quota-refresh").addEventListener("click",()=>Promise.all(["dropbox","google","onedrive"].map(refreshProvider)));
 $("dropbox-gateButton").addEventListener("click",()=>associateProvider("dropbox"));$("google-gateButton").addEventListener("click",()=>associateProvider("google"));$("onedrive-gateButton").addEventListener("click",()=>associateProvider("onedrive"));$("dropbox-disconnect").addEventListener("click",()=>disconnectProvider("dropbox"));$("google-disconnect").addEventListener("click",()=>disconnectProvider("google"));$("onedrive-disconnect").addEventListener("click",()=>disconnectProvider("onedrive"));
-supabaseClient?.auth.onAuthStateChange(()=>{refreshAll();});(async()=>{await refreshAll();})();
-setInterval(()=>{refreshTransferHistory();},3000);
+supabaseClient?.auth.onAuthStateChange(()=>{setTimeout(()=>{refreshAll();},0);});(async()=>{await refreshAll();})();
+setInterval(()=>{if(hasActiveTransfers) refreshTransferHistory();},3000);
 
 </script>
 </body>
