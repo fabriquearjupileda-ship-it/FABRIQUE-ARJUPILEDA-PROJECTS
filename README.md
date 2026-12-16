@@ -1,10 +1,15 @@
-Pour projet11 il faut lancer la commande : 
-python -m http.server 8000 
-python -m http.server 8001
+Pour projet11 il faut lancer la commande :
 
-Puis lancer 
+Sous Windows :
+py -m http.server 8000
+
+Autre port possible si 8000 est déjà utilisé :
+py -m http.server 8001
+
+Puis lancer :
 http://localhost:8000
-
+ou
+http://localhost:8001
 
 Supabase compte fabrique.arjupileda@gmail.com
 

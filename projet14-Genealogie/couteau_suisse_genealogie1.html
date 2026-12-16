@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Couteau suisse généalogie</title>
+<style>
+:root{--ink:#243247;--muted:#66758a;--paper:#fbfaf7;--line:#dce2e8;--accent:#315f78;--soft:#edf3f6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#243d50;color:white;padding:26px 18px}header div,main{max-width:950px;margin:auto}h1{margin:0;font-size:clamp(1.7rem,4vw,2.4rem)}header p{margin:5px 0 0;color:#dbe7ee}
+main{padding:22px 16px 45px}.intro,.note{color:var(--muted)}.grid,.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
+.panel,.year{background:white;border:1px solid var(--line);border-radius:12px;padding:17px}.panel{margin:16px 0}h2{font-size:1.2rem;margin:0 0 12px}
+label{display:block;font-weight:650;margin:11px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px solid #bac6d0;border-radius:8px;background:white;color:var(--ink)}
+button{margin-top:14px;padding:10px 15px;border:0;border-radius:8px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+.result{margin-top:13px;padding:13px;background:var(--soft);border-radius:8px;min-height:48px;font-weight:650}.year strong{display:block}.note{font-size:.92rem}a{color:#245b79}.footer{border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:.92rem}
+</style></head><body>
+<header><div><h1>Couteau suisse généalogie</h1><p>Convertisseur de dates — calendrier républicain ⇄ grégorien</p></div></header>
+<main>
+<p class="intro">Un outil pratique pour déchiffrer les dates révolutionnaires rencontrées dans les registres paroissiaux et d’état civil. Les conversions utilisent les dates historiques de début des années effectivement utilisées.</p>
+<div class="grid">
+<section class="panel"><h2>Républicain → grégorien</h2>
+<label for="rday">Jour</label><input id="rday" type="number" min="1" max="30" value="1">
+<label for="rmonth">Mois</label><select id="rmonth"></select>
+<label for="ryear">Année républicaine</label><select id="ryear"></select>
+<button id="toGreg">Convertir en date grégorienne</button><div class="result" id="gregResult" aria-live="polite">La date convertie apparaîtra ici.</div>
+<p class="note">Après Fructidor viennent les jours complémentaires : Vertu, Génie, Travail, Opinion, Récompenses et, les années sextiles, Révolution.</p></section>
+<section class="panel"><h2>Grégorien → républicain</h2>
+<label for="gdate">Date grégorienne</label><input id="gdate" type="date" min="1792-09-22" max="1805-12-31" value="1793-09-22">
+<button id="toRep">Convertir en date républicaine</button><div class="result" id="repResult" aria-live="polite">La date convertie apparaîtra ici.</div>
+<p class="note">Période couverte : du 22 septembre 1792 au 31 décembre 1805 inclus.</p></section></div>
+<section class="panel"><h2>Début et fin du calendrier</h2>
+<p>Le calendrier républicain commence rétroactivement le <b>22 septembre 1792</b>, soit le <b>1er vendémiaire an I</b>. Son dernier jour d’usage officiel est le <b>10 nivôse an XIV</b>, soit le <b>31 décembre 1805</b>. Le calendrier grégorien est rétabli le 1er janvier 1806.</p>
+<p>Une année comporte douze mois de 30 jours, puis cinq jours complémentaires — six les années sextiles. Pour la période historique couverte, les années sextiles sont <b>III, VII et XI</b>.</p>
+<div class="timeline" id="yearTimeline"></div>
+<p class="note">Le calendrier fut adopté en octobre 1793 avec effet rétroactif. Des actes de l’an I et du début de l’an II peuvent donc encore employer les mois grégoriens.</p></section>
+<section class="panel"><h2>Les douze mois</h2><div class="timeline" id="monthsList"></div>
+<p class="note">Chaque mois comporte trois décades de dix jours : primidi, duodi, tridi, quartidi, quintidi, sextidi, septidi, octidi, nonidi et décadi.</p></section>
+<div class="footer"><b>Sources et méthode</b><ul>
+<li><a href="https://www.senat.fr/connaitre-le-senat/lhistoire-du-senat/dossiers-dhistoire/le-senat-conservateur/tableau-de-concordance-entre-les-calendriers-republicain-et-gregorien.html" target="_blank" rel="noopener">Sénat — Tableau de concordance républicain / grégorien</a></li>
+<li><a href="https://www.napoleon.org/histoire-des-2-empires/calendrier-republicain/" target="_blank" rel="noopener">Fondation Napoléon — Calendrier républicain (1792–1805)</a></li>
+<li><a href="https://treeet.com/convertisseur-calendrier-republicain/" target="_blank" rel="noopener">Treeet — débuts historiques des années et jours complémentaires</a></li></ul>
+Outil d’aide à la recherche généalogique : pour une date litigieuse, vérifiez toujours la concordance avec le registre original.</div>
+</main>
+<script>
+const months=["Vendémiaire","Brumaire","Frimaire","Nivôse","Pluviôse","Ventôse","Germinal","Floréal","Prairial","Messidor","Thermidor","Fructidor"];
+const meanings=["vendanges","brumes","frimas","neiges","pluies","vents","germination","fleurs","prairies","moissons","chaleur","fruits"];
+const complements=["Vertu","Génie","Travail","Opinion","Récompenses","Révolution"];
+const roman=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV"];
+const starts=["1792-09-22","1793-09-22","1794-09-22","1795-09-23","1796-09-22","1797-09-22","1798-09-22","1799-09-23","1800-09-23","1801-09-23","1802-09-23","1803-09-24","1804-09-23","1805-09-23"];
+const sextile=new Set([3,7,11]),dayms=86400000;
+const utc=s=>{let [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};
+const iso=t=>{let d=new Date(t);return [d.getUTCFullYear(),String(d.getUTCMonth()+1).padStart(2,"0"),String(d.getUTCDate()).padStart(2,"0")].join("-")};
+const fr=s=>{let [y,m,d]=s.split("-").map(Number);return d+" "+["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]+" "+y};
+const end=i=>i===13?utc("1805-12-31"):utc(starts[i+1])-dayms;
+const ms=document.getElementById("rmonth"),ys=document.getElementById("ryear");
+months.forEach((v,i)=>ms.add(new Option(v+" — mois "+(i+1),i)));ms.add(new Option("Jours complémentaires",12));
+roman.forEach((v,i)=>ys.add(new Option("An "+v+(sextile.has(i+1)?" (sextile)":""),i)));
+function limit(){let yi=+ys.value+1,mi=+ms.value,max=mi===12?(sextile.has(yi)?6:5):30,d=document.getElementById("rday");d.max=max;if(+d.value>max)d.value=max}ms.onchange=limit;ys.onchange=limit;limit();
+document.getElementById("toGreg").onclick=()=>{let y=+ys.value,m=+ms.value,d=+document.getElementById("rday").value,max=m===12?(sextile.has(y+1)?6:5):30;
+if(!Number.isInteger(d)||d<1||d>max){document.getElementById("gregResult").textContent="Jour invalide : indiquez un jour de 1 à "+max+".";return}
+let off=m===12?360+d-1:m*30+d-1,t=utc(starts[y])+off*dayms;if(t>end(y)){document.getElementById("gregResult").textContent="Date au-delà de la période d’utilisation.";return}document.getElementById("gregResult").textContent=fr(iso(t))+" — "+iso(t)};
+document.getElementById("toRep").onclick=()=>{let s=document.getElementById("gdate").value;if(!s){document.getElementById("repResult").textContent="Saisissez une date.";return}let t=utc(s);if(t<utc(starts[0])||t>utc("1805-12-31")){document.getElementById("repResult").textContent="Hors période : du 22/09/1792 au 31/12/1805.";return}
+let y=0;for(let i=0;i<starts.length;i++){if(utc(starts[i])<=t)y=i;else break}let off=Math.round((t-utc(starts[y]))/dayms),r=off>=360?(off-359)+" "+complements[off-360]+" — jour complémentaire, an "+roman[y]:(off%30+1)+" "+months[Math.floor(off/30)]+" an "+roman[y];document.getElementById("repResult").textContent=r+" (grégorien : "+fr(s)+")"};
+starts.forEach((s,i)=>{let e=end(i),d=document.createElement("div");d.className="year";d.innerHTML="<strong>An "+roman[i]+(sextile.has(i+1)?" · sextile":"")+"</strong>"+fr(s)+"<br>au "+fr(iso(e));document.getElementById("yearTimeline").append(d)});
+months.forEach((m,i)=>{let d=document.createElement("div");d.className="year";d.innerHTML="<strong>"+m+"</strong>"+meanings[i];document.getElementById("monthsList").append(d)});
+</script></body></html>
