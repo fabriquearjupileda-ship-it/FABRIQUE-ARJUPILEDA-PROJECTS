@@ -10,6 +10,8 @@
 
 Le projet **Projet09-HubGpx** rassemble historiquement plusieurs pages HTML indépendantes destinées à manipuler, analyser, transformer, organiser et visualiser des fichiers GPX issus de déplacements à vélo.
 
+
+
 L'ambition est de faire évoluer ce « couteau suisse GPX » vers un véritable **HUB de gestion de l'historique des déplacements** : un ensemble cohérent d'outils capable de travailler sur les fichiers GPX, de réparer des enregistrements incomplets, de préserver les données d'origine, de constituer des archives annuelles ou globales (*lifetime*) et de permettre l'exploration cartographique de l'historique.
 
 Le projet doit progresser sans régression. Les outils existants ne doivent pas être supprimés ou fusionnés prématurément : leurs comportements et spécificités doivent d'abord être compris, testés et comparés.
